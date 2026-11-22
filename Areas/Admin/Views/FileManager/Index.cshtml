@@ -1,0 +1,32 @@
+@{
+    ViewData["Title"] = "Quản lý tệp tin (elFinder)";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<!-- Nhúng các tệp định dạng CSS của jQuery UI và elFinder từ CDN -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/elfinder/2.1.59/css/elfinder.min.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/elfinder/2.1.59/css/theme.min.css" />
+
+<div class="container-fluid py-3">
+    <h3 class="mb-3 text-gray-800">Quản lý tệp tin / Thư viện ảnh</h3>
+    <!-- Khung chứa giao diện elFinder -->
+    <div id="elfinder"></div>
+</div>
+
+<!-- Nạp thư viện jQuery độc lập và elFinder qua CDN để tránh xung đột -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/elfinder/2.1.59/js/elfinder.min.js"></script>
+
+<script type="text/javascript">
+    // Sử dụng noConflict để tách biệt hoàn toàn phạm vi của jQuery phục vụ cho elFinder
+    var $jq = jQuery.noConflict(true);
+    $jq(document).ready(function () {
+        $jq('#elfinder').elfinder({
+            url: '/Admin/connector', // Đường dẫn khớp với Controller xử lý kết nối thư mục uploads
+            lang: 'vi',
+            height: 500
+        });
+    });
+</script>

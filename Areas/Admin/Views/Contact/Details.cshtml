@@ -1,0 +1,38 @@
+@model NewBiz.Models.tblContact
+
+@{
+    ViewData["Title"] = "Chi tiết phản hồi";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="container-fluid">
+    <h1 class="h3 mb-2 text-gray-800">Chi Tiết Phản Hồi Từ Người Dùng</h1>
+    <p class="mb-4">Xem nội dung tin nhắn và thông tin liên lạc.</p>
+
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">Nội Dung Tin Nhắn</h6>
+        </div>
+        <div class="card-body">
+            <dl class="row">
+                <dt class="col-sm-3 font-weight-bold">Họ tên người gửi:</dt>
+                <dd class="col-sm-9">@Model.Name</dd>
+
+                <dt class="col-sm-3 font-weight-bold">Địa chỉ Email:</dt>
+                <dd class="col-sm-9">@Model.Email</dd>
+
+                <dt class="col-sm-3 font-weight-bold">Thời gian gửi:</dt>
+                <dd class="col-sm-9">@Model.CreatedDate</dd>
+
+                <dt class="col-sm-3 font-weight-bold">Nội dung chi tiết:</dt>
+                <dd class="col-sm-9 p-3 bg-light border rounded">@Model.Message</dd>
+            </dl>
+
+            <div class="mt-4">
+                <a href="/Admin/Contact" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left mr-1"></i> Quay lại danh sách
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

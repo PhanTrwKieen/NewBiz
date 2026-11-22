@@ -1,0 +1,101 @@
+@model NewBiz.Areas.Admin.Models.SummerNote
+
+@if (Model.LoadLibrary)
+{
+    <script src="~/admin/lib/snote/jquery.min.js"></script>
+    <script src="~/admin/lib/snote/bootstrap.bundle.min.js"></script>
+    <script src="~/admin/lib/snote/summernote-bs4.min.js"></script>
+    <link rel="stylesheet" href="~/admin/lib/snote/summernote-bs4.css" />
+
+    <link href="~/admin/lib/jqueryui/themes/themes/base/jquery-ui.css" rel="stylesheet" />
+    <link href="~/admin/lib/elFinder/css/elfinder.full.css" rel="stylesheet" />
+    <link href="~/admin/lib/elFinder/css/theme.css" rel="stylesheet" />
+    <script src="~/admin/lib/jqueryui/jquery-ui.js"></script>
+    <script src="~/admin/lib/elFinder/js/elfinder.min.js"></script>
+}
+
+<script>
+    (function (factory) {
+        if (typeof define === 'function' && define.amd) {
+            define(['jquery'], factory);
+        } else if (typeof module === 'object' && module.exports) {
+            module.exports = factory(require('jquery'));
+        } else {
+            factory(window.jQuery);
+        }
+    }(function ($) {
+        $.extend($.summernote.plugins, {
+            'elfinder': function (context) {
+                var ui = $.summernote.ui;
+                context.memo('button.elfinder', function () {
+                    return ui.button({
+                        contents: '<i class="fas fa-image"></i> Chèn Ảnh',
+                        tooltip: 'Quản lý kho ảnh',
+                        click: function () { elfinderDialog(context); }
+                    }).render();
+                });
+            },
+            'elfinderFiles': function (context) {
+                var ui = $.summernote.ui;
+                context.memo('button.elfinderFiles', function () {
+                    return ui.button({
+                        contents: '<i class="fas fa-paperclip"></i> Đính Kèm File',
+                        tooltip: 'Quản lý tệp đính kèm',
+                        click: function () { elfinderDialogFiles(context); }
+                    }).render();
+                });
+            }
+        });
+    }));
+
+    function elfinderDialog(editor) {
+        $('<div/>').dialogelfinder({
+            baseUrl: "@Url.Content("~/admin/lib/elFinder/")",
+            url: "@Url.Action("Connector", "FileManager")",
+            lang: 'vi',
+            width: 840,
+            height: 450,
+            destroyOnClose: true,
+            getFileCallback: function (files) {
+                editor.invoke('editor.insertImage', files.url);
+            },
+            onlyMimes: ["image"]
+        }).dialogelfinder('instance');
+    }
+
+    function elfinderDialogFiles(editor) {
+        $('<div/>').dialogelfinder({
+            baseUrl: "@Url.Content("~/admin/lib/elFinder/")",
+            url: "@Url.Action("Connector", "FileManager")",
+            lang: 'vi',
+            width: 840,
+            height: 450,
+            destroyOnClose: true,
+            getFileCallback: function (files) {
+                editor.invoke('editor.pasteHTML', '<a class="btn btn-primary btn-sm my-1" target="_blank" href="' + files.url + '"><i class="fas fa-download"></i> Tải tài liệu đính kèm</a>');
+            }
+        }).dialogelfinder('instance');
+    }
+
+    function openDialog() {
+        $('<div/>').dialogelfinder({
+            baseUrl: "@Url.Content("~/admin/lib/elFinder/")",
+            url: "@Url.Action("Connector", "FileManager")",
+            lang: 'vi',
+            width: 840,
+            height: 450,
+            destroyOnClose: true,
+            getFileCallback: function (files) {
+                document.getElementById('file_input').value = files.url;
+            },
+            onlyMimes: ["image"]
+        }).dialogelfinder('instance');
+    }
+
+    $(document).ready(function () {
+        $('@Model.IDEditor').summernote({
+            height: @Model.Height,
+            toolbar: @Html.Raw(Model.toolBar)
+        });
+    });
+</script>

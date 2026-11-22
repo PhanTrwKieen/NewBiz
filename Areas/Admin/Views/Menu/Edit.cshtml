@@ -1,0 +1,88 @@
+@model NewBiz.Areas.Admin.Models.AdminMenu
+
+@{
+    ViewData["Title"] = "Chỉnh sửa Menu";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<main id="main" class="main container-fluid">
+    <div class="pagetitle">
+        <h2>Chỉnh sửa Menu hệ thống</h2>
+    </div>
+
+    <div class="card shadow p-5">
+        <form asp-action="Edit" method="post">
+            <!-- Hidden ID để xác định bản ghi cần sửa -->
+            <input type="hidden" asp-for="AdminMenuID" />
+
+            <div class="form-row">
+                <div class="form-group col-md-6 mb-3">
+                    <label>Tên Menu</label>
+                    <input asp-for="ItemName" class="form-control" required />
+                    <span asp-validation-for="ItemName" class="text-danger"></span>
+                </div>
+
+                <div class="form-group col-md-6 mb-3">
+                    <label>Cấp độ (Levels)</label>
+                    <select asp-for="ItemLevel" class="form-control">
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group col-md-6 mb-3">
+                    <label>Menu cha (ParentID)</label>
+                    <select asp-for="ParentLevel" class="form-control" asp-items="ViewBag.mnList"></select>
+                </div>
+
+                <div class="form-group col-md-6 mb-3">
+                    <label>Đường dẫn (Link)</label>
+                    <input asp-for="ItemTarget" class="form-control" />
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group col-md-6 mb-3">
+                    <label>Thứ tự (Order)</label>
+                    <input asp-for="ItemOrder" class="form-control" />
+                </div>
+
+                <div class="form-group col-md-6 mb-3">
+                    <label>Khu vực (AreaName)</label>
+                    <input asp-for="AreaName" class="form-control" />
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group col-md-4 mb-3">
+                    <label>Controller Name</label>
+                    <input asp-for="ControllerName" class="form-control" />
+                </div>
+
+                <div class="form-group col-md-4 mb-3">
+                    <label>Action Name</label>
+                    <input asp-for="ActionName" class="form-control" />
+                </div>
+
+                <div class="form-group col-md-4 mb-3">
+                    <label>Icon (FontAwesome)</label>
+                    <input asp-for="Icon" class="form-control" />
+                </div>
+            </div>
+
+            <div class="form-group form-check mb-3">
+                <input asp-for="IsActive" class="form-check-input" type="checkbox" />
+                <label class="form-check-label">Hiển thị</label>
+            </div>
+
+            <a asp-action="Index" class="btn btn-warning btn-lg mr-2">
+                <i class="fas fa-arrow-left"></i> Quay lại
+            </a>
+            <button type="submit" class="btn btn-primary btn-lg">
+                <i class="fas fa-save"></i> Cập nhật
+            </button>
+        </form>
+    </div>
+</main>

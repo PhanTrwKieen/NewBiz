@@ -1,0 +1,99 @@
+@model NewBiz.Models.AdminUser
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập Quản trị - Home VinhUni</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        .auth-card { border: none; border-radius: 16px; box-shadow: 0 15px 35px rgba(0,0,0,0.2); background: rgba(255,255,255,0.95); overflow: hidden; }
+        .auth-header { background: #204ecf; color: white; padding: 30px 20px; text-align: center; }
+        .btn-primary-custom { background-color: #204ecf; border: none; padding: 12px; border-radius: 8px; font-weight: 600; }
+        .btn-primary-custom:hover { background-color: #163cb3; }
+        .input-group-text { background-color: #f8f9fa; border-right: none; }
+        .form-control-with-icon { border-left: none; }
+    </style>
+</head>
+<body>
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-5 col-lg-4">
+                <div class="card auth-card">
+                    <div class="auth-header">
+                        <div class="mb-2"><i class="bi bi-mortarboard-fill fs-1"></i></div>
+                        <h4>HOME VINHUNI</h4>
+                        <p class="small mb-0 text-white-50">Cổng Quản Trị Hệ Thống</p>
+                    </div>
+                    <div class="card-body p-4">
+                        @if (TempData["Success"] != null)
+                        {
+                            <div class="alert alert-success alert-dismissible fade show small" role="alert">
+                                <i class="bi bi-check-circle-fill me-2"></i>@TempData["Success"]
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        }
+                        @if (ViewBag.Error != null)
+                        {
+                            <div class="alert alert-danger alert-dismissible fade show small" role="alert">
+                                <i class="bi bi-exclamation-triangle-fill me-2"></i>@ViewBag.Error
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        }
+                        <form asp-action="Index" method="post">
+                            @Html.AntiForgeryToken()
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold text-secondary small">TÊN TÀI KHOẢN</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-person text-muted"></i></span>
+                                    <input type="text" asp-for="UserName" class="form-control form-control-with-icon" required placeholder="Nhập tên đăng nhập...">
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold text-secondary small">MẬT KHẨU</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-lock text-muted"></i></span>
+                                    <input type="password" id="txtPassword" asp-for="Password" class="form-control form-control-with-icon" required placeholder="••••••••">
+                                    <button class="btn btn-outline-secondary" type="button" id="btnTogglePassword">
+                                        <i class="bi bi-eye" id="eyeIcon"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="d-grid mb-3">
+                                <button type="submit" class="btn btn-primary btn-primary-custom">ĐĂNG NHẬP</button>
+                            </div>
+
+
+                          
+
+
+                            <div class="text-center pt-2">
+                                <span class="small text-muted">Chưa có tài khoản? </span>
+                                <a asp-controller="Register" asp-action="Index" class="small fw-bold text-decoration-none" style="color: #204ecf;">Đăng ký ngay</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const btnToggle = document.getElementById('btnTogglePassword');
+        const txtPassword = document.getElementById('txtPassword');
+        const eyeIcon = document.getElementById('eyeIcon');
+        btnToggle.addEventListener('click', function () {
+            const type = txtPassword.getAttribute('type') === 'password' ? 'text' : 'password';
+            txtPassword.setAttribute('type', type);
+            eyeIcon.classList.toggle('bi-eye');
+            eyeIcon.classList.toggle('bi-eye-slash');
+        });
+    </script>
+</body>
+</html>

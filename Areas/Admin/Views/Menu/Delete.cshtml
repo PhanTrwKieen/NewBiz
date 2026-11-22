@@ -1,0 +1,35 @@
+@model NewBiz.Areas.Admin.Models.AdminMenu
+
+@{
+    ViewData["Title"] = "Xóa Menu";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<main id="main" class="main container-fluid">
+    <div class="pagetitle">
+        <h2>Xác nhận xóa menu này?</h2>
+    </div>
+
+    <div class="card shadow p-5">
+        <div class="form-row">
+            <div class="form-group col-md-6 mb-3">
+                <label>Mã Menu (ID)</label>
+                <input type="text" class="form-control" asp-for="AdminMenuID" disabled />
+            </div>
+            <div class="form-group col-md-6 mb-3">
+                <label>Tên Menu</label>
+                <input type="text" class="form-control" asp-for="ItemName" disabled />
+            </div>
+        </div>
+
+        <form asp-action="Delete" method="post">
+            <input type="hidden" asp-for="AdminMenuID" />
+            <a asp-action="Index" class="btn btn-warning btn-lg mr-2">
+                <i class="fas fa-arrow-left"></i> Quay lại
+            </a>
+            <button type="submit" class="btn btn-danger btn-lg">
+                <i class="fas fa-trash"></i> Xác nhận Xóa
+            </button>
+        </form>
+    </div>
+</main>

@@ -1,0 +1,261 @@
+@model IEnumerable<NewBiz.Models.Document>
+
+@{
+    ViewData["Title"] = "Trung tâm chia sẻ tài liệu - VinhUni Docs";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<main class="main">
+
+<!-- Banner đầu trang phong cách học thuật sáng gọn -->
+<section class="py-4 mb-4 bg-white border-bottom">
+  <div class="container text-center">
+    <h1 class="fw-bold text-dark fs-2 mb-2">
+      Trung tâm Chia sẻ Tài liệu Học tập
+    </h1>
+    <p class="text-secondary mx-auto mb-3" style="max-width: 680px; font-size: 0.98rem;">
+      Nơi sinh viên VinhUni Docs chia sẻ giáo trình, bài giảng, đề thi và mã nguồn tham khảo phục vụ học tập, nghiên cứu.
+    </p>
+    <button type="button"
+            class="btn btn-primary px-4 py-2 rounded-pill fw-semibold shadow-sm"
+            data-bs-toggle="modal"
+            data-bs-target="#shareModal">
+      <i class="bi bi-cloud-upload me-1"></i> Chia sẻ tài liệu của bạn
+    </button>
+  </div>
+</section>
+
+    <div class="container mb-5">
+
+        <!-- Thông báo trạng thái -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show shadow-sm rounded-3 mb-4" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i> @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show shadow-sm rounded-3 mb-4" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <!-- Danh sách tài liệu -->
+        <div class="row g-4">
+            @if (Model != null && Model.Any())
+            {
+                @foreach (var doc in Model)
+                {
+                    var shareUrl = Context.Request.Scheme + "://" + Context.Request.Host + "/Document/Details/" + doc.Id;
+                    var sharedByText = string.IsNullOrWhiteSpace(doc.SharedBy) ? "Sinh viên VinhUni" : doc.SharedBy;
+
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden transition-card bg-white">
+                            <div class="card-body p-4 d-flex flex-column">
+
+                                <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
+                                    <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-1 rounded-pill small fw-semibold">
+                                        <i class="bi bi-download me-1"></i> @doc.DownloadCount lượt tải
+                                    </span>
+                                    <span class="text-muted small text-truncate">
+                                        <i class="bi bi-person-circle me-1"></i> @sharedByText
+                                    </span>
+                                </div>
+
+                                <!-- Tiêu đề -->
+                                <h5 class="card-title fw-bold text-dark mb-2">
+                                    <a href="/Document/Details/@doc.Id" class="text-decoration-none text-primary">@doc.Title</a>
+                                </h5>
+
+                                <p class="card-text text-muted small mb-3 flex-grow-1" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                                    @(string.IsNullOrWhiteSpace(doc.Description) ? "Tài liệu học tập chính thống phục vụ nghiên cứu và học tập." : doc.Description)
+                                </p>
+
+                                <!-- Khu vực Chia sẻ Link & Mã QR -->
+                                <div class="p-3 bg-light rounded-3 border mb-3">
+                                    <label class="form-label text-secondary small fw-bold mb-1">
+                                        <i class="bi bi-link-45deg"></i> Link chia sẻ nhanh:
+                                    </label>
+                                    <div class="input-group input-group-sm mb-2">
+                                        <input type="text" id="shareInput_@doc.Id" class="form-control bg-white text-secondary border" value="@shareUrl" readonly />
+                                        <button class="btn btn-outline-primary px-3" type="button" onclick="copyLink('shareInput_@doc.Id', this)">
+                                            <i class="bi bi-clipboard"></i> Sao chép
+                                        </button>
+                                    </div>
+                                    <div class="text-center">
+                                        <button class="btn btn-link btn-sm text-decoration-none p-0 text-muted small" type="button" data-bs-toggle="modal" data-bs-target="#qrModal_@doc.Id">
+                                            <i class="bi bi-qr-code me-1"></i> Xem mã QR chia sẻ cho bạn bè
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Nút Thao tác -->
+                                <div class="d-flex gap-2 mt-auto pt-2 border-top">
+                                    <button type="button"
+                                            class="btn btn-outline-primary btn-sm flex-fill fw-semibold rounded-pill py-2 share-trigger-btn"
+                                            data-title="@doc.Title"
+                                            data-url="@shareUrl">
+                                        <i class="bi bi-share-fill me-1"></i> Chia sẻ
+                                    </button>
+                                    <a href="/Document/Download/@doc.Id" class="btn btn-primary btn-sm flex-fill fw-semibold rounded-pill py-2 shadow-sm">
+                                        <i class="bi bi-download me-1"></i> Tải ngay
+                                    </a>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Modal mã QR riêng cho từng tài liệu -->
+                    <div class="modal fade" id="qrModal_@doc.Id" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered modal-sm">
+                            <div class="modal-content rounded-4 border-0 shadow">
+                                <div class="modal-header border-0 pb-0">
+                                    <h6 class="modal-title fw-bold text-primary">Mã QR Tài Liệu</h6>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body text-center p-4">
+                                    <p class="small text-muted mb-3">Quét mã QR bằng điện thoại:</p>
+                                    <div class="bg-light p-3 rounded-3 d-inline-block border">
+                                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=@Uri.EscapeDataString(shareUrl)" alt="QR Code" class="img-fluid rounded" />
+                                    </div>
+                                    <p class="small fw-bold text-dark mt-3 mb-0 text-truncate">@doc.Title</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-12 text-center py-5">
+                    <div class="p-5 bg-light rounded-4 border">
+                        <i class="bi bi-folder2-open display-4 text-muted mb-3 d-block"></i>
+                        <h5 class="text-secondary fw-bold">Chưa có tài liệu chia sẻ nào</h5>
+                        <p class="text-muted small mb-0">Hãy là người đầu tiên đóng góp tài liệu học tập!</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Modal Form Đóng Góp & Chia Sẻ Tài Liệu Mới -->
+    <div class="modal fade" id="shareModal" tabindex="-1" aria-labelledby="shareModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header bg-primary text-white rounded-top-4">
+                    <h5 class="modal-title fw-bold" id="shareModalLabel">
+                        <i class="bi bi-cloud-arrow-up me-2"></i>Đóng Góp & Chia Sẻ Tài Liệu
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form asp-controller="Home" asp-action="ShareDocument" method="post" enctype="multipart/form-data">
+                    <div class="modal-body p-4">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small text-secondary">Tên tài liệu / Môn học <span class="text-danger">*</span></label>
+                            <input type="text" name="title" class="form-control" placeholder="Ví dụ: Slide bài giảng ASP.NET Core" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small text-secondary">Họ và tên người chia sẻ</label>
+                            <input type="text" name="sharedBy" class="form-control" placeholder="Ví dụ: Phan Trung Kiên (65K2)" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small text-secondary">Mô tả chi tiết nội dung</label>
+                            <textarea name="description" class="form-control" rows="3" placeholder="Tài liệu bao gồm kiến thức..."></textarea>
+                        </div>
+
+                        <div class="mb-0">
+                            <label class="form-label fw-bold small text-secondary">Chọn tệp tin <span class="text-danger">*</span></label>
+                            <input type="file" name="fileUpload" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.rar" class="form-control" required />
+                            <div class="form-text small">Hỗ trợ PDF, DOC/DOCX, PPT/PPTX, XLS/XLSX, ZIP, RAR (tối đa 50 MB).</div>
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light rounded-bottom-4 px-4 py-3">
+                        <button type="button" class="btn btn-secondary px-3 rounded-pill" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-primary px-4 rounded-pill shadow-sm">
+                            <i class="bi bi-send-fill me-1"></i> Đăng tải & Chia sẻ
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+@section Scripts {
+    <style>
+        .transition-card {
+            transition: all 0.3s ease-in-out;
+        }
+        .transition-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important;
+        }
+    </style>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.share-trigger-btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const title = this.getAttribute('data-title') || 'Tài liệu học tập';
+                    const url = this.getAttribute('data-url') || window.location.href;
+                    shareToOthers(title, url);
+                });
+            });
+        });
+
+        async function shareToOthers(title, url) {
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: 'Chia sẻ tài liệu học tập: ' + title,
+                        text: 'Mời bạn xem và tải tài liệu học tập này từ VinhUni Docs:',
+                        url: url
+                    });
+                } catch (err) {
+                    console.log('Người dùng hủy chia sẻ');
+                }
+            } else {
+                const mailSubject = encodeURIComponent("Chia sẻ tài liệu: " + title);
+                const mailBody = encodeURIComponent("Chào bạn,\n\nMình gửi bạn link tài liệu học tập từ VinhUni Docs:\n" + url + "\n\nBạn hãy bấm vào link để xem chi tiết nhé!");
+
+                const choice = confirm("Trình duyệt không hỗ trợ bảng chia sẻ tự động.\n\nBấm [OK] để gửi qua Gmail/Email\nBấm [Cancel] để sao chép liên kết vào bộ nhớ tạm.");
+                if (choice) {
+                    window.location.href = "mailto:?subject=" + mailSubject + "&body=" + mailBody;
+                } else if (navigator.clipboard) {
+                    navigator.clipboard.writeText(url);
+                    alert("Đã sao chép liên kết vào bộ nhớ tạm! Bạn có thể dán (Ctrl+V) vào Zalo, Messenger hoặc Google Drive để chia sẻ.");
+                }
+            }
+        }
+
+        function copyLink(inputId, btnElement) {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+
+            input.select();
+            input.setSelectionRange(0, 99999);
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(input.value);
+            } else {
+                document.execCommand('copy');
+            }
+
+            const originalHTML = btnElement.innerHTML;
+            btnElement.innerHTML = '<i class="bi bi-check2"></i> Đã chép';
+            btnElement.classList.remove('btn-outline-primary');
+            btnElement.classList.add('btn-success');
+
+            setTimeout(function () {
+                btnElement.innerHTML = originalHTML;
+                btnElement.classList.remove('btn-success');
+                btnElement.classList.add('btn-outline-primary');
+            }, 2000);
+        }
+    </script>
+}

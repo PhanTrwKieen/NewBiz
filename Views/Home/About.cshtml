@@ -1,0 +1,82 @@
+@{
+    ViewData["Title"] = "Giới Thiệu - VinhUni Docs";
+    Layout = "~/Views/Shared/_Layout.cshtml"; // Sử dụng chung Layout để đồng bộ menu và CSS chuẩn tuyệt đối với trang chủ
+}
+
+<main class="main">
+
+    <!-- Page Title / Banner Tiêu Đề đồng bộ chuẩn NewBiz -->
+    <div class="page-title dark-background py-5" style="background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%);">
+      <div class="container text-center py-4">
+        <h1 class="text-white fw-bold display-5 mb-2">Giới Thiệu Dự Án VinhUni Docs</h1>
+        <p class="text-white-50 mb-0">Cổng thông tin tra cứu, lưu trữ và chia sẻ tài liệu học tập chuẩn hóa</p>
+      </div>
+    </div><!-- End Page Title -->
+
+    <!-- Section Nội Dung Giới Thiệu Chi Tiết -->
+    <section id="starter-section" class="starter-section section py-5">
+
+      <div class="container section-title text-center mb-5" data-aos="fade-up">
+        <h2 class="fw-bold">Tổng Quan Hệ Thống</h2>
+        <p class="text-muted">Nền tảng công nghệ hỗ trợ đắc lực cho sinh viên Khoa Công nghệ Thông tin - Đại học Vinh</p>
+      </div>
+
+      <div class="container" data-aos="fade-up">
+        <div class="row gy-4 mb-4 justify-content-center">
+          
+          <!-- Card Sứ Mệnh -->
+          <div class="col-lg-6">
+            <div class="card h-100 shadow-sm border-0 p-4 rounded-4">
+              <div class="d-flex align-items-center mb-3">
+                <i class="bi bi-rocket-takeoff-fill text-primary fs-2 me-3"></i>
+                <h4 class="m-0 fw-bold text-dark">Sứ Mệnh & Mục Tiêu</h4>
+              </div>
+              <p class="text-secondary text-justify lh-lg">
+                <strong>VinhUni Docs</strong> là nền tảng quản lý học liệu và tài nguyên số được nghiên cứu, phát triển nhằm giải quyết triệt để bài toán tìm kiếm, lưu trữ giáo trình, slide bài giảng, ngân hàng đề thi và mã nguồn đồ án thực hành cho sinh viên.
+              </p>
+              <p class="text-secondary text-justify lh-lg mb-0">
+                Hệ thống góp phần tối ưu hóa quá trình tự học, nâng cao chất lượng học tập và kết nối tri thức giữa các khóa sinh viên trong Khoa Công nghệ Thông tin.
+              </p>
+            </div>
+          </div>
+
+          <!-- Card Công Nghệ Kỹ Thuật -->
+          <div class="col-lg-6">
+            <div class="card h-100 shadow-sm border-0 p-4 rounded-4">
+              <div class="d-flex align-items-center mb-3">
+                <i class="bi bi-cpu-fill text-success fs-2 me-3"></i>
+                <h4 class="m-0 fw-bold text-dark">Kiến Trúc & Công Nghệ</h4>
+              </div>
+              <ul class="list-unstyled text-secondary mb-0 lh-lg">
+                <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i><strong>Backend:</strong> ASP.NET Core MVC (C#)</li>
+                <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i><strong>Cơ sở dữ liệu:</strong> SQL Server Centralized (`NewBiz`)</li>
+                <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i><strong>Quản lý tệp tin:</strong> Tích hợp thư viện `elFinder.NetCore` quản lý ảnh & file</li>
+                <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i><strong>Điều hướng & SEO:</strong> Hỗ trợ phân trang & Route chuẩn hóa</li>
+                <li class="mb-0"><i class="bi bi-check-circle-fill text-success me-2"></i><strong>Giao diện UI/UX:</strong> Bootstrap v5.3.3 kết hợp NewBiz Template</li>
+              </ul>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Thông Tin Tác Giả Đồ Án -->
+        <div class="row justify-content-center mt-4" data-aos="fade-up">
+          <div class="col-lg-8">
+            <div class="card shadow-sm border-0 p-4 rounded-4 text-center bg-light">
+              <div class="mb-3">
+                <img src="~/assets/img/team/team-1.jpg" class="rounded-circle shadow-sm border p-1 bg-white" alt="Phan Trung Kiên" style="width: 100px; height: 100px; object-fit: cover;">
+              </div>
+              <h4 class="fw-bold text-dark mb-1">Phan Trung Kiên</h4>
+              <p class="text-primary fw-semibold mb-2">Sinh viên lớp 65K2 CÔNG NGHỆ THÔNG TIN</p>
+              <p class="text-muted small mb-0">Trường Sư phạm Kỹ thuật & Công nghệ - Đại học Vinh (Năm 2026)</p>
+              <hr class="w-25 mx-auto my-3">
+              <p class="text-secondary small mb-0">Chủ đề đồ án: Xây dựng hệ thống Website quản lý và chia sẻ tài liệu học tập chính thống phục vụ sinh viên Khoa CNTT.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+</main>

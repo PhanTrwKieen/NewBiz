@@ -1,0 +1,102 @@
+@model IEnumerable<NewBiz.Models.Document>
+
+@{
+    ViewData["Title"] = "Thống Kê Hệ Thống - Admin VinhUni Docs";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<main class="main">
+    <div class="container py-5">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+            <h2 class="fw-bold text-primary mb-0"><i class="bi bi-bar-chart-line-fill me-2"></i>Báo Cáo & Thống Kê Hệ Thống</h2>
+            <div class="d-flex gap-2">
+                <a href="/Document/Index" class="btn btn-outline-secondary rounded-pill"><i class="bi bi-journal-text me-1"></i> Kho tài liệu</a>
+                <a href="/Share" class="btn btn-outline-primary rounded-pill"><i class="bi bi-eye me-1"></i> Xem trang chia sẻ</a>
+            </div>
+        </div>
+
+        <!-- 3 Thẻ thống kê con số tổng quan -->
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm rounded-4 bg-primary text-white p-4">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <p class="text-white-50 mb-1 fw-semibold">Tổng Số Tài Liệu</p>
+                            <h2 class="display-5 fw-bold mb-0">@(ViewBag.TotalDocuments ?? 0)</h2>
+                        </div>
+                        <i class="bi bi-file-earmark-text display-4 text-white-50"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm rounded-4 bg-success text-white p-4">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <p class="text-white-50 mb-1 fw-semibold">Tổng Lượt Tải Về</p>
+                            <h2 class="display-5 fw-bold mb-0">@(ViewBag.TotalDownloads ?? 0)</h2>
+                        </div>
+                        <i class="bi bi-cloud-arrow-down display-4 text-white-50"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm rounded-4 bg-warning text-dark p-4">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <p class="text-dark-50 mb-1 fw-semibold">Phản Hồi & Đóng Góp</p>
+                            <h2 class="display-5 fw-bold mb-0">@(ViewBag.TotalContacts ?? 0)</h2>
+                        </div>
+                        <i class="bi bi-chat-left-dots display-4 text-dark-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bảng Thống kê Top 5 tài liệu hot nhất -->
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            <h4 class="fw-bold text-dark mb-3"><i class="bi bi-trophy-fill text-warning me-2"></i>Top Tài Liệu Được Tải Nhất</h4>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>STT</th>
+                            <th>Tên Tài Liệu / Môn Học</th>
+                            <th>Người Chia Sẻ</th>
+                            <th>Ngày Đăng</th>
+                            <th class="text-center">Số Lượt Tải</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            int stt = 1;
+                            foreach (var doc in Model)
+                            {
+                                <tr>
+                                    <td><strong>#@stt</strong></td>
+                                    <td><a href="/Document/Details/@doc.Id" class="fw-bold text-decoration-none text-dark">@doc.Title</a></td>
+                                    <td><span class="badge bg-light text-dark border">@(string.IsNullOrWhiteSpace(doc.SharedBy) ? "Sinh viên VinhUni" : doc.SharedBy)</span></td>
+                                    <td>@(doc.CreatedDate?.ToString("dd/MM/yyyy") ?? "Cập nhật gần đây")</td>
+                                    <td class="text-center">
+                                        <span class="badge bg-primary rounded-pill px-3 py-2">
+                                            <i class="bi bi-download me-1"></i> @doc.DownloadCount lượt
+                                        </span>
+                                    </td>
+                                </tr>
+                                stt++;
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center text-muted">Chưa có dữ liệu thống kê.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>

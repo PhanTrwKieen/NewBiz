@@ -1,0 +1,87 @@
+@model NewBiz.Models.tblPost
+
+@{
+    ViewData["Title"] = Model.Title + " - VinhUni Docs";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    // Lấy đường dẫn trực tiếp từ cột Link trong CSDL
+    string pdfPath = !string.IsNullOrEmpty(Model.Link) ? Model.Link : "/files/TH05-Details.pdf";
+}
+
+<section class="py-5 bg-light" style="min-height: 90vh;">
+    <div class="container py-4">
+        
+        <!-- HEADER THÔNG TIN TÀI LIỆU -->
+        <div class="bg-white p-4 rounded-4 shadow-sm mb-4 border">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                <div>
+                    <span class="badge bg-primary-subtle text-primary fw-semibold px-3 py-1 rounded-pill small mb-2">
+                        Tài liệu học tập CNTT - Đại học Vinh
+                    </span>
+                    <h3 class="fw-bold text-dark mb-1">@Model.Title</h3>
+                    <div class="text-muted small d-flex align-items-center gap-3 mt-2">
+                        <span><i class="bi bi-person-fill text-primary"></i> Tác giả: <strong>@(string.IsNullOrEmpty(Model.Author) ? "Phan Trung Kiên" : Model.Author)</strong></span>
+                        <span><i class="bi bi-calendar3 text-primary"></i> Ngày đăng: <strong>@(Model.CreatedDate.HasValue ? Model.CreatedDate.Value.ToString("dd/MM/yyyy") : "Mới cập nhật")</strong></span>
+                    </div>
+                </div>
+
+                <!-- NÚT ĐIỀU HƯỚNG -->
+                <div class="d-flex align-items-center gap-2">
+                    <a href="/" class="btn btn-outline-secondary rounded-pill px-3 py-2 fw-semibold">
+                        <i class="bi bi-arrow-left me-1"></i> Quay lại trang chủ
+                    </a>
+                    <a href="@pdfPath" download class="btn btn-success rounded-pill px-4 py-2 fw-semibold shadow-sm">
+                        <i class="bi bi-download me-1"></i> Tải về máy
+                    </a>
+                </div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.Abstract))
+            {
+                <hr class="my-3 text-muted opacity-25">
+                <p class="text-secondary small mb-0"><strong>Mô tả ngắn:</strong> @Model.Abstract</p>
+            }
+        </div>
+
+        <!-- HIỂN THỊ TRỰC TIẾP NỘI DUNG FILE PDF NGAY LẬP TỨC -->
+        <div class="bg-white p-3 rounded-4 shadow-sm border mb-4">
+            <div class="d-flex align-items-center justify-content-between mb-3 px-2">
+                <h5 class="fw-bold text-dark mb-0">
+                    <i class="bi bi-file-earmark-pdf-fill text-danger me-2"></i> Nội dung tài liệu chi tiết
+                </h5>
+                <a href="@pdfPath" target="_blank" class="text-decoration-none small fw-semibold text-primary">
+                    <i class="bi bi-box-arrow-up-right me-1"></i> Mở rộng toàn màn hình
+                </a>
+            </div>
+
+            <!-- Khung chứa nội dung PDF nhúng trực tiếp -->
+            <div class="ratio ratio-16x9 rounded-3 overflow-hidden border" style="min-height: 750px;">
+                <iframe src="@pdfPath" class="w-100 h-100 border-0" type="application/pdf">
+                    <div class="p-5 text-center">
+                        <p>Trình duyệt của bạn không hỗ trợ xem trực tiếp file PDF. 
+                           <a href="@pdfPath" download class="fw-bold text-primary">Bấm vào đây để tải về.</a>
+                        </p>
+                    </div>
+                </iframe>
+            </div>
+        </div>
+
+        <!-- FOOTER TRANG -->
+        <div class="d-flex justify-content-between align-items-center p-3 bg-white rounded-4 shadow-sm border">
+            <a href="/" class="btn btn-link text-decoration-none text-muted fw-semibold p-0">
+                <i class="bi bi-house-door-fill text-primary me-1"></i> Về trang chủ VinhUni Docs
+            </a>
+            <a href="@pdfPath" download class="btn btn-primary rounded-pill px-4 py-2 fw-semibold shadow-sm">
+                <i class="bi bi-cloud-arrow-down-fill me-1"></i> Tải file PDF về máy
+            </a>
+        </div>
+
+    </div>
+</section>
+
+<style>
+    .bg-primary-subtle {
+        background-color: #e7f1ff !important;
+        color: #0d6efd !important;
+    }
+</style>

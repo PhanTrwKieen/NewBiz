@@ -1,0 +1,120 @@
+@model NewBiz.Models.AdminUser
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng ký Tài khoản - Home VinhUni</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        .auth-card { border: none; border-radius: 16px; box-shadow: 0 15px 35px rgba(0,0,0,0.2); background: rgba(255,255,255,0.95); overflow: hidden; }
+        .auth-header { background: #204ecf; color: white; padding: 25px 20px; text-align: center; }
+        .btn-primary-custom { background-color: #204ecf; border: none; padding: 12px; border-radius: 8px; font-weight: 600; }
+        .btn-primary-custom:hover { background-color: #163cb3; }
+        .input-group-text { background-color: #f8f9fa; border-right: none; }
+        .form-control-with-icon { border-left: none; }
+    </style>
+</head>
+<body>
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="card auth-card">
+                    <div class="auth-header">
+                        <i class="bi bi-person-plus-fill fs-2 mb-1"></i>
+                        <h4 class="fw-bold mb-1">TẠO TÀI KHOẢN ADMIN</h4>
+                        <p class="small mb-0 text-white-50">Đăng ký tài khoản quản trị mới</p>
+                    </div>
+                    <div class="card-body p-4">
+                        @if (ViewBag.Error != null)
+                        {
+                            <div class="alert alert-danger alert-dismissible fade show small" role="alert">
+                                <i class="bi bi-exclamation-triangle-fill me-2"></i>@ViewBag.Error
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        }
+
+                        <!-- FORM ĐĂNG KÝ TRUYỀN THỐNG -->
+                        <form asp-action="Index" method="post">
+                            @Html.AntiForgeryToken()
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold text-secondary small">TÊN TÀI KHOẢN</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-person text-muted"></i></span>
+                                    <input type="text" asp-for="UserName" class="form-control form-control-with-icon" required placeholder="Nhập tên tài khoản...">
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold text-secondary small">EMAIL</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-envelope text-muted"></i></span>
+                                    <input type="email" asp-for="Email" class="form-control form-control-with-icon" required placeholder="example@vinhuni.edu.vn">
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold text-secondary small">MẬT KHẨU</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-lock text-muted"></i></span>
+                                    <input type="password" id="txtRegPassword" asp-for="Password" class="form-control form-control-with-icon" required placeholder="••••••••">
+                                    <button class="btn btn-outline-secondary" type="button" id="btnToggleRegPassword">
+                                        <i class="bi bi-eye" id="eyeRegIcon"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="d-grid mb-3">
+                                <button type="submit" class="btn btn-primary btn-primary-custom">ĐĂNG KÝ TÀI KHOẢN</button>
+                            </div>
+                        </form>
+                        <!-- KẾT THÚC FORM ĐĂNG KÝ -->
+
+                        <!-- Dòng gạch ngang phân cách -->
+                        <div style="position: relative; text-align: center; margin: 15px 0;">
+                            <hr style="border-top: 1px solid #e2e8f0; margin: 0;">
+                            <span style="background: #ffffff; padding: 0 10px; color: #718096; font-size: 0.82rem; position: relative; top: -10px; font-weight: 500;">
+                                Hoặc đăng nhập bằng
+                            </span>
+                        </div>
+
+                        <!-- FORM ĐĂNG NHẬP GOOGLE TÁCH BIỆT HOÀN TOÀN -->
+                        <form asp-area="Admin" asp-controller="Login" asp-action="ExternalLogin" method="post" class="w-100">
+                            <button type="submit" name="provider" value="Google" class="btn btn-light border w-100 d-flex align-items-center justify-content-center py-2 shadow-sm" style="font-size: 0.9rem; font-weight: 500; color: #2d3748; background-color: #ffffff; border-color: #cbd5e0 !important; border-radius: 6px; transition: all 0.2s ease;">
+                                <!-- Icon Google chính hãng -->
+                                <svg style="width: 18px; height: 18px; margin-right: 9px;" viewBox="0 0 24 24">
+                                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/>
+                                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.13 0-5.78-2.11-6.73-4.96H1.19v3.15C3.17 21.36 7.25 24 12 24z"/>
+                                    <path fill="#FBBC05" d="M5.27 14.24c-.25-.72-.38-1.49-.38-2.24s.13-1.52.38-2.24V6.6H1.19C.43 8.13 0 9.87 0 12s.43 3.87 1.19 5.4l4.08-3.16z"/>
+                                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.25 0 3.17 2.64 1.19 6.6l4.08 3.15c.95-2.85 3.6-4.96 6.73-4.96z"/>
+                                </svg>
+                                <span>Đăng nhập bằng Google</span>
+                            </button>
+                        </form>
+
+                        <div class="text-center pt-3">
+                            <span class="small text-muted">Đã có tài khoản? </span>
+                            <a asp-controller="Login" asp-action="Index" class="small fw-bold text-decoration-none" style="color: #204ecf;">Quay lại đăng nhập</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const btnToggle = document.getElementById('btnToggleRegPassword');
+        const txtPassword = document.getElementById('txtRegPassword');
+        const eyeIcon = document.getElementById('eyeRegIcon');
+        btnToggle.addEventListener('click', function () {
+            const type = txtPassword.getAttribute('type') === 'password' ? 'text' : 'password';
+            txtPassword.setAttribute('type', type);
+            eyeIcon.classList.toggle('bi-eye');
+            eyeIcon.classList.toggle('bi-eye-slash');
+        });
+    </script>
+</body>
+</html>

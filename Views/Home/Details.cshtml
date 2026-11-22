@@ -1,0 +1,74 @@
+@model NewBiz.Models.tblPost
+
+@{
+    ViewData["Title"] = Model.Title + " - VinhUni Docs";
+}
+
+<main class="main">
+
+    <!-- Page Title / Header -->
+    <div class="page-title dark-background py-5" style="background: rgba(var(--bs-primary-rgb), 0.9);">
+      <div class="container text-center position-relative">
+        <h1 class="text-white fw-bold">Chi Tiết Tài Liệu Học Tập</h1>
+        <p class="text-white-50 mb-0">Xem trước thông tin, giáo trình và nội dung chi tiết học phần</p>
+      </div>
+    </div><!-- End Page Title -->
+
+    <!-- Details Section -->
+    <section class="section py-5">
+      <div class="container">
+        <div class="row gy-4 justify-content-center">
+          
+          <!-- Cột nội dung chính của tài liệu -->
+          <div class="col-lg-8">
+            <div class="card border-0 shadow-sm p-4 rounded-4">
+              
+              <!-- Tiêu đề tài liệu -->
+              <h2 class="fw-bold text-dark mb-3">@Model.Title</h2>
+              
+              <!-- Thông tin phụ (Tác giả, Ngày đăng) -->
+              <div class="d-flex align-items-center gap-3 text-muted small mb-4 pb-3 border-bottom">
+                <span><i class="bi bi-person-circle text-primary me-1"></i> Tác giả / Biên soạn: <strong>@(Model.Author ?? "Khoa CNTT - Đại học Vinh")</strong></span>
+                <span><i class="bi bi-calendar-event text-primary me-1"></i> Ngày đăng: <strong>@(Model.CreatedDate?.ToString("dd/MM/yyyy") ?? "Cập nhật gần đây")</strong></span>
+              </div>
+
+              <!-- Ảnh đại diện / Banner tài liệu -->
+              @if (!string.IsNullOrEmpty(Model.Images))
+              {
+                  <div class="mb-4 text-center">
+                      <img src="@Model.Images" class="img-fluid rounded shadow-sm w-100" style="max-height: 400px; object-fit: cover;" alt="@Model.Title">
+                  </div>
+              }
+
+              <!-- Tóm tắt ngắn -->
+              @if (!string.IsNullOrEmpty(Model.Abstract))
+              {
+                  <div class="alert alert-light border-start border-4 border-primary p-3 mb-4 fst-italic text-secondary">
+                      <strong>Tóm tắt:</strong> @Model.Abstract
+                  </div>
+              }
+
+              <!-- Nội dung chi tiết (Render từ HTML Summernote) -->
+              <article class="document-content text-secondary lh-lg">
+                  @Html.Raw(Model.Contents)
+              </article>
+
+              <!-- Nút tải về tài liệu -->
+              @if (!string.IsNullOrEmpty(Model.Link))
+              {
+                  <div class="mt-5 pt-3 border-top d-flex justify-content-between align-items-center">
+                      <span class="text-muted small">Tài liệu chính thống đã được kiểm duyệt.</span>
+                      <a href="@Model.Link" target="_blank" class="btn btn-primary px-4 py-2 rounded-pill shadow-sm">
+                          <i class="bi bi-download me-1"></i> Tải xuống file tài liệu
+                      </a>
+                  </div>
+              }
+
+            </div>
+          </div><!-- End Cột nội dung chính -->
+
+        </div>
+      </div>
+    </section>
+
+</main>

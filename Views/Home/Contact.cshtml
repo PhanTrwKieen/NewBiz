@@ -1,0 +1,84 @@
+@{
+    ViewData["Title"] = "Liên Hệ & Đóng Góp - VinhUni Docs";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<main class="main">
+
+    <!-- Page Title / Banner Tiêu Đề -->
+    <div class="page-title dark-background py-5" style="background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%);">
+      <div class="container text-center py-4">
+        <h1 class="text-white fw-bold display-5 mb-2">Liên Hệ & Đóng Góp</h1>
+        <p class="text-white-50 mb-0">Gửi ý kiến đóng góp hoặc yêu cầu bổ sung tài liệu môn học về cho chúng tôi</p>
+      </div>
+    </div><!-- End Page Title -->
+
+    <!-- Contact Section -->
+    <section class="contact section py-5">
+      <div class="container" data-aos="fade" data-aos-delay="100">
+        <div class="row gy-4">
+          <div class="col-lg-4">
+            <div class="info-item d-flex mb-3">
+              <i class="bi bi-geo-alt flex-shrink-0 fs-4 text-primary me-3"></i>
+              <div>
+                <h5 class="fw-bold mb-1">Địa chỉ</h5>
+                <p class="text-muted mb-0">Khoa CNTT, Đại học Vinh - 182 Lê Duẩn, TP. Vinh, Nghệ An</p>
+              </div>
+            </div>
+            <div class="info-item d-flex mb-3">
+              <i class="bi bi-telephone flex-shrink-0 fs-4 text-primary me-3"></i>
+              <div>
+                <h5 class="fw-bold mb-1">Điện thoại</h5>
+                <p class="text-muted mb-0">+84 383 855 452</p>
+              </div>
+            </div>
+            <div class="info-item d-flex">
+              <i class="bi bi-envelope flex-shrink-0 fs-4 text-primary me-3"></i>
+              <div>
+                <h5 class="fw-bold mb-1">Email hỗ trợ</h5>
+                <p class="text-muted mb-0">vinhunidocs@gmail.com</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-8">
+            @if (TempData["SuccessMsg"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMsg"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+            @if (TempData["ErrorMsg"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["ErrorMsg"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            <form asp-controller="Home" asp-action="SendContact" method="post" class="p-4 rounded shadow-sm border bg-white">
+              <div class="row gy-3">
+                <div class="col-md-6">
+                  <input type="text" name="name" class="form-control" placeholder="Họ và tên sinh viên" required>
+                </div>
+                <div class="col-md-6">
+                  <input type="email" name="email" class="form-control" placeholder="Email sinh viên (vinhuni@vinhuni.edu.vn)" required>
+                </div>
+                <div class="col-md-12">
+                  <input type="text" name="subject" class="form-control" placeholder="Tên môn học / Tiêu đề yêu cầu">
+                </div>
+                <div class="col-md-12">
+                  <textarea name="message" class="form-control" rows="5" placeholder="Nội dung cần đóng góp hoặc phản hồi về tài liệu..." required></textarea>
+                </div>
+                <div class="col-md-12 text-center">
+                  <button type="submit" class="btn btn-primary px-4 py-2 rounded-pill shadow-sm">Gửi phản hồi</button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+</main>
