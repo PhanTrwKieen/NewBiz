@@ -1,100 +1,391 @@
 @using PagedList.Core.Mvc
-@model PagedList.Core.IPagedList<NewBiz.Models.tblPost>
+@model PagedList.Core.IPagedList<NewBiz.Areas.Admin.Models.tblPost1>
 
 @{
     ViewData["Title"] = "Quản lý bài viết - VinhUni Docs";
     Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+
+    var postItems = Model?.ToList() ?? new List<NewBiz.Areas.Admin.Models.tblPost1>();
+    int totalPosts = Model?.TotalItemCount ?? postItems.Count;
+    int activePosts = postItems.Count(p => p.IsActive);
+    int hiddenPosts = postItems.Count - activePosts;
 }
 
-<div class="container-fluid">
-
-    <div class="d-sm-flex align-items-center justify-content-between mb-4">
-        <h1 class="h3 mb-0 text-gray-800"><i class="fas fa-newspaper mr-2 text-primary"></i>Quản Lý Bài Viết & Thông Báo</h1>
-        <div>
-            <!-- Đã sửa đúng đường dẫn /Admin/file-manager khớp với FileManagerController của bạn -->
-            <a href="/Admin/file-manager" target="_blank" class="btn btn-info btn-sm shadow-sm mr-2" title="Mở thư viện tệp tin elFinder trong tab mới">
-                <i class="fas fa-folder-open mr-1"></i> Quản lý tệp tin / Thư viện ảnh
-            </a>
-            <a href="/Admin/Post/Create" class="btn btn-primary btn-sm shadow-sm">
-                <i class="fas fa-pen mr-1"></i> Viết bài mới
-            </a>
-        </div>
-    </div>
-
-    <div class="card shadow mb-4">
-        <div class="card-header py-3">
-            <h6 class="m-0 font-weight-bold text-primary">Danh Sách Bài Viết Trong SQL Server</h6>
-        </div>
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-bordered" width="100%" cellspacing="0">
-                    <thead class="thead-light">
-                        <tr>
-                            <th>ID</th>
-                            <th>Ảnh đại diện</th>
-                            <th>Tiêu đề bài viết</th>
-                            <th>Tác giả</th>
-                            <th>Ngày đăng</th>
-                            <th>Trạng thái</th>
-                            <th>Thao tác</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @if (Model != null && Model.Any())
-                        {
-                            @foreach (var item in Model)
-                            {
-                                <tr>
-                                    <td>@item.PostID</td>
-                                    <td class="text-center">
-                                        @if (!string.IsNullOrEmpty(item.Images))
-                                        {
-                                            <img src="@item.Images" alt="Thumb" style="max-height: 45px; border-radius: 4px;" />
-                                        }
-                                        else
-                                        {
-                                            <span class="text-muted small">Không có ảnh</span>
-                                        }
-                                    </td>
-                                    <td class="font-weight-bold text-primary">@item.Title</td>
-                                    <td>@(string.IsNullOrEmpty(item.Author) ? "Quản trị viên" : item.Author)</td>
-                                    <td>@(item.CreatedDate.HasValue ? item.CreatedDate.Value.ToString("dd/MM/yyyy HH:mm") : "N/A")</td>
-                                    <td>
-                                        @if (item.IsActive == true)
-                                        {
-                                            <span class="badge badge-success px-2 py-1">Hiển thị</span>
-                                        }
-                                        else
-                                        {
-                                            <span class="badge badge-secondary px-2 py-1">Ẩn</span>
-                                        }
-                                    </td>
-                                    <td>
-                                        <a href="/Admin/Post/Delete/@item.PostID" class="btn btn-danger btn-sm" onclick="return confirm('Bạn có chắc chắn muốn xóa bài viết này?');">
-                                            <i class="fas fa-trash"></i> Xóa
-                                        </a>
-                                    </td>
-                                </tr>
-                            }
-                        }
-                        else
-                        {
-                            <tr>
-                                <td colspan="7" class="text-center py-4 text-muted">Chưa có bài viết nào trong cơ sở dữ liệu.</td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-
-                <!-- Hỗ trợ phân trang chuẩn PagedList.Core -->
-    @if (Model != null && Model.PageCount > 1)
-    {
-        <div class="d-flex justify-content-center mt-4">
-            <pager class="pager-container" list="@Model" asp-action="Index" asp-controller="Post" asp-area="Admin" />
-        </div>
+<style>
+    .vud-post-hero {
+        background: linear-gradient(135deg, #0f294a 0%, #1e3a8a 58%, #2563eb 100%);
+        color: #ffffff;
+        border-radius: 16px;
+        padding: 20px 24px;
+        margin-bottom: 22px;
+        box-shadow: 0 10px 24px rgba(15, 41, 74, 0.14);
     }
+
+    .vud-post-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        border-radius: 999px;
+        padding: 4px 12px;
+        font-size: 0.73rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        margin-bottom: 8px;
+    }
+
+    .vud-post-kpi {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 16px 18px;
+        height: 100%;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .vud-post-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 11px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.05rem;
+        flex-shrink: 0;
+    }
+
+    .vud-post-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+        overflow: hidden;
+    }
+
+    .vud-post-thumb {
+        width: 72px;
+        height: 48px;
+        border-radius: 8px;
+        object-fit: cover;
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
+    }
+
+    .vud-post-noimg {
+        width: 72px;
+        height: 48px;
+        border-radius: 8px;
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        color: #64748b;
+        font-size: 0.7rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .vud-post-active {
+        background: #dcfce7;
+        color: #15803d;
+        border-radius: 999px;
+        padding: 4px 11px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .vud-post-hidden {
+        background: #f1f5f9;
+        color: #475569;
+        border-radius: 999px;
+        padding: 4px 11px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+</style>
+
+<div class="container-fluid">
+    <!-- Banner đầu trang -->
+    <div class="vud-post-hero">
+        <div class="row align-items-center">
+            <div class="col-lg-7 mb-3 mb-lg-0">
+                <div class="vud-post-pill">
+                    <i class="fas fa-newspaper"></i>
+                    <span>BIÊN TẬP NỘI DUNG &bull; VINHUNI DOCS</span>
+                </div>
+                <h1 class="h4 font-weight-bold text-white mb-1">Quản Lý Bài Viết &amp; Thông Báo</h1>
+                <p class="mb-0 small" style="color: rgba(255,255,255,0.85);">
+                    Biên tập bài viết học thuật, thông báo môn học và quản lý hình ảnh, tệp đính kèm trên hệ thống.
+                </p>
+            </div>
+            <div class="col-lg-5 text-lg-right">
+                <a href="/Admin/file-manager"
+                   target="_blank"
+                   class="btn btn-outline-light font-weight-bold px-3 py-2 mr-2 mb-2 mb-sm-0"
+                   style="border-radius: 999px;">
+                    <i class="fas fa-folder-open mr-1"></i> Thư viện tệp tin
+                </a>
+                <a asp-area="Admin" asp-controller="Post" asp-action="Create"
+                   class="btn btn-light text-primary font-weight-bold px-3 py-2 shadow-sm"
+                   style="border-radius: 999px;">
+                    <i class="fas fa-pen mr-1"></i> Viết bài mới
+                </a>
             </div>
         </div>
     </div>
 
+    <!-- 3 Thẻ thống kê nhanh -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3 mb-md-0">
+            <div class="vud-post-kpi">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Tổng số bài viết</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-900">@totalPosts bài</div>
+                        <div class="text-muted mt-1" style="font-size: 0.74rem;">Lưu trữ trên cơ sở dữ liệu</div>
+                    </div>
+                    <div class="vud-post-icon" style="background: #eff6ff; color: #1d4ed8;">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3 mb-md-0">
+            <div class="vud-post-kpi">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Đang hiển thị (trang này)</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-900">@activePosts bài</div>
+                        <div class="text-success mt-1" style="font-size: 0.74rem; font-weight: 600;">Đã xuất bản cho người đọc</div>
+                    </div>
+                    <div class="vud-post-icon" style="background: #ecfdf5; color: #059669;">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="vud-post-kpi">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-xs font-weight-bold text-secondary text-uppercase mb-1">Đang ẩn (trang này)</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-900">@hiddenPosts bài</div>
+                        <div class="text-muted mt-1" style="font-size: 0.74rem;">Bản nháp hoặc tạm ngừng hiển thị</div>
+                    </div>
+                    <div class="vud-post-icon" style="background: #f1f5f9; color: #475569;">
+                        <i class="fas fa-eye-slash"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bảng danh sách bài viết -->
+    <div class="vud-post-card mb-4">
+        <div class="bg-white px-4 py-3 border-bottom d-flex flex-column flex-lg-row justify-content-between align-items-lg-center">
+            <div class="mb-2 mb-lg-0">
+                <h6 class="m-0 font-weight-bold text-gray-900">
+                    <i class="fas fa-list text-primary mr-2"></i>Danh Sách Bài Viết Trong SQL Server
+                </h6>
+                <small class="text-muted" id="postFilterSummary">Hiển thị @postItems.Count bài viết trên trang này</small>
+            </div>
+
+            <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center" style="gap: 8px;">
+                <select id="postStatusFilter" class="form-control form-control-sm" style="min-width: 165px;">
+                    <option value="all">-- Tất cả trạng thái --</option>
+                    <option value="active">Đang hiển thị</option>
+                    <option value="hidden">Đang ẩn</option>
+                </select>
+
+                <div class="input-group input-group-sm" style="min-width: 245px;">
+                    <div class="input-group-prepend">
+                        <span class="input-group-text bg-light border-right-0">
+                            <i class="fas fa-search text-muted"></i>
+                        </span>
+                    </div>
+                    <input type="text" id="postSearchInput" class="form-control border-left-0"
+                           placeholder="Tìm tiêu đề, tác giả...">
+                </div>
+
+                <button type="button" id="resetPostFilterBtn" class="btn btn-outline-secondary btn-sm px-2" title="Đặt lại bộ lọc">
+                    <i class="fas fa-redo"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover mb-0" id="postTable" width="100%" cellspacing="0">
+                <thead class="bg-light text-secondary small text-uppercase">
+                    <tr>
+                        <th style="width: 70px;" class="text-center border-top-0">ID</th>
+                        <th style="width: 100px;" class="text-center border-top-0">Ảnh</th>
+                        <th class="border-top-0">Tiêu đề bài viết</th>
+                        <th style="width: 170px;" class="border-top-0">Tác giả</th>
+                        <th style="width: 150px;" class="border-top-0">Ngày đăng</th>
+                        <th style="width: 125px;" class="text-center border-top-0">Trạng thái</th>
+                        <th style="width: 160px;" class="text-center border-top-0">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (postItems.Any())
+                    {
+                        foreach (var item in postItems)
+                        {
+                            string safeTitle = System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(item.Title ?? "");
+
+                            <tr class="vud-post-row @(item.IsActive ? "" : "bg-light text-muted")"
+                                data-status="@(item.IsActive ? "active" : "hidden")">
+                                <td class="text-center align-middle text-muted font-weight-bold">#@item.PostID</td>
+                                <td class="text-center align-middle">
+                                    @if (!string.IsNullOrWhiteSpace(item.Images))
+                                    {
+                                        <img src="@item.Images"
+                                             alt="@item.Title"
+                                             class="vud-post-thumb"
+                                             onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
+                                        <span class="vud-post-noimg" style="display:none;">Lỗi ảnh</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="vud-post-noimg">Không ảnh</span>
+                                    }
+                                </td>
+                                <td class="align-middle">
+                                    <div class="font-weight-bold @(item.IsActive ? "text-primary" : "text-secondary")">
+                                        @item.Title
+                                    </div>
+                                    @if (!string.IsNullOrWhiteSpace(item.Abstract))
+                                    {
+                                        <div class="small text-muted text-truncate" style="max-width: 390px;">
+                                            @item.Abstract
+                                        </div>
+                                    }
+                                </td>
+                                <td class="align-middle small text-gray-800">
+                                    @(string.IsNullOrWhiteSpace(item.Author) ? "Quản trị viên" : item.Author)
+                                </td>
+                                <td class="align-middle small text-muted">
+                                    @(item.CreatedDate?.ToString("dd/MM/yyyy HH:mm") ?? "Chưa cập nhật")
+                                </td>
+                                <td class="text-center align-middle">
+                                    @if (item.IsActive)
+                                    {
+                                        <span class="vud-post-active">
+                                            <i class="fas fa-check-circle"></i> Hiển thị
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="vud-post-hidden">
+                                            <i class="fas fa-eye-slash"></i> Ẩn
+                                        </span>
+                                    }
+                                </td>
+                                <td class="text-center align-middle text-nowrap">
+                                    <a asp-area="Admin"
+                                       asp-controller="Post"
+                                       asp-action="Edit"
+                                       asp-route-id="@item.PostID"
+                                       class="btn btn-warning btn-sm font-weight-bold px-2 mr-1"
+                                       title="Chỉnh sửa bài viết">
+                                        <i class="fas fa-edit"></i> Sửa
+                                    </a>
+                                    <form asp-area="Admin"
+                                          asp-controller="Post"
+                                          asp-action="Delete"
+                                          asp-route-id="@item.PostID"
+                                          method="post"
+                                          class="d-inline"
+                                          onsubmit="return confirm('Xác nhận xóa bài viết [#@item.PostID - @safeTitle]?');">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit"
+                                                class="btn btn-danger btn-sm font-weight-bold px-2"
+                                                title="Xóa bài viết">
+                                            <i class="fas fa-trash-alt"></i> Xóa
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="fas fa-newspaper fa-2x mb-2 d-block text-gray-400"></i>
+                                <div class="font-weight-bold text-gray-700 mb-1">Chưa có bài viết nào trong cơ sở dữ liệu</div>
+                                <div class="small mb-3">Hãy tạo bài viết hoặc thông báo đầu tiên cho sinh viên VinhUni Docs.</div>
+                                <a asp-area="Admin" asp-controller="Post" asp-action="Create" class="btn btn-primary btn-sm px-3 font-weight-bold">
+                                    <i class="fas fa-pen mr-1"></i> Viết bài mới
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model != null && Model.PageCount > 1)
+        {
+            <div class="d-flex justify-content-center py-3 border-top bg-white">
+                <pager class="pager-container" list="@Model" asp-action="Index" asp-controller="Post" asp-area="Admin" />
+            </div>
+        }
+    </div>
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const searchInput = document.getElementById('postSearchInput');
+            const statusSelect = document.getElementById('postStatusFilter');
+            const resetBtn = document.getElementById('resetPostFilterBtn');
+            const summaryEl = document.getElementById('postFilterSummary');
+            const rows = Array.from(document.querySelectorAll('#postTable tbody tr.vud-post-row'));
+
+            if (!rows.length) return;
+
+            function applyPostFilters() {
+                const keyword = (searchInput?.value || '').toLowerCase().trim();
+                const selectedStatus = (statusSelect?.value || 'all').toLowerCase().trim();
+                let visibleCount = 0;
+
+                rows.forEach(row => {
+                    const textMatch = !keyword || row.innerText.toLowerCase().includes(keyword);
+                    const rowStatus = (row.getAttribute('data-status') || '').toLowerCase();
+                    const statusMatch = selectedStatus === 'all' || rowStatus === selectedStatus;
+
+                    const isVisible = textMatch && statusMatch;
+                    row.style.display = isVisible ? '' : 'none';
+                    if (isVisible) visibleCount++;
+                });
+
+                if (summaryEl) {
+                    const hasFilter = Boolean(keyword) || selectedStatus !== 'all';
+                    summaryEl.textContent = hasFilter
+                        ? `Đang hiển thị ${visibleCount} / ${rows.length} bài viết trên trang này`
+                        : `Hiển thị ${rows.length} bài viết trên trang này`;
+                }
+            }
+
+            searchInput?.addEventListener('keyup', applyPostFilters);
+            searchInput?.addEventListener('change', applyPostFilters);
+            statusSelect?.addEventListener('change', applyPostFilters);
+
+            resetBtn?.addEventListener('click', function () {
+                if (searchInput) searchInput.value = '';
+                if (statusSelect) statusSelect.value = 'all';
+                applyPostFilters();
+            });
+        })();
+    </script>
+}

@@ -1,0 +1,239 @@
+@{
+    ViewData["Title"] = "Đăng nhập hệ thống - VinhUni Docs";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link href="~/admin/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" />
+    <link href="~/admin/css/sb-admin-2.min.css" rel="stylesheet" />
+    <style>
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 52%, #2563eb 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        .vud-login-wrap {
+            width: 100%;
+            max-width: 960px;
+            background: #ffffff;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+        }
+
+        .vud-login-brand {
+            background: linear-gradient(160deg, #0f294a 0%, #1d4ed8 100%);
+            color: #ffffff;
+            padding: 44px 38px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .vud-login-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 999px;
+            padding: 5px 14px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            width: fit-content;
+        }
+
+        .vud-login-form {
+            padding: 44px 40px;
+        }
+
+        .vud-input {
+            border-radius: 11px !important;
+            height: 46px;
+            border-color: #cbd5e1;
+            font-size: 0.94rem;
+        }
+
+        .vud-input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.15);
+        }
+
+        .vud-btn-login {
+            height: 46px;
+            border-radius: 999px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+            border: none;
+        }
+
+        .vud-feature-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 16px;
+            font-size: 0.88rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .vud-feature-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.16);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="vud-login-wrap">
+        <div class="row no-gutters">
+            <!-- Cột giới thiệu bên trái -->
+            <div class="col-lg-5 d-none d-lg-block">
+                <div class="vud-login-brand">
+                    <div>
+                        <div class="vud-login-badge mb-4">
+                            <i class="fas fa-graduation-cap"></i>
+                            <span>VINHUNI DOCS PORTAL</span>
+                        </div>
+                        <h2 class="h3 font-weight-bold text-white mb-3">
+                            Hệ Thống Quản Lý Tài Liệu Học Tập CNTT
+                        </h2>
+                        <p class="small mb-4" style="color: rgba(255,255,255,0.82); line-height: 1.65;">
+                            Nền tảng lưu trữ, phân loại và chia sẻ giáo trình, slide bài giảng, đề thi và mã nguồn đồ án dành cho giảng viên và sinh viên.
+                        </p>
+
+                        <div class="vud-feature-item">
+                            <span class="vud-feature-icon"><i class="fas fa-user-shield"></i></span>
+                            <div>
+                                <div class="font-weight-bold text-white">Phân quyền đa vai trò (RBAC)</div>
+                                <div class="small" style="opacity: 0.8;">Kiểm soát chặt chẽ quyền Admin, Biên tập viên và Sinh viên.</div>
+                            </div>
+                        </div>
+
+                        <div class="vud-feature-item">
+                            <span class="vud-feature-icon"><i class="fas fa-lock"></i></span>
+                            <div>
+                                <div class="font-weight-bold text-white">Xác thực Cookie &amp; Mã hóa</div>
+                                <div class="small" style="opacity: 0.8;">Bảo vệ phiên đăng nhập và tự động chặn tài khoản bị khóa.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="small" style="color: rgba(255,255,255,0.7);">
+                        &copy; 2026 VinhUni Docs &bull; Khoa Công nghệ Thông tin
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cột đăng nhập bên phải -->
+            <div class="col-lg-7">
+                <div class="vud-login-form">
+                    <div class="mb-4">
+                        <span class="text-primary font-weight-bold small text-uppercase">Cổng xác thực hệ thống</span>
+                        <h1 class="h4 font-weight-bold text-gray-900 mt-1 mb-1">Đăng Nhập Tài Khoản</h1>
+                        <p class="text-muted small mb-0">Nhập tên đăng nhập hoặc email đã được cấp quyền truy cập.</p>
+                    </div>
+
+                    @if (ViewBag.Error != null)
+                    {
+                        <div class="alert alert-danger small d-flex align-items-center" style="border-radius: 12px;">
+                            <i class="fas fa-exclamation-circle mr-2"></i>
+                            <span>@ViewBag.Error</span>
+                        </div>
+                    }
+
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success small d-flex align-items-center" style="border-radius: 12px;">
+                            <i class="fas fa-check-circle mr-2"></i>
+                            <span>@TempData["SuccessMessage"]</span>
+                        </div>
+                    }
+
+                    <form asp-area="Admin" asp-controller="Account" asp-action="Login" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+
+                        <div class="form-group mb-3">
+                            <label class="font-weight-bold text-gray-800 small">Tên đăng nhập hoặc Email</label>
+                            <div class="input-group">
+                                <input type="text"
+                                       name="username"
+                                       class="form-control vud-input"
+                                       placeholder="Ví dụ: KienPhan hoặc email@vinhuni.edu.vn"
+                                       required
+                                       autofocus />
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <label class="font-weight-bold text-gray-800 small mb-1">Mật khẩu</label>
+                            </div>
+                            <div class="input-group">
+                                <input type="password"
+                                       id="loginPasswordInput"
+                                       name="password"
+                                       class="form-control vud-input"
+                                       placeholder="Nhập mật khẩu..."
+                                       required />
+                                <div class="input-group-append">
+                                    <button class="btn btn-outline-secondary"
+                                            type="button"
+                                            id="toggleLoginPass"
+                                            style="border-top-right-radius: 11px; border-bottom-right-radius: 11px;">
+                                        <i class="fas fa-eye" id="loginPassIcon"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div class="custom-control custom-checkbox">
+                                <input type="checkbox" class="custom-control-input" id="rememberMe" name="rememberMe" value="true" />
+                                <label class="custom-control-label small text-secondary" for="rememberMe">Ghi nhớ phiên đăng nhập</label>
+                            </div>
+                            <a href="/" class="small font-weight-bold text-primary">
+                                <i class="fas fa-home mr-1"></i>Về trang sinh viên
+                            </a>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block vud-btn-login shadow-sm">
+                            <i class="fas fa-sign-in-alt mr-2"></i>Đăng nhập vào hệ thống
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('toggleLoginPass')?.addEventListener('click', function () {
+            const input = document.getElementById('loginPasswordInput');
+            const icon = document.getElementById('loginPassIcon');
+            if (!input || !icon) return;
+            const isPwd = input.type === 'password';
+            input.type = isPwd ? 'text' : 'password';
+            icon.classList.toggle('fa-eye');
+            icon.classList.toggle('fa-eye-slash');
+        });
+    </script>
+</body>
+</html>

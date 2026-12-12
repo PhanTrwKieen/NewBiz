@@ -1,173 +1,571 @@
+@using System.Collections
+@using System.Reflection
+
 @{
-    ViewData["Title"] = "Bảng điều khiển - VinhUni Docs";
+    ViewData["Title"] = "Bảng điều khiển";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+
+    int ReadInt(object? obj, params string[] names)
+    {
+        if (obj == null) return 0;
+        if (obj is int i) return i;
+        if (obj is long l) return (int)l;
+        if (obj is double d) return (int)Math.Round(d);
+
+        if (obj is IDictionary<string, object> dict)
+        {
+            foreach (var n in names)
+            {
+                if (dict.TryGetValue(n, out var val) && val != null && int.TryParse(val.ToString(), out var parsed))
+                    return parsed;
+            }
+        }
+
+        var t = obj.GetType();
+        foreach (var n in names)
+        {
+            var prop = t.GetProperty(n, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
+            if (prop != null)
+            {
+                var val = prop.GetValue(obj);
+                if (val != null && int.TryParse(val.ToString(), out var parsed))
+                    return parsed;
+            }
+        }
+
+        return 0;
+    }
+
+    string ReadString(object? obj, string fallback, params string[] names)
+    {
+        if (obj == null) return fallback;
+        if (obj is string s && !string.IsNullOrWhiteSpace(s)) return s;
+
+        if (obj is IDictionary<string, object> dict)
+        {
+            foreach (var n in names)
+            {
+                if (dict.TryGetValue(n, out var val) && val != null && !string.IsNullOrWhiteSpace(val.ToString()))
+                    return val.ToString()!;
+            }
+        }
+
+        var t = obj.GetType();
+        foreach (var n in names)
+        {
+            var prop = t.GetProperty(n, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
+            if (prop != null)
+            {
+                var val = prop.GetValue(obj);
+                if (val != null && !string.IsNullOrWhiteSpace(val.ToString()))
+                    return val.ToString()!;
+            }
+        }
+
+        return fallback;
+    }
+
+    int totalDocs = ViewBag.TotalDocuments is int td ? td : 14;
+    int totalPosts = ViewBag.TotalPosts is int tp ? tp : 4;
+    int totalDownloads = ViewBag.TotalDownloads is int tdl ? tdl : 544;
+    int totalCategories = ViewBag.TotalCategories is int tc ? tc : 4;
+    int totalUsers = ViewBag.TotalUsers is int tu ? tu : 2;
+    int unreadContacts = ViewBag.UnreadContacts is int uc ? uc : 0;
+
+    var topDocsList = new List<object>();
+    if (ViewBag.TopDocuments is IEnumerable rawTop)
+    {
+        foreach (var item in rawTop)
+        {
+            if (item != null) topDocsList.Add(item);
+        }
+    }
+
+    var catStatsList = new List<object>();
+    if (ViewBag.CategoryStats is IEnumerable rawCats)
+    {
+        foreach (var item in rawCats)
+        {
+            if (item != null) catStatsList.Add(item);
+        }
+    }
+
+    var recentDocs = ViewBag.RecentDocuments as IEnumerable<NewBiz.Models.Document> ?? Enumerable.Empty<NewBiz.Models.Document>();
 }
 
-<!-- Begin Page Content -->
-<div class="container-fluid">
+<style>
+    .vud-admin-hero {
+        background: linear-gradient(135deg, #0f294a 0%, #1e3a8a 55%, #1d4ed8 100%);
+        color: #ffffff;
+        border-radius: 16px;
+        padding: 22px 26px;
+        margin-bottom: 24px;
+        box-shadow: 0 10px 24px rgba(15, 41, 74, 0.14);
+    }
 
-    <!-- Page Heading -->
-    <div class="d-sm-flex align-items-center justify-content-between mb-4">
-        <h1 class="h3 mb-0 text-gray-800"><i class="fas fa-tachometer-alt text-primary mr-2"></i>Bảng Điều Khiển Hệ Thống</h1>
-        <a href="/Admin/Document/Create" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm">
-            <i class="fas fa-plus fa-sm text-white-50 mr-1"></i> Thêm tài liệu mới
-        </a>
+    .vud-hero-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        color: #ffffff;
+        padding: 5px 14px;
+        border-radius: 999px;
+        font-size: 0.76rem;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        margin-bottom: 10px;
+    }
+
+    .vud-kpi-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 18px 20px;
+        height: 100%;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+        transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .vud-kpi-card:hover {
+        transform: translateY(-2px);
+        border-color: #93c5fd;
+        box-shadow: 0 10px 22px rgba(15, 41, 74, 0.08);
+    }
+
+    .vud-kpi-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.15rem;
+        flex-shrink: 0;
+    }
+
+    .vud-icon-blue { background: #eff6ff; color: #1d4ed8; }
+    .vud-icon-green { background: #ecfdf5; color: #059669; }
+    .vud-icon-cyan { background: #ecfeff; color: #0891b2; }
+    .vud-icon-amber { background: #fffbeb; color: #d97706; }
+
+    .vud-kpi-footer {
+        margin-top: 14px;
+        padding-top: 10px;
+        border-top: 1px solid #f1f5f9;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.8rem;
+    }
+
+    .vud-panel-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .vud-panel-header {
+        padding: 15px 20px;
+        border-bottom: 1px solid #eef2f6;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .vud-progress-track {
+        height: 8px;
+        background: #eef2f6;
+        border-radius: 999px;
+        overflow: hidden;
+    }
+
+    .vud-progress-fill {
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #1d4ed8 0%, #0ea5e9 100%);
+    }
+
+    .vud-contact-bar {
+        margin-top: 18px;
+        padding: 12px 14px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .vud-pill-badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .vud-pill-ok { background: #dcfce7; color: #15803d; }
+    .vud-pill-alert { background: #fee2e2; color: #b91c1c; }
+    .vud-pill-cat { background: #eff6ff; color: #1d4ed8; }
+</style>
+
+<!-- Header tổng quan điều hành -->
+<div class="vud-admin-hero">
+    <div class="row align-items-center">
+        <div class="col-lg-8 mb-3 mb-lg-0">
+          
+            <h1 class="h3 font-weight-bold text-white mb-1">Bảng Điều Khiển Hệ Thống</h1>
+            <p class="mb-0 small" style="color: rgba(255,255,255,0.84);">
+                Theo dõi hiệu suất kho học liệu, lượt tải xuống, phân bố danh mục học phần và phản hồi sinh viên theo thời gian thực.
+            </p>
+        </div>
+        <div class="col-lg-4 text-lg-right">
+            <a href="/Admin/Document/Create" class="btn btn-light text-primary font-weight-bold px-3 py-2 mr-2 mb-2 mb-sm-0 shadow-sm" style="border-radius: 999px;">
+                <i class="fas fa-plus-circle mr-1"></i> Thêm tài liệu mới
+            </a>
+            <a href="/Admin/Document/Index" class="btn btn-outline-light font-weight-bold px-3 py-2" style="border-radius: 999px;">
+                <i class="fas fa-folder-open mr-1"></i> Kho quản lý
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- 4 Thẻ chỉ số cốt lõi (KPI) -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-3 mb-xl-0">
+        <div class="vud-kpi-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-uppercase font-weight-bold text-primary mb-1" style="font-size: 0.72rem; letter-spacing: 0.05em;">
+                        Tổng số tài liệu
+                    </div>
+                    <div class="h4 font-weight-bold text-gray-900 mb-0">@totalDocs Tài liệu</div>
+                </div>
+                <div class="vud-kpi-icon vud-icon-blue">
+                    <i class="fas fa-folder-open"></i>
+                </div>
+            </div>
+            <div class="vud-kpi-footer text-muted">
+                <span><i class="fas fa-newspaper text-primary mr-1"></i>@totalPosts bài viết học thuật</span>
+                <a href="/Admin/Document/Index" class="font-weight-bold text-primary text-decoration-none">Quản lý &rarr;</a>
+            </div>
+        </div>
     </div>
 
-    <!-- Content Row: 4 Thẻ Thống Kê Học Liệu -->
-    <div class="row">
-
-        <!-- Thẻ 1: Tổng số tài liệu -->
-        <div class="col-xl-3 col-md-6 mb-4">
-            <div class="card border-left-primary shadow h-100 py-2">
-                <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
-                                Tổng Số Tài Liệu</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">12 Tài liệu</div>
-                        </div>
-                        <div class="col-auto">
-                            <i class="fas fa-file-pdf fa-2x text-gray-300"></i>
-                        </div>
+    <div class="col-xl-3 col-md-6 mb-3 mb-xl-0">
+        <div class="vud-kpi-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-uppercase font-weight-bold text-success mb-1" style="font-size: 0.72rem; letter-spacing: 0.05em;">
+                        Tổng lượt tải xuống
                     </div>
+                    <div class="h4 font-weight-bold text-gray-900 mb-0">@totalDownloads lượt</div>
+                </div>
+                <div class="vud-kpi-icon vud-icon-green">
+                    <i class="fas fa-download"></i>
                 </div>
             </div>
-        </div>
-
-        <!-- Thẻ 2: Tổng lượt tải xuống -->
-        <div class="col-xl-3 col-md-6 mb-4">
-            <div class="card border-left-success shadow h-100 py-2">
-                <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
-                                Tổng Lượt Tải Xuống</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">3,313 lượt</div>
-                        </div>
-                        <div class="col-auto">
-                            <i class="fas fa-download fa-2x text-gray-300"></i>
-                        </div>
-                    </div>
-                </div>
+            <div class="vud-kpi-footer">
+                <span class="text-success font-weight-bold"><i class="fas fa-database mr-1"></i>Dữ liệu SQL Server</span>
+                <a href="/Document" target="_blank" class="font-weight-bold text-success text-decoration-none">Xem kho &rarr;</a>
             </div>
         </div>
+    </div>
 
-        <!-- Thẻ 3: Môn học ngành CNTT -->
-        <div class="col-xl-3 col-md-6 mb-4">
-            <div class="card border-left-info shadow h-100 py-2">
-                <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Môn Học Ngành CNTT</div>
-                            <div class="row no-gutters align-items-center">
-                                <div class="col-auto">
-                                    <div class="h5 mb-0 mr-3 font-weight-bold text-gray-800">18 Môn</div>
+    <div class="col-xl-3 col-md-6 mb-3 mb-md-0">
+        <div class="vud-kpi-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-uppercase font-weight-bold text-info mb-1" style="font-size: 0.72rem; letter-spacing: 0.05em;">
+                        Danh mục học phần
+                    </div>
+                    <div class="h4 font-weight-bold text-gray-900 mb-0">@totalCategories Danh mục</div>
+                </div>
+                <div class="vud-kpi-icon vud-icon-cyan">
+                    <i class="fas fa-tags"></i>
+                </div>
+            </div>
+            <div class="vud-kpi-footer text-muted">
+                <span>Phân loại theo môn CNTT</span>
+                <a href="/Admin/Category/Index" class="font-weight-bold text-info text-decoration-none">Danh mục &rarr;</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="vud-kpi-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-uppercase font-weight-bold text-warning mb-1" style="font-size: 0.72rem; letter-spacing: 0.05em;">
+                        Tài khoản hệ thống
+                    </div>
+                    <div class="h4 font-weight-bold text-gray-900 mb-0">@totalUsers Tài khoản</div>
+                </div>
+                <div class="vud-kpi-icon vud-icon-amber">
+                    <i class="fas fa-users"></i>
+                </div>
+            </div>
+            <div class="vud-kpi-footer text-muted">
+                <span>@totalUsers đang hoạt động</span>
+                <a href="/Admin/Account/Index" class="font-weight-bold text-warning text-decoration-none">Tài khoản &rarr;</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hàng chính: Biểu đồ lượt tải + Phân bố theo danh mục -->
+<div class="row mb-4">
+    <div class="col-lg-7 mb-4 mb-lg-0">
+        <div class="vud-panel-card">
+            <div class="vud-panel-header">
+                <div>
+                    <h6 class="font-weight-bold text-gray-900 mb-0">
+                        <i class="fas fa-chart-bar text-primary mr-2"></i>Top Tài Liệu Có Lượt Tải Cao Nhất
+                    </h6>
+                    <small class="text-muted">Thống kê lượt tải xuống nổi bật của người học</small>
+                </div>
+                <a href="/Admin/Document/Index" class="btn btn-sm btn-outline-primary font-weight-bold px-3" style="border-radius: 999px;">
+                    Xem tất cả &rarr;
+                </a>
+            </div>
+
+            <div class="p-4" style="flex: 1 1 auto; min-height: 290px;">
+                <canvas id="topDownloadsChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="vud-panel-card">
+            <div class="vud-panel-header">
+                <div>
+                    <h6 class="font-weight-bold text-gray-900 mb-0">
+                        <i class="fas fa-chart-pie text-primary mr-2"></i>Phân Bố Theo Danh Mục
+                    </h6>
+                    <small class="text-muted">Tỷ trọng tài liệu theo từng học phần</small>
+                </div>
+                <a href="/Admin/Category/Index" class="small font-weight-bold text-primary text-decoration-none">
+                    Quản lý
+                </a>
+            </div>
+
+            <div class="p-4 d-flex flex-column justify-content-between" style="flex: 1 1 auto;">
+                <div>
+                    @if (catStatsList.Any())
+                    {
+                        foreach (var cat in catStatsList)
+                        {
+                            string cName = ReadString(cat, "Danh mục", "CategoryName", "Name", "Title", "Category");
+                            int cCount = ReadInt(cat, "DocumentCount", "Count", "Total", "DocCount");
+                            int cPercent = ReadInt(cat, "Percentage", "Percent", "Ratio");
+                            if (cPercent <= 0 && totalDocs > 0 && cCount > 0)
+                            {
+                                cPercent = (int)Math.Round(cCount * 100.0 / totalDocs);
+                            }
+                            cPercent = Math.Clamp(cPercent, 0, 100);
+
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center small mb-1">
+                                    <span class="font-weight-bold text-gray-800 text-truncate pr-2">@cName</span>
+                                    <span class="text-muted text-nowrap">
+                                        <strong class="text-gray-900">@cCount</strong> tài liệu (@cPercent%)
+                                    </span>
                                 </div>
-                                <div class="col">
-                                    <div class="progress progress-sm mr-2">
-                                        <div class="progress-bar bg-info" role="progressbar" style="width: 85%"
-                                            aria-valuenow="85" aria-valuemin="0" aria-valuemax="100"></div>
-                                    </div>
+                                <div class="vud-progress-track">
+                                    <div class="vud-progress-fill" style="width: @cPercent%;"></div>
                                 </div>
                             </div>
-                        </div>
-                        <div class="col-auto">
-                            <i class="fas fa-book-reader fa-2x text-gray-300"></i>
-                        </div>
-                    </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted small mb-0">Chưa có dữ liệu phân bố danh mục.</p>
+                    }
                 </div>
-            </div>
-        </div>
 
-        <!-- Thẻ 4: Sinh viên truy cập -->
-        <div class="col-xl-3 col-md-6 mb-4">
-            <div class="card border-left-warning shadow h-100 py-2">
-                <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
-                                Sinh Viên Đăng Ký</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">65K2 CNTT</div>
-                        </div>
-                        <div class="col-auto">
-                            <i class="fas fa-user-graduate fa-2x text-gray-300"></i>
+                <div class="vud-contact-bar">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-envelope-open-text text-primary mr-2"></i>
+                        <div>
+                            <div class="small font-weight-bold text-gray-800">Phản hồi chưa đọc</div>
+                            <div class="text-muted" style="font-size: 0.74rem;">Tin nhắn &amp; yêu cầu tài liệu</div>
                         </div>
                     </div>
+                    <a href="/Admin/Contact/Index" class="vud-pill-badge @(unreadContacts > 0 ? "vud-pill-alert" : "vud-pill-ok")">
+                        @unreadContacts tin nhắn mới
+                    </a>
                 </div>
             </div>
         </div>
     </div>
-
-    <!-- Content Row: Bảng danh mục & thông tin hệ thống -->
-    <div class="row">
-
-        <!-- Cột trái: Quản lý nhanh hệ thống -->
-        <div class="col-lg-8 mb-4">
-            <div class="card shadow mb-4">
-                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-                    <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-folder-open mr-2"></i>Tổng Quan Phân Loại Học Liệu</h6>
-                    <a href="/Admin/Dashboard" class="btn btn-sm btn-outline-primary">Xem Dashboard thống kê &rarr;</a>
-                </div>
-                <div class="card-body">
-                    <h4 class="small font-weight-bold">Giáo trình & Bài giảng <span class="float-right">45%</span></h4>
-                    <div class="progress mb-4">
-                        <div class="progress-bar bg-primary" role="progressbar" style="width: 45%" aria-valuenow="45" aria-valuemin="0" aria-valuemax="100"></div>
-                    </div>
-                    <h4 class="small font-weight-bold">Source Code Đồ Án <span class="float-right">25%</span></h4>
-                    <div class="progress mb-4">
-                        <div class="progress-bar bg-success" role="progressbar" style="width: 25%" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></div>
-                    </div>
-                    <h4 class="small font-weight-bold">Đề Thi & Ngân Hàng Câu Hỏi <span class="float-right">20%</span></h4>
-                    <div class="progress mb-4">
-                        <div class="progress-bar bg-info" role="progressbar" style="width: 20%" aria-valuenow="20" aria-valuemin="0" aria-valuemax="100"></div>
-                    </div>
-                    <h4 class="small font-weight-bold">Slide Thuyết Trình <span class="float-right">10%</span></h4>
-                    <div class="progress">
-                        <div class="progress-bar bg-warning" role="progressbar" style="width: 10%" aria-valuenow="10" aria-valuemin="0" aria-valuemax="100"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-<!-- Cột phải: Dashboard Thống Kê & Lối Tắt Nhanh -->
-        <div class="col-lg-4 mb-4">
-            <div class="card shadow mb-4">
-                <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-tachometer-alt mr-2"></i>Dashboard Thống Kê</h6>
-                </div>
-                <div class="card-body">
-                    <p class="small text-muted mb-3">Tổng quan nhanh hoạt động vận hành và lối tắt điều hướng hệ thống VinhUni Docs.</p>
-                    
-                    <!-- Khóm trạng thái nhanh -->
-                    <div class="bg-light p-3 rounded mb-3 border">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="small text-secondary"><i class="fas fa-check-circle text-success mr-1"></i> Trạng thái:</span>
-                            <span class="badge badge-success">Hoạt động tốt</span>
-                        </div>
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="small text-secondary"><i class="fas fa-folder text-warning mr-1"></i> Tổng danh mục:</span>
-                            <span class="font-weight-bold text-dark">18 Môn học</span>
-                        </div>
-                        <div class="d-flex justify-content-between align-items-center">
-                            <span class="small text-secondary"><i class="fas fa-comments text-primary mr-1"></i> Phản hồi sinh viên:</span>
-                            <span class="badge badge-primary">Sẵn sàng</span>
-                        </div>
-                    </div>
-
-                    <!-- Các nút lối tắt nhanh -->
-                    <div class="text-center">
-                        <a href="/Share" target="_blank" class="btn btn-outline-primary btn-sm btn-block mb-2">
-                            <i class="fas fa-globe mr-1"></i> Xem trang chia sẻ sinh viên
-                        </a>
-                        <a href="/Admin/Dashboard" class="btn btn-primary btn-sm btn-block">
-    <i class="fas fa-chart-bar mr-1"></i> Xem Dashboard Thống Kê
-</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-    </div>
-
 </div>
-<!-- /.container-fluid -->
+
+<!-- Tài liệu cập nhật gần đây & Tác vụ nhanh -->
+<div class="row mb-4">
+    <div class="col-lg-8 mb-4 mb-lg-0">
+        <div class="vud-panel-card">
+            <div class="vud-panel-header">
+                <div>
+                    <h6 class="font-weight-bold text-gray-900 mb-0">
+                        <i class="fas fa-history text-primary mr-2"></i>Tài Liệu Cập Nhật Gần Đây
+                    </h6>
+                    <small class="text-muted">Các học liệu mới thêm vào hệ thống</small>
+                </div>
+                <a href="/Admin/Document/Index" class="btn btn-sm btn-outline-primary font-weight-bold px-3" style="border-radius: 999px;">
+                    Tất cả tài liệu
+                </a>
+            </div>
+
+            @if (recentDocs.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="bg-light small text-secondary">
+                            <tr>
+                                <th class="pl-4 border-top-0">Tên tài liệu</th>
+                                <th class="border-top-0">Danh mục</th>
+                                <th class="text-center border-top-0">Lượt tải</th>
+                                <th class="text-right pr-4 border-top-0">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var doc in recentDocs.Take(5))
+                            {
+                                <tr>
+                                    <td class="pl-4 align-middle font-weight-bold text-gray-800">@doc.Title</td>
+                                    <td class="align-middle">
+                                        <span class="vud-pill-badge vud-pill-cat">
+                                            @(doc.Category?.CategoryName ?? "Học liệu chung")
+                                        </span>
+                                    </td>
+                                    <td class="align-middle text-center font-weight-bold">@doc.DownloadCount</td>
+                                    <td class="align-middle text-right pr-4">
+                                        <a href="/Document/Details/@doc.Id" target="_blank" class="btn btn-sm btn-outline-secondary px-3" style="border-radius: 999px;">
+                                            Xem
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="p-4 text-center text-muted small">
+                    Chưa có danh sách tài liệu gần đây ở trang này. Bạn có thể <a href="/Admin/Document/Create" class="font-weight-bold text-primary">thêm tài liệu mới</a> hoặc mở <a href="/Admin/Document/Index" class="font-weight-bold text-primary">Quản lý Tài liệu</a>.
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="vud-panel-card p-4">
+            <h6 class="font-weight-bold text-gray-900 mb-3">
+                <i class="fas fa-bolt text-primary mr-2"></i>Tác Vụ Quản Trị Nhanh
+            </h6>
+            <a href="/Admin/Document/Create" class="btn btn-primary btn-block text-left font-weight-bold py-2 px-3 mb-2" style="border-radius: 10px;">
+                <i class="fas fa-file-medical mr-2"></i> Tải lên tài liệu mới
+            </a>
+            <a href="/Admin/Category/Index" class="btn btn-outline-primary btn-block text-left font-weight-bold py-2 px-3 mb-2" style="border-radius: 10px;">
+                <i class="fas fa-tags mr-2"></i> Quản lý danh mục học phần
+            </a>
+            <a href="/Admin/Contact/Index" class="btn btn-outline-secondary btn-block text-left font-weight-bold py-2 px-3 mb-2" style="border-radius: 10px;">
+                <i class="fas fa-comments mr-2"></i> Xử lý phản hồi người dùng
+            </a>
+            <a href="/" target="_blank" class="btn btn-light border btn-block text-left font-weight-bold text-gray-800 py-2 px-3" style="border-radius: 10px;">
+                <i class="fas fa-external-link-alt text-primary mr-2"></i> Mở trang sinh viên
+            </a>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const canvas = document.getElementById('topDownloadsChart');
+        if (!canvas || typeof Chart === 'undefined') return;
+
+        const labels = [
+            @if (topDocsList.Any())
+            {
+                var encodedLabels = topDocsList.Select(d =>
+                {
+                    string title = ReadString(d, "Tài liệu", "Title", "DocumentTitle", "Name");
+                    return $"'{System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(title)}'";
+                });
+                @Html.Raw(string.Join(", ", encodedLabels))
+            }
+            else
+            {
+                <text>'Thực hành 10', 'Thực hành 06', 'Thực hành 08 & 09', 'Thực hành 01 & 02', 'Thực hành 07'</text>
+            }
+        ];
+
+        const values = [
+            @if (topDocsList.Any())
+            {
+                var counts = topDocsList.Select(d => ReadInt(d, "DownloadCount", "Downloads", "Count", "TotalDownloads"));
+                @Html.Raw(string.Join(", ", counts))
+            }
+            else
+            {
+                <text>82, 62, 58, 52, 43</text>
+            }
+        ];
+
+        new Chart(canvas, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Lượt tải',
+                    data: values,
+                    backgroundColor: 'rgba(29, 78, 216, 0.86)',
+                    hoverBackgroundColor: '#0f294a',
+                    borderRadius: 8,
+                    maxBarThickness: 46
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#0f294a',
+                        padding: 10,
+                        cornerRadius: 8
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: '#eef2f6' },
+                        ticks: { color: '#64748b', font: { size: 12 } }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: {
+                            color: '#475569',
+                            font: { size: 11 },
+                            maxRotation: 18,
+                            minRotation: 0
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>

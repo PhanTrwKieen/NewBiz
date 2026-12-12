@@ -2,8 +2,12 @@
 
 @if (Model.LoadLibrary)
 {
-    <script src="~/admin/lib/snote/jquery.min.js"></script>
-    <script src="~/admin/lib/snote/bootstrap.bundle.min.js"></script>
+    <script>
+        if (!window.jQuery) {
+            document.write('<script src="@Url.Content("~/admin/lib/snote/jquery.min.js")"><\/script>');
+            document.write('<script src="@Url.Content("~/admin/lib/snote/bootstrap.bundle.min.js")"><\/script>');
+        }
+    </script>
     <script src="~/admin/lib/snote/summernote-bs4.min.js"></script>
     <link rel="stylesheet" href="~/admin/lib/snote/summernote-bs4.css" />
 
@@ -16,11 +20,7 @@
 
 <script>
     (function (factory) {
-        if (typeof define === 'function' && define.amd) {
-            define(['jquery'], factory);
-        } else if (typeof module === 'object' && module.exports) {
-            module.exports = factory(require('jquery'));
-        } else {
+        if (window.jQuery && window.jQuery.summernote) {
             factory(window.jQuery);
         }
     }(function ($) {
@@ -51,13 +51,13 @@
     function elfinderDialog(editor) {
         $('<div/>').dialogelfinder({
             baseUrl: "@Url.Content("~/admin/lib/elFinder/")",
-            url: "@Url.Action("Connector", "FileManager")",
+            url: "@Url.Action("Connector", "FileManager", new { area = "Admin" })",
             lang: 'vi',
             width: 840,
             height: 450,
             destroyOnClose: true,
             getFileCallback: function (files) {
-                editor.invoke('editor.insertImage', files.url);
+                if (files && files.url) editor.invoke('editor.insertImage', files.url);
             },
             onlyMimes: ["image"]
         }).dialogelfinder('instance');
@@ -66,36 +66,45 @@
     function elfinderDialogFiles(editor) {
         $('<div/>').dialogelfinder({
             baseUrl: "@Url.Content("~/admin/lib/elFinder/")",
-            url: "@Url.Action("Connector", "FileManager")",
+            url: "@Url.Action("Connector", "FileManager", new { area = "Admin" })",
             lang: 'vi',
             width: 840,
             height: 450,
             destroyOnClose: true,
             getFileCallback: function (files) {
-                editor.invoke('editor.pasteHTML', '<a class="btn btn-primary btn-sm my-1" target="_blank" href="' + files.url + '"><i class="fas fa-download"></i> Tải tài liệu đính kèm</a>');
+                if (files && files.url) {
+                    editor.invoke('editor.pasteHTML', '<a class="btn btn-primary btn-sm my-1" target="_blank" href="' + files.url + '"><i class="fas fa-download"></i> Tải tài liệu đính kèm</a>');
+                }
             }
         }).dialogelfinder('instance');
     }
 
-    function openDialog() {
+    function openDialog(targetInputId) {
+        var id = targetInputId || 'file_input';
         $('<div/>').dialogelfinder({
             baseUrl: "@Url.Content("~/admin/lib/elFinder/")",
-            url: "@Url.Action("Connector", "FileManager")",
+            url: "@Url.Action("Connector", "FileManager", new { area = "Admin" })",
             lang: 'vi',
             width: 840,
             height: 450,
             destroyOnClose: true,
             getFileCallback: function (files) {
-                document.getElementById('file_input').value = files.url;
+                var fileInput = document.getElementById(id);
+                if (fileInput && files && files.url) {
+                    fileInput.value = files.url;
+                }
             },
             onlyMimes: ["image"]
         }).dialogelfinder('instance');
     }
 
     $(document).ready(function () {
-        $('@Model.IDEditor').summernote({
-            height: @Model.Height,
-            toolbar: @Html.Raw(Model.toolBar)
-        });
+        var $editor = $('@Model.IDEditor');
+        if ($editor.length && typeof $editor.summernote === 'function') {
+            $editor.summernote({
+                height: @Model.Height,
+                toolbar: @Html.Raw(Model.toolBar)
+            });
+        }
     });
 </script>

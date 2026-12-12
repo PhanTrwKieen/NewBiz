@@ -1,173 +1,340 @@
-@model IEnumerable<NewBiz.Models.Document>
+@model NewBiz.Utilities.PaginatedList<NewBiz.Models.Document>
 
 @{
-    ViewData["Title"] = "Tất cả tài liệu - VinhUni Docs";
+    ViewData["Title"] = "Môn học & Tài liệu - VinhUni Docs";
     Layout = "~/Views/Shared/_Layout.cshtml";
 
-    var categories = ViewBag.Categories as IEnumerable<NewBiz.Models.Category>;
-    string currentSearch = ViewBag.CurrentSearch as string ?? string.Empty;
-    int? currentCategory = ViewBag.CurrentCategory as int?;
-    string currentSort = ViewBag.CurrentSort as string ?? "newest";
-    int totalDocs = Model?.Count() ?? 0;
+    var categories = ViewBag.Categories as IEnumerable<NewBiz.Models.Category> ?? Enumerable.Empty<NewBiz.Models.Category>();
+    var docList = Model?.ToList() ?? new List<NewBiz.Models.Document>();
+
+    string currentSearch = Context.Request.Query["searchString"].ToString();
+    string currentCategory = Context.Request.Query["categoryId"].ToString();
+    string currentFileType = Context.Request.Query["fileType"].ToString();
+    string currentSort = Context.Request.Query["sort"].ToString();
+
+    int totalMatched = Model?.TotalCount ?? docList.Count;
+    int shownDownloads = docList.Sum(d => d.DownloadCount);
+    bool hasActiveFilter = !string.IsNullOrWhiteSpace(currentSearch)
+                           || !string.IsNullOrWhiteSpace(currentCategory)
+                           || !string.IsNullOrWhiteSpace(currentFileType)
+                           || (!string.IsNullOrWhiteSpace(currentSort) && currentSort != "newest");
 }
 
-<main class="main">
+<style>
+    .vud-doc-hero {
+        background: linear-gradient(135deg, #0f294a 0%, #1e3a8a 52%, #1d4ed8 100%);
+        color: #ffffff;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
 
-    <!-- Page Title / Breadcrumbs -->
-    <div class="page-title dark-background py-4">
-        <div class="container d-lg-flex justify-content-between align-items-center">
-            <h1 class="mb-2 mb-lg-0 fw-bold">Tất cả tài liệu học tập</h1>
-            <nav class="breadcrumbs">
-                <ol class="breadcrumb mb-0">
-                </ol>
-            </nav>
+    .vud-doc-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.26);
+        color: #ffffff;
+        padding: 6px 16px;
+        border-radius: 999px;
+        font-size: 0.82rem;
+        font-weight: 600;
+    }
+
+    .vud-doc-metric {
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 14px;
+        padding: 10px 18px;
+        backdrop-filter: blur(4px);
+    }
+
+    .vud-search-panel {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 20px;
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+    }
+
+    .vud-filter-control {
+        height: 44px;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 12px;
+        font-size: 0.92rem;
+        transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .vud-filter-control:focus {
+        border-color: #1d4ed8;
+        box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.12);
+    }
+
+    .vud-library-card {
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        background: #ffffff;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .vud-library-card:hover {
+        transform: translateY(-4px);
+        border-color: #93c5fd;
+        box-shadow: 0 16px 32px rgba(15, 41, 74, 0.09) !important;
+    }
+
+    .vud-file-icon-box {
+        width: 54px;
+        height: 54px;
+        border-radius: 14px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.6rem;
+        flex-shrink: 0;
+    }
+
+    .vud-clamp-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+</style>
+
+<main class="main bg-light" style="min-height: 85vh;">
+
+    <!-- Banner đầu trang -->
+    <section class="vud-doc-hero py-5">
+        <div class="container py-2">
+            <div class="row gy-4 align-items-center">
+                <div class="col-lg-8 text-center text-lg-start">
+                    <div class="mb-3">
+                        <span class="vud-doc-badge">
+                            <i class="bi bi-journal-bookmark-fill"></i>
+                            <span>DANH MỤC HỌC PHẦN &amp; KHO TÀI LIỆU SỐ &bull; VINHUNI DOCS</span>
+                        </span>
+                    </div>
+                    <h1 class="fw-bold text-white display-6 mb-2">
+                        Kho Tài Liệu &amp; Môn Học VinhUni
+                    </h1>
+                    <p class="mb-0 mx-auto mx-lg-0" style="max-width: 680px; color: rgba(255, 255, 255, 0.85); font-size: 0.98rem;">
+                        Tổng hợp giáo trình, slide bài giảng, đề thi, tài liệu thực hành và mã nguồn tham khảo được phân loại theo từng học phần.
+                    </p>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="row g-2 justify-content-center justify-content-lg-end">
+                        <div class="col-6">
+                            <div class="vud-doc-metric text-center text-lg-start">
+                                <div class="fs-4 fw-bold text-white">@totalMatched</div>
+                                <div class="small" style="color: rgba(255,255,255,0.75);">Tài liệu phù hợp</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="vud-doc-metric text-center text-lg-start">
+                                <div class="fs-4 fw-bold text-white">@shownDownloads</div>
+                                <div class="small" style="color: rgba(255,255,255,0.75);">Lượt tải trang này</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
-    </div><!-- End Page Title -->
+    </section>
 
-    <section id="all-documents" class="starter-section section py-5">
-        <div class="container section-title text-center mb-4" data-aos="fade-up">
-            <h2>Kho Tài Liệu VinhUni</h2>
-            <p>Tổng hợp toàn bộ giáo trình, slide bài giảng, đề thi và source code đồ án chính thống từ cơ sở dữ liệu.</p>
-        </div>
+    <div class="container py-4 mb-5">
 
-        <div class="container" data-aos="fade-up">
-
-            <!-- Bộ lọc tìm kiếm, danh mục môn học và sắp xếp -->
-            <div class="bg-white p-4 rounded-4 shadow-sm border mb-4">
-                <form asp-controller="Document" asp-action="Index" method="get" class="row g-3 align-items-center">
-                    <div class="col-lg-5">
-                        <div class="input-group">
-                            <span class="input-group-text bg-light border-end-0 rounded-start-pill ps-3">
-                                <i class="bi bi-search text-primary"></i>
-                            </span>
+        <!-- Thanh tìm kiếm & bộ lọc -->
+        <div class="vud-search-panel p-3 p-md-4 mb-4">
+            <form asp-controller="Document" asp-action="Index" method="get" id="docFilterForm">
+                <div class="row g-3 align-items-center">
+                    <div class="col-lg-4">
+                        <div class="position-relative">
+                            <i class="bi bi-search text-muted position-absolute top-50 start-0 translate-middle-y ms-3"></i>
                             <input type="text"
                                    name="searchString"
                                    value="@currentSearch"
-                                   class="form-control border-start-0 rounded-end-pill pe-4"
+                                   class="form-control vud-filter-control ps-5"
                                    placeholder="Nhập tên tài liệu, từ khóa, người chia sẻ..." />
                         </div>
                     </div>
 
-                    <div class="col-lg-4">
-                        <select name="categoryId" class="form-select rounded-pill px-3" onchange="this.form.submit()">
-                            <option value="">-- Tất cả danh mục học phần --</option>
-                            @if (categories != null)
+                    <div class="col-sm-6 col-lg-3">
+                        <select name="categoryId" class="form-select vud-filter-control">
+                            <option value="">-- Tất cả danh mục --</option>
+                            @foreach (var cat in categories)
                             {
-                                foreach (var cat in categories)
+                                if (currentCategory == cat.CategoryID.ToString())
                                 {
-                                    <option value="@cat.CategoryID" selected="@(currentCategory.HasValue && currentCategory.Value == cat.CategoryID)">
-                                        @cat.CategoryName
-                                    </option>
+                                    <option value="@cat.CategoryID" selected>@cat.CategoryName</option>
+                                }
+                                else
+                                {
+                                    <option value="@cat.CategoryID">@cat.CategoryName</option>
                                 }
                             }
                         </select>
                     </div>
 
-                    <div class="col-lg-3 d-flex gap-2">
-                        <select name="sort" class="form-select rounded-pill px-3" onchange="this.form.submit()">
-                            <option value="newest" selected="@(currentSort == "newest")">Mới nhất</option>
-                            <option value="downloads" selected="@(currentSort == "downloads")">Tải nhiều nhất</option>
-                            <option value="title" selected="@(currentSort == "title")">Tên A - Z</option>
+                    <div class="col-sm-6 col-lg-2">
+                        <select name="fileType" class="form-select vud-filter-control">
+                            <option value="">-- Định dạng --</option>
+                            @if (currentFileType == "pdf") { <option value="pdf" selected>PDF</option> } else { <option value="pdf">PDF</option> }
+                            @if (currentFileType == "docx") { <option value="docx" selected>Word (.DOCX)</option> } else { <option value="docx">Word (.DOCX)</option> }
+                            @if (currentFileType == "pptx") { <option value="pptx" selected>Slide (.PPTX)</option> } else { <option value="pptx">Slide (.PPTX)</option> }
+                            @if (currentFileType == "xlsx") { <option value="xlsx" selected>Excel (.XLSX)</option> } else { <option value="xlsx">Excel (.XLSX)</option> }
+                            @if (currentFileType == "zip") { <option value="zip" selected>Nén (.ZIP)</option> } else { <option value="zip">Nén (.ZIP)</option> }
                         </select>
+                    </div>
 
-                        <button class="btn btn-primary rounded-pill px-4 fw-semibold flex-shrink-0" type="submit">
+                    <div class="col-sm-6 col-lg-2">
+                        <select name="sort" class="form-select vud-filter-control">
+                            @if (string.IsNullOrEmpty(currentSort) || currentSort == "newest") { <option value="newest" selected>Mới nhất</option> } else { <option value="newest">Mới nhất</option> }
+                            @if (currentSort == "downloads") { <option value="downloads" selected>Tải nhiều nhất</option> } else { <option value="downloads">Tải nhiều nhất</option> }
+                            @if (currentSort == "title") { <option value="title" selected>Tên A - Z</option> } else { <option value="title">Tên A - Z</option> }
+                        </select>
+                    </div>
+
+                    <div class="col-sm-6 col-lg-1 d-grid">
+                        <button type="submit" class="btn btn-primary fw-semibold rounded-3" style="height: 44px;" title="Lọc tài liệu">
                             Lọc
                         </button>
                     </div>
-                </form>
+                </div>
+            </form>
 
-                <!-- Thanh trạng thái kết quả & nút xóa bộ lọc -->
-                <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 pt-3 border-top small text-muted">
-                    <span>
-                        Hiển thị <strong class="text-dark">@totalDocs</strong> tài liệu phù hợp
-                    </span>
-
-                    @if (!string.IsNullOrWhiteSpace(currentSearch) || currentCategory.HasValue || currentSort != "newest")
+            <!-- Dòng trạng thái kết quả & nút đặt lại -->
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-3 border-top small">
+                <div class="text-secondary">
+                    Tìm thấy <strong class="text-dark">@totalMatched</strong> tài liệu phù hợp
+                    @if (Model != null && Model.TotalPages > 1)
                     {
-                        <a asp-controller="Document" asp-action="Index" class="text-decoration-none text-danger fw-semibold">
-                            <i class="bi bi-x-circle me-1"></i> Xóa bộ lọc
-                        </a>
+                        <span>(Trang <strong>@Model.PageIndex</strong> / @Model.TotalPages)</span>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(currentSearch))
+                    {
+                        <span>với từ khóa <span class="badge bg-primary-subtle text-primary rounded-pill px-2 py-1">"@currentSearch"</span></span>
                     }
                 </div>
-            </div>
 
-            <!-- Hiển thị danh sách động từ SQL Server -->
-            <div class="row gy-4">
-                @if (Model != null && Model.Any())
+                @if (hasActiveFilter)
                 {
-                    foreach (var item in Model)
+                    <a href="/Document" class="text-decoration-none fw-semibold text-primary">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i> Xóa bộ lọc
+                    </a>
+                }
+            </div>
+        </div>
+
+        <!-- Danh sách thẻ tài liệu -->
+        @if (docList.Any())
+        {
+            <div class="row g-4">
+                @foreach (var item in docList)
+                {
+                    string ext = System.IO.Path.GetExtension(item.FilePath ?? string.Empty).ToLowerInvariant();
+                    string iconClass = ext switch
                     {
-                        string ext = System.IO.Path.GetExtension(item.FilePath ?? string.Empty).ToLowerInvariant();
-                        string iconClass = ext switch
-                        {
-                            ".pdf" => "bi-file-earmark-pdf-fill text-danger",
-                            ".doc" or ".docx" => "bi-file-earmark-word-fill text-primary",
-                            ".ppt" or ".pptx" => "bi-file-earmark-slides-fill text-warning",
-                            ".xls" or ".xlsx" => "bi-file-earmark-excel-fill text-success",
-                            ".zip" or ".rar" => "bi-file-earmark-zip-fill text-secondary",
-                            _ => "bi-file-earmark-text-fill text-primary"
-                        };
+                        ".pdf" => "bi-file-earmark-pdf-fill text-danger",
+                        ".doc" or ".docx" => "bi-file-earmark-word-fill text-primary",
+                        ".ppt" or ".pptx" => "bi-file-earmark-slides-fill text-warning",
+                        ".xls" or ".xlsx" => "bi-file-earmark-excel-fill text-success",
+                        ".zip" or ".rar" => "bi-file-earmark-zip-fill text-secondary",
+                        _ => "bi-file-earmark-text-fill text-primary"
+                    };
+                    string extLabel = string.IsNullOrWhiteSpace(ext) ? "TỆP" : ext.TrimStart('.').ToUpperInvariant();
+                    string catName = item.Category?.CategoryName ?? "Học liệu chung";
+                    string authorName = string.IsNullOrWhiteSpace(item.SharedBy) ? "Khoa CNTT - VinhUni" : item.SharedBy;
 
-                        string categoryName = categories?.FirstOrDefault(c => c.CategoryID == item.CategoryId)?.CategoryName ?? "Tài liệu CNTT";
-
-                        <div class="col-lg-4 col-md-6 d-flex align-items-stretch" data-aos="fade-up">
-                            <div class="card-item p-4 border rounded-4 shadow-sm h-100 bg-white d-flex flex-column w-100 position-relative">
-                                <div class="d-flex align-items-start mb-3">
-                                    <div class="bg-light border p-3 rounded-3 me-3 fs-3 d-flex align-items-center justify-content-center flex-shrink-0">
-                                        <i class="bi @iconClass"></i>
-                                    </div>
-                                    <div class="min-w-0">
-                                        <span class="badge bg-primary-subtle text-primary fw-semibold px-3 py-1 rounded-pill small mb-1">
-                                            @categoryName
+                    <div class="col-md-6 col-lg-4 d-flex align-items-stretch">
+                        <div class="vud-library-card p-4 shadow-sm w-100 d-flex flex-column">
+                            <div class="d-flex align-items-start gap-3 mb-3">
+                                <div class="vud-file-icon-box" title="Định dạng @extLabel">
+                                    <i class="bi @iconClass"></i>
+                                </div>
+                                <div class="min-w-0 flex-grow-1">
+                                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                                        <span class="badge bg-primary-subtle text-primary fw-semibold px-3 py-1 rounded-pill small text-truncate">
+                                            @catName
                                         </span>
-                                        <h5 class="mb-0 fw-bold text-dark text-break">@item.Title</h5>
+                                        <span class="badge bg-light text-secondary border px-2 py-1 rounded-pill flex-shrink-0" style="font-size: 0.72rem;">
+                                            @extLabel
+                                        </span>
                                     </div>
-                                </div>
-
-                                <p class="text-muted small flex-grow-1 mb-3">
-                                    @(string.IsNullOrWhiteSpace(item.Description)
-                                        ? "Tài liệu học tập chính thống Khoa Công nghệ Thông tin - Đại học Vinh."
-                                        : item.Description)
-                                </p>
-
-                                <div class="text-muted small mb-3">
-                                    <i class="bi bi-person-circle text-primary me-1"></i>
-                                    <span>@(string.IsNullOrWhiteSpace(item.SharedBy) ? "Sinh viên VinhUni" : item.SharedBy)</span>
-                                </div>
-
-                                <div class="d-flex justify-content-between align-items-center mt-auto pt-3 border-top">
-                                    <span class="text-muted small">
-                                        <i class="bi bi-download text-primary me-1"></i> <strong>@item.DownloadCount</strong> lượt tải
-                                    </span>
-
-                                    <!-- Nút Xem chi tiết và Tải xuống -->
-                                    <div class="d-flex gap-2">
-                                        <a href="/Document/Details/@item.Id" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold">
-                                            <i class="bi bi-eye-fill me-1"></i> Xem
+                                    <h5 class="fw-bold text-dark mb-0 vud-clamp-2" style="font-size: 1.04rem; line-height: 1.4; min-height: 46px;">
+                                        <a href="/Document/Details/@item.Id" class="text-decoration-none text-dark">
+                                            @item.Title
                                         </a>
-                                        <a href="/Document/Download/@item.Id" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold">
-                                            <i class="bi bi-cloud-arrow-down-fill me-1"></i> Tải
-                                        </a>
-                                    </div>
+                                    </h5>
                                 </div>
                             </div>
+
+                            <p class="text-muted small flex-grow-1 mb-3 vud-clamp-2" style="line-height: 1.55;">
+                                @(string.IsNullOrWhiteSpace(item.Description) ? "Tài liệu học tập, tham khảo và ôn luyện theo chương trình học phần." : item.Description)
+                            </p>
+
+                            <div class="d-flex justify-content-between align-items-center text-muted small mb-3">
+                                <span class="text-truncate me-2">
+                                    <i class="bi bi-person-circle text-primary me-1"></i>@authorName
+                                </span>
+                                <span class="flex-shrink-0">
+                                    <i class="bi bi-download text-primary me-1"></i><strong>@item.DownloadCount</strong> lượt tải
+                                </span>
+                            </div>
+
+                            <div class="pt-3 border-top mt-auto d-flex gap-2">
+                                <a href="/Document/Details/@item.Id" class="btn btn-outline-primary btn-sm rounded-pill px-3 py-2 fw-semibold flex-fill">
+                                    <i class="bi bi-eye me-1"></i> Xem
+                                </a>
+                                <a href="/Document/Download/@item.Id" class="btn btn-primary btn-sm rounded-pill px-3 py-2 fw-semibold flex-fill shadow-sm">
+                                    <i class="bi bi-cloud-arrow-down-fill me-1"></i> Tải
+                                </a>
+                            </div>
                         </div>
-                    }
-                }
-                else
-                {
-                    <div class="col-12 text-center py-5 bg-white rounded-4 shadow-sm border">
-                        <i class="bi bi-journal-x display-1 text-muted"></i>
-                        <h5 class="mt-3 text-secondary">Không tìm thấy tài liệu nào phù hợp với yêu cầu của bạn.</h5>
-                        <p class="text-muted small mb-3">Thử thay đổi từ khóa tìm kiếm hoặc chọn danh mục học phần khác.</p>
-                        <a asp-controller="Document" asp-action="Index" class="btn btn-outline-primary rounded-pill px-4">
-                            Xem tất cả tài liệu
-                        </a>
                     </div>
                 }
             </div>
 
-        </div>
-    </section>
+            <!-- Thanh điều hướng phân trang Server -->
+            @if (Model != null && Model.TotalPages > 1)
+            {
+                <div class="mt-4 rounded-4 overflow-hidden shadow-sm border">
+                    <partial name="_PaginationPartial" model="Model" />
+                </div>
+            }
+        }
+        else
+        {
+            <div class="text-center py-5 bg-white rounded-4 shadow-sm border">
+                <i class="bi bi-journal-x display-4 text-muted mb-3 d-block"></i>
+                <h5 class="fw-bold text-secondary">Không tìm thấy tài liệu phù hợp</h5>
+                <p class="text-muted small mb-3">Hãy thử thay đổi từ khóa tìm kiếm hoặc chọn lại danh mục học phần khác.</p>
+                <a href="/Document" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold">
+                    Xem tất cả tài liệu
+                </a>
+            </div>
+        }
 
+        <!-- Gợi ý đóng góp hoặc yêu cầu tài liệu -->
+        <div class="card border-0 shadow-sm rounded-4 bg-white p-4 mt-5">
+            <div class="row align-items-center gy-3">
+                <div class="col-lg-8">
+                    <h6 class="fw-bold text-dark mb-1">Chưa tìm thấy tài liệu cho môn học bạn cần?</h6>
+                    <p class="text-muted small mb-0">
+                        Bạn có thể gửi yêu cầu bổ sung tài liệu học phần hoặc chia sẻ tài liệu của mình lên cộng đồng VinhUni Docs.
+                    </p>
+                </div>
+                <div class="col-lg-4 d-flex flex-wrap justify-content-lg-end gap-2">
+                    <a href="/Home/Contact" class="btn btn-outline-primary btn-sm rounded-pill px-3 py-2 fw-semibold">
+                        Yêu cầu bổ sung
+                    </a>
+                    <a href="/Share" class="btn btn-primary btn-sm rounded-pill px-3 py-2 fw-semibold">
+                        Chia sẻ tài liệu
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
 </main>

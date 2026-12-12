@@ -1,0 +1,74 @@
+@{
+    int code = ViewBag.StatusCode ?? 404;
+    ViewData["Title"] = $"Thông báo hệ thống ({code}) - VinhUni Docs";
+    Layout = null;
+
+    string title = code switch
+    {
+        403 => "Không Có Quyền Truy Cập Khu Vực Này",
+        500 => "Hệ Thống Đang Bảo Trì Hoặc Gặp Sự Cố",
+        _ => "Không Tìm Thấy Trang Hoặc Tài Liệu Yêu Cầu"
+    };
+
+    string desc = code switch
+    {
+        403 => "Tài khoản hiện tại của bạn chưa được cấp quyền truy cập chức năng này. Vui lòng đăng nhập bằng tài khoản Quản trị viên.",
+        500 => "Máy chủ gặp gián đoạn tạm thời trong quá trình xử lý dữ liệu. Vui lòng thử tải lại trang sau ít giây.",
+        _ => "Đường dẫn bạn truy cập không tồn tại, đã được di chuyển hoặc học liệu đã bị gỡ khỏi hệ thống."
+    };
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link href="~/admin/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" />
+    <link href="~/admin/css/sb-admin-2.min.css" rel="stylesheet" />
+    <style>
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #2563eb 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+        .vud-err-card {
+            max-width: 540px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 22px;
+            padding: 42px 36px;
+            text-align: center;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+        }
+        .vud-err-code {
+            font-size: 4.5rem;
+            font-weight: 800;
+            line-height: 1;
+            background: linear-gradient(135deg, #0f294a 0%, #2563eb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="vud-err-card">
+        <div class="vud-err-code">@code</div>
+        <h1 class="h4 font-weight-bold text-gray-900 mb-2">@title</h1>
+        <p class="text-muted small mb-4" style="line-height: 1.65;">@desc</p>
+        <div class="d-flex flex-wrap justify-content-center" style="gap: 10px;">
+            <a href="/" class="btn btn-primary font-weight-bold px-4 py-2" style="border-radius: 999px;">
+                <i class="fas fa-home mr-1"></i> Về trang chủ sinh viên
+            </a>
+            <a href="/Admin/Login" class="btn btn-outline-primary font-weight-bold px-4 py-2" style="border-radius: 999px;">
+                <i class="fas fa-sign-in-alt mr-1"></i> Đăng nhập tài khoản khác
+            </a>
+        </div>
+    </div>
+</body>
+</html>

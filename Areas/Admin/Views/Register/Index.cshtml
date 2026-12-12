@@ -1,119 +1,423 @@
 @model NewBiz.Models.AdminUser
+
 @{
+    ViewData["Title"] = "Đăng ký tài khoản - VinhUni Docs";
     Layout = null;
+    string? errorMsg = ViewBag.Error as string ?? TempData["Error"] as string;
 }
 
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Đăng ký Tài khoản - Home VinhUni</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
     <style>
-        body { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; font-family: 'Segoe UI', Tahoma, sans-serif; }
-        .auth-card { border: none; border-radius: 16px; box-shadow: 0 15px 35px rgba(0,0,0,0.2); background: rgba(255,255,255,0.95); overflow: hidden; }
-        .auth-header { background: #204ecf; color: white; padding: 25px 20px; text-align: center; }
-        .btn-primary-custom { background-color: #204ecf; border: none; padding: 12px; border-radius: 8px; font-weight: 600; }
-        .btn-primary-custom:hover { background-color: #163cb3; }
-        .input-group-text { background-color: #f8f9fa; border-right: none; }
-        .form-control-with-icon { border-left: none; }
+        :root {
+            --vud-navy: #0f294a;
+            --vud-blue: #1d4ed8;
+            --vud-blue-dark: #1e3a8a;
+            --vud-surface: #ffffff;
+            --vud-bg: #f1f5f9;
+            --vud-border: #e2e8f0;
+            --vud-text: #0f172a;
+            --vud-muted: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+            background:
+                radial-gradient(circle at 12% 18%, rgba(37, 99, 235, 0.11), transparent 36%),
+                radial-gradient(circle at 88% 82%, rgba(15, 41, 74, 0.10), transparent 40%),
+                var(--vud-bg);
+            color: var(--vud-text);
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .vud-auth-shell {
+            width: 100%;
+            max-width: 1040px;
+            background: var(--vud-surface);
+            border: 1px solid var(--vud-border);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.10);
+        }
+
+        .vud-brand-panel {
+            background: linear-gradient(155deg, var(--vud-navy) 0%, var(--vud-blue-dark) 52%, var(--vud-blue) 100%);
+            color: #ffffff;
+            padding: 44px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .vud-brand-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            width: fit-content;
+        }
+
+        .vud-feature-list {
+            list-style: none;
+            padding: 0;
+            margin: 28px 0;
+        }
+
+        .vud-feature-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 16px;
+            font-size: 0.92rem;
+            color: rgba(255, 255, 255, 0.9);
+            line-height: 1.5;
+        }
+
+        .vud-feature-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.16);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 1px;
+            font-size: 0.85rem;
+        }
+
+        .vud-form-panel {
+            padding: 40px 42px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .vud-topbar-links {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            font-size: 0.85rem;
+        }
+
+        .vud-topbar-links a {
+            color: var(--vud-muted);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.18s ease;
+        }
+
+        .vud-topbar-links a:hover {
+            color: var(--vud-blue);
+        }
+
+        .vud-input-group {
+            position: relative;
+        }
+
+        .vud-input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 1rem;
+            pointer-events: none;
+        }
+
+        .vud-form-control {
+            height: 46px;
+            padding-left: 42px;
+            padding-right: 44px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            font-size: 0.94rem;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .vud-form-control:focus {
+            border-color: var(--vud-blue);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+        }
+
+        .vud-toggle-pw {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            color: #64748b;
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .vud-toggle-pw:hover {
+            background: #f1f5f9;
+            color: var(--vud-text);
+        }
+
+        .vud-btn-submit {
+            height: 48px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            background: linear-gradient(135deg, var(--vud-blue) 0%, var(--vud-blue-dark) 100%);
+            border: none;
+            box-shadow: 0 10px 20px rgba(29, 78, 216, 0.22);
+            transition: transform 0.16s ease, box-shadow 0.16s ease;
+        }
+
+        .vud-btn-submit:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 14px 24px rgba(29, 78, 216, 0.28);
+        }
+
+        .vud-meta-footer {
+            border-top: 1px solid var(--vud-border);
+            margin-top: 24px;
+            padding-top: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: var(--vud-muted);
+        }
+
+        @@media (max-width: 991.98px) {
+            .vud-brand-panel,
+            .vud-form-panel {
+                padding: 32px 24px;
+            }
+        }
     </style>
 </head>
 <body>
-    <div class="container py-5">
-        <div class="row justify-content-center">
-            <div class="col-md-6 col-lg-5">
-                <div class="card auth-card">
-                    <div class="auth-header">
-                        <i class="bi bi-person-plus-fill fs-2 mb-1"></i>
-                        <h4 class="fw-bold mb-1">TẠO TÀI KHOẢN ADMIN</h4>
-                        <p class="small mb-0 text-white-50">Đăng ký tài khoản quản trị mới</p>
-                    </div>
-                    <div class="card-body p-4">
-                        @if (ViewBag.Error != null)
-                        {
-                            <div class="alert alert-danger alert-dismissible fade show small" role="alert">
-                                <i class="bi bi-exclamation-triangle-fill me-2"></i>@ViewBag.Error
-                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                            </div>
-                        }
+    <div class="vud-auth-shell row g-0">
+        <!-- Cột trái: Quyền lợi thành viên nền tảng -->
+        <div class="col-lg-5 vud-brand-panel">
+            <div>
+                <div class="vud-brand-badge">
+                    <i class="bi bi-mortarboard-fill"></i>
+                    <span>VINHUNI DOCS &bull; CỔNG HỌC LIỆU SỐ</span>
+                </div>
 
-                        <!-- FORM ĐĂNG KÝ TRUYỀN THỐNG -->
-                        <form asp-action="Index" method="post">
-                            @Html.AntiForgeryToken()
-                            <div class="mb-3">
-                                <label class="form-label fw-semibold text-secondary small">TÊN TÀI KHOẢN</label>
-                                <div class="input-group">
-                                    <span class="input-group-text"><i class="bi bi-person text-muted"></i></span>
-                                    <input type="text" asp-for="UserName" class="form-control form-control-with-icon" required placeholder="Nhập tên tài khoản...">
-                                </div>
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label fw-semibold text-secondary small">EMAIL</label>
-                                <div class="input-group">
-                                    <span class="input-group-text"><i class="bi bi-envelope text-muted"></i></span>
-                                    <input type="email" asp-for="Email" class="form-control form-control-with-icon" required placeholder="example@vinhuni.edu.vn">
-                                </div>
-                            </div>
-                            <div class="mb-4">
-                                <label class="form-label fw-semibold text-secondary small">MẬT KHẨU</label>
-                                <div class="input-group">
-                                    <span class="input-group-text"><i class="bi bi-lock text-muted"></i></span>
-                                    <input type="password" id="txtRegPassword" asp-for="Password" class="form-control form-control-with-icon" required placeholder="••••••••">
-                                    <button class="btn btn-outline-secondary" type="button" id="btnToggleRegPassword">
-                                        <i class="bi bi-eye" id="eyeRegIcon"></i>
-                                    </button>
-                                </div>
-                            </div>
-                            <div class="d-grid mb-3">
-                                <button type="submit" class="btn btn-primary btn-primary-custom">ĐĂNG KÝ TÀI KHOẢN</button>
-                            </div>
-                        </form>
-                        <!-- KẾT THÚC FORM ĐĂNG KÝ -->
+                <h2 class="fw-bold mt-4 mb-2" style="font-size: 1.75rem; line-height: 1.25;">
+                    Tham Gia Cộng Đồng Học Liệu &amp; Chia Sẻ Tài Nguyên
+                </h2>
+                <p class="mb-0" style="font-size: 0.92rem; color: rgba(255,255,255,0.8); line-height: 1.6;">
+                    Tạo tài khoản để lưu trữ, đóng góp tài liệu học tập và đồng hành cùng sinh viên xây dựng kho học liệu chuẩn hóa.
+                </p>
 
-                        <!-- Dòng gạch ngang phân cách -->
-                        <div style="position: relative; text-align: center; margin: 15px 0;">
-                            <hr style="border-top: 1px solid #e2e8f0; margin: 0;">
-                            <span style="background: #ffffff; padding: 0 10px; color: #718096; font-size: 0.82rem; position: relative; top: -10px; font-weight: 500;">
-                                Hoặc đăng nhập bằng
-                            </span>
-                        </div>
+                <ul class="vud-feature-list">
+                    <li>
+                        <span class="vud-feature-icon"><i class="bi bi-cloud-arrow-up"></i></span>
+                        <span>Đóng góp giáo trình, bài giảng, đề thi và tài liệu tham khảo nhanh chóng.</span>
+                    </li>
+                    <li>
+                        <span class="vud-feature-icon"><i class="bi bi-qr-code"></i></span>
+                        <span>Tạo liên kết chia sẻ và mã QR thuận tiện cho việc học nhóm.</span>
+                    </li>
+                    <li>
+                        <span class="vud-feature-icon"><i class="bi bi-check2-shield"></i></span>
+                        <span>Thông tin tài khoản được quản lý tập trung và bảo mật trên hệ thống.</span>
+                    </li>
+                </ul>
+            </div>
 
-                        <!-- FORM ĐĂNG NHẬP GOOGLE TÁCH BIỆT HOÀN TOÀN -->
-                        <form asp-area="Admin" asp-controller="Login" asp-action="ExternalLogin" method="post" class="w-100">
-                            <button type="submit" name="provider" value="Google" class="btn btn-light border w-100 d-flex align-items-center justify-content-center py-2 shadow-sm" style="font-size: 0.9rem; font-weight: 500; color: #2d3748; background-color: #ffffff; border-color: #cbd5e0 !important; border-radius: 6px; transition: all 0.2s ease;">
-                                <!-- Icon Google chính hãng -->
-                                <svg style="width: 18px; height: 18px; margin-right: 9px;" viewBox="0 0 24 24">
-                                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/>
-                                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.13 0-5.78-2.11-6.73-4.96H1.19v3.15C3.17 21.36 7.25 24 12 24z"/>
-                                    <path fill="#FBBC05" d="M5.27 14.24c-.25-.72-.38-1.49-.38-2.24s.13-1.52.38-2.24V6.6H1.19C.43 8.13 0 9.87 0 12s.43 3.87 1.19 5.4l4.08-3.16z"/>
-                                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.25 0 3.17 2.64 1.19 6.6l4.08 3.15c.95-2.85 3.6-4.96 6.73-4.96z"/>
-                                </svg>
-                                <span>Đăng nhập bằng Google</span>
-                            </button>
-                        </form>
+            <div class="pt-3 border-top" style="border-color: rgba(255,255,255,0.16) !important; font-size: 0.82rem; color: rgba(255,255,255,0.75);">
+                <div class="fw-semibold text-white">VinhUni Docs Platform</div>
+                <div>ASP.NET Core MVC &bull; Entity Framework Core &bull; SQL Server</div>
+            </div>
+        </div>
 
-                        <div class="text-center pt-3">
-                            <span class="small text-muted">Đã có tài khoản? </span>
-                            <a asp-controller="Login" asp-action="Index" class="small fw-bold text-decoration-none" style="color: #204ecf;">Quay lại đăng nhập</a>
-                        </div>
+        <!-- Cột phải: Biểu mẫu đăng ký -->
+        <div class="col-lg-7 vud-form-panel">
+            <div class="vud-topbar-links">
+                <a href="/"><i class="bi bi-arrow-left me-1"></i> Trang chủ</a>
+                <a href="/Admin/Login">Đã có tài khoản? Đăng nhập</a>
+            </div>
+
+            <div class="mb-3">
+                <div class="text-primary fw-bold small text-uppercase mb-1" style="letter-spacing: 0.05em;">
+                    Đăng ký thành viên
+                </div>
+                <h1 class="h3 fw-bold mb-1" style="color: var(--vud-text);">Tạo tài khoản mới</h1>
+                <p class="text-muted small mb-0">
+                    Điền thông tin bên dưới để khởi tạo tài khoản sử dụng trên hệ thống VinhUni Docs.
+                </p>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(errorMsg))
+            {
+                <div class="alert alert-danger d-flex align-items-center gap-2 py-2 px-3 rounded-3 small mb-3" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill flex-shrink-0"></i>
+                    <span>@errorMsg</span>
+                </div>
+            }
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 rounded-3 small mb-3"></div>
+            }
+
+            <form asp-area="Admin" asp-controller="Register" asp-action="Index" method="post" id="registerForm" novalidate>
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label asp-for="UserName" class="form-label fw-semibold small text-secondary">Tên tài khoản</label>
+                    <div class="vud-input-group">
+                        <i class="bi bi-person vud-input-icon"></i>
+                        <input asp-for="UserName"
+                               class="form-control vud-form-control"
+                               placeholder="Ví dụ: nguyenvana_65k2"
+                               autocomplete="username"
+                               required />
                     </div>
                 </div>
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label fw-semibold small text-secondary">Địa chỉ Email</label>
+                    <div class="vud-input-group">
+                        <i class="bi bi-envelope vud-input-icon"></i>
+                        <input asp-for="Email"
+                               type="email"
+                               class="form-control vud-form-control"
+                               placeholder="Nhập email liên hệ của bạn"
+                               autocomplete="email"
+                               required />
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label fw-semibold small text-secondary">Mật khẩu</label>
+                    <div class="vud-input-group">
+                        <i class="bi bi-lock vud-input-icon"></i>
+                        <input asp-for="Password"
+                               type="password"
+                               id="regPassword"
+                               class="form-control vud-form-control"
+                               placeholder="Tạo mật khẩu (tối thiểu 6 ký tự)"
+                               autocomplete="new-password"
+                               minlength="6"
+                               required />
+                        <button type="button"
+                                class="vud-toggle-pw"
+                                id="toggleRegPasswordBtn"
+                                aria-label="Hiển thị hoặc ẩn mật khẩu"
+                                title="Hiện / Ẩn mật khẩu">
+                            <i class="bi bi-eye" id="toggleRegPasswordIcon"></i>
+                        </button>
+                    </div>
+                    <div class="form-text text-muted" style="font-size: 0.78rem;" id="pwHint">
+                        Nên dùng ít nhất 6 ký tự kết hợp chữ và số để tăng độ an toàn.
+                    </div>
+                </div>
+
+                <div class="form-check mb-4 small">
+                    <input class="form-check-input" type="checkbox" id="agreeTerms" required />
+                    <label class="form-check-label text-muted" for="agreeTerms">
+                        Tôi đồng ý với <a href="/Home/Privacy" target="_blank" class="text-primary fw-semibold text-decoration-none">Chính sách bảo mật &amp; Quy định sử dụng</a> của VinhUni Docs.
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 vud-btn-submit">
+                    <i class="bi bi-person-plus-fill me-1"></i> Đăng ký tài khoản
+                </button>
+            </form>
+
+            <div class="vud-meta-footer">
+                <div>
+                    Đã có tài khoản?
+                    <a href="/Admin/Login" class="fw-bold text-primary text-decoration-none">Đăng nhập ngay</a>
+                </div>
+                <a href="/Home/Contact" class="text-muted text-decoration-none">Hỗ trợ đăng ký</a>
             </div>
         </div>
     </div>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
     <script>
-        const btnToggle = document.getElementById('btnToggleRegPassword');
-        const txtPassword = document.getElementById('txtRegPassword');
-        const eyeIcon = document.getElementById('eyeRegIcon');
-        btnToggle.addEventListener('click', function () {
-            const type = txtPassword.getAttribute('type') === 'password' ? 'text' : 'password';
-            txtPassword.setAttribute('type', type);
-            eyeIcon.classList.toggle('bi-eye');
-            eyeIcon.classList.toggle('bi-eye-slash');
+        document.addEventListener('DOMContentLoaded', function () {
+            const toggleBtn = document.getElementById('toggleRegPasswordBtn');
+            const pwInput = document.getElementById('regPassword');
+            const pwIcon = document.getElementById('toggleRegPasswordIcon');
+            const pwHint = document.getElementById('pwHint');
+            const form = document.getElementById('registerForm');
+            const agreeCheckbox = document.getElementById('agreeTerms');
+
+            if (toggleBtn && pwInput && pwIcon) {
+                toggleBtn.addEventListener('click', function () {
+                    const isHidden = pwInput.type === 'password';
+                    pwInput.type = isHidden ? 'text' : 'password';
+                    pwIcon.className = isHidden ? 'bi bi-eye-slash' : 'bi bi-eye';
+                });
+            }
+
+            if (pwInput && pwHint) {
+                pwInput.addEventListener('input', function () {
+                    const len = pwInput.value.length;
+                    if (len === 0) {
+                        pwHint.className = 'form-text text-muted';
+                        pwHint.style.fontSize = '0.78rem';
+                        pwHint.textContent = 'Nên dùng ít nhất 6 ký tự kết hợp chữ và số để tăng độ an toàn.';
+                    } else if (len < 6) {
+                        pwHint.className = 'form-text text-danger fw-medium';
+                        pwHint.style.fontSize = '0.78rem';
+                        pwHint.textContent = 'Mật khẩu còn ngắn (cần tối thiểu 6 ký tự).';
+                    } else {
+                        pwHint.className = 'form-text text-success fw-medium';
+                        pwHint.style.fontSize = '0.78rem';
+                        pwHint.textContent = 'Độ dài mật khẩu đạt chuẩn.';
+                    }
+                });
+            }
+
+            form?.addEventListener('submit', function (e) {
+                if (pwInput && pwInput.value.length < 6) {
+                    e.preventDefault();
+                    pwInput.focus();
+                    alert('Vui lòng nhập mật khẩu có ít nhất 6 ký tự.');
+                    return;
+                }
+                if (agreeCheckbox && !agreeCheckbox.checked) {
+                    e.preventDefault();
+                    agreeCheckbox.focus();
+                    alert('Vui lòng đồng ý với Chính sách bảo mật & Quy định sử dụng trước khi đăng ký.');
+                }
+            });
         });
     </script>
 </body>

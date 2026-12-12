@@ -8,20 +8,31 @@ namespace NewBiz.Models
     public class AdminUser
     {
         [Key]
-        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int UserID { get; set; }
 
-        [Required(ErrorMessage = "Vui lòng nhập tên tài khoản")]
+        [Required(ErrorMessage = "Vui lòng nhập tên đăng nhập")]
+        [StringLength(50)]
         public string? UserName { get; set; }
 
+        [StringLength(150)]
+        public string? FullName { get; set; }
+
         [Required(ErrorMessage = "Vui lòng nhập email")]
+        [EmailAddress(ErrorMessage = "Email không đúng định dạng")]
+        [StringLength(150)]
         public string? Email { get; set; }
 
         [Required(ErrorMessage = "Vui lòng nhập mật khẩu")]
         public string? Password { get; set; }
 
-        public bool? IsActive { get; set; }
+        [Required]
+        [StringLength(50)]
+        public string Role { get; set; } = "Editor";
 
-        public DateTime? CreatedDate { get; set; }
+        public bool? IsActive { get; set; } = true;
+
+        public DateTime? CreatedDate { get; set; } = DateTime.Now;
+
+        public DateTime? LastLoginDate { get; set; }
     }
 }

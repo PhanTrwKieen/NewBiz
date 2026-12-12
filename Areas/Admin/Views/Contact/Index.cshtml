@@ -1,79 +1,557 @@
 @model IEnumerable<NewBiz.Models.tblContact>
 
 @{
-    ViewData["Title"] = "Quản lý phản hồi liên hệ";
+    ViewData["Title"] = "Quản lý phản hồi & liên hệ - VinhUni Docs";
     Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+
+    var contactList = Model?
+        .OrderByDescending(c => c.CreatedDate)
+        .ThenByDescending(c => c.ContactID)
+        .ToList() ?? new List<NewBiz.Models.tblContact>();
+
+    int totalCount = contactList.Count;
+    int blockedCount = contactList.Count(c => c.IsBlocked == true);
+    int unreadCount = contactList.Count(c => c.IsRead != true && c.IsBlocked != true);
+    int readCount = contactList.Count(c => c.IsRead == true && c.IsBlocked != true);
 }
 
+<style>
+    .vud-contact-hero {
+        background: linear-gradient(135deg, #0f294a 0%, #1e3a8a 58%, #2563eb 100%);
+        color: #ffffff;
+        border-radius: 16px;
+        padding: 20px 24px;
+        margin-bottom: 22px;
+        box-shadow: 0 10px 24px rgba(15, 41, 74, 0.14);
+    }
+
+    .vud-contact-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        border-radius: 999px;
+        padding: 4px 12px;
+        font-size: 0.73rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        margin-bottom: 8px;
+    }
+
+    .vud-contact-kpi {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 16px 18px;
+        height: 100%;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .vud-contact-kpi:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.07);
+    }
+
+    .vud-contact-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 11px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.05rem;
+        flex-shrink: 0;
+    }
+
+    .vud-contact-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+        overflow: hidden;
+    }
+
+    .vud-filter-tab {
+        border: none;
+        background: transparent;
+        padding: 11px 16px;
+        font-weight: 700;
+        font-size: 0.84rem;
+        color: #64748b;
+        border-bottom: 3px solid transparent;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        white-space: nowrap;
+    }
+
+    .vud-filter-tab:hover {
+        color: #1e3a8a;
+        background: #f8fafc;
+    }
+
+    .vud-filter-tab.active {
+        color: #1d4ed8;
+        border-bottom-color: #1d4ed8;
+        background: #eff6ff;
+    }
+
+    .vud-row-unread {
+        background-color: #f8fbff;
+    }
+
+    .vud-row-unread td {
+        border-top-color: #dbeafe;
+    }
+
+    .vud-row-blocked {
+        background-color: #f8fafc;
+        opacity: 0.78;
+    }
+
+    .vud-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        font-size: 0.85rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .vud-badge-unread {
+        background: #fee2e2;
+        color: #b91c1c;
+        border: 1px solid #fecaca;
+        border-radius: 999px;
+        padding: 4px 10px;
+        font-size: 0.74rem;
+        font-weight: 700;
+    }
+
+    .vud-badge-read {
+        background: #dcfce7;
+        color: #15803d;
+        border: 1px solid #bbf7d0;
+        border-radius: 999px;
+        padding: 4px 10px;
+        font-size: 0.74rem;
+        font-weight: 700;
+    }
+
+    .vud-badge-blocked {
+        background: #e2e8f0;
+        color: #334155;
+        border: 1px solid #cbd5e1;
+        border-radius: 999px;
+        padding: 4px 10px;
+        font-size: 0.74rem;
+        font-weight: 700;
+    }
+
+    .vud-msg-preview {
+        max-width: 320px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-size: 0.79rem;
+        color: #64748b;
+    }
+
+    .vud-copy-btn {
+        border: none;
+        background: transparent;
+        color: #94a3b8;
+        padding: 2px 5px;
+        font-size: 0.78rem;
+        cursor: pointer;
+        border-radius: 6px;
+    }
+
+    .vud-copy-btn:hover {
+        background: #eff6ff;
+        color: #1d4ed8;
+    }
+</style>
+
 <div class="container-fluid">
-    <h1 class="h3 mb-2 text-gray-800">Quản Lý Phản Hồi & Liên Hệ</h1>
-    <p class="mb-4">Danh sách tin nhắn, câu hỏi và ý kiến đóng góp từ sinh viên.</p>
-
-    <div class="card shadow mb-4">
-        <div class="card-header py-3">
-            <h6 class="m-0 font-weight-bold text-primary">Hộp Thư Phản Hồi</h6>
-        </div>
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-bordered" width="100%" cellspacing="0">
-                    <thead>
-                        <tr>
-                            <th>Họ tên</th>
-                            <th>Email</th>
-                            <th>Số điện thoại</th>
-                            <th>Ngày gửi</th>
-                            <th>Trạng thái</th>
-                            <th style="width: 210px;" class="text-center">Thao tác</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @if (Model != null && Model.Any())
-                        {
-                            @foreach (var item in Model)
-                            {
-                                <tr>
-                                    <td class="font-weight-bold">@item.Name</td>
-                                    <td>@item.Email</td>
-                                
-                                    <td>@item.CreatedDate</td>
-                                    <td>
-                                        @if (item.IsRead == true)
-                                        {
-                                            <span class="badge badge-secondary">Đã đọc</span>
-                                        }
-                                        else
-                                        {
-                                            <span class="badge badge-danger">Chưa đọc</span>
-                                        }
-                                    </td>
-                                    <td>
-    <!-- Nút Xem -->
-    <a href="/Admin/Contact/Details/@item.ContactID" class="btn btn-info btn-sm me-1">
-        <i class="fas fa-eye"></i> Xem
-    </a>
-
-    <!-- Nút Chặn mới -->
-    <a href="/Admin/Contact/Block/@item.ContactID" class="btn btn-dark btn-sm me-1" onclick="return confirm('Bạn có chắc chắn muốn chặn người dùng / email này không?');">
-        <i class="fas fa-ban"></i> Chặn
-    </a>
-
-    <!-- Nút Xóa -->
-    <a href="/Admin/Contact/Delete/@item.ContactID" class="btn btn-danger btn-sm" onclick="return confirm('Bạn có chắc chắn muốn xóa phản hồi này không?');">
-        <i class="fas fa-trash"></i> Xóa
-    </a>
-</td>
-                                </tr>
-                            }
-                        }
-                        else
-                        {
-                            <tr>
-                                <td colspan="5" class="text-center">Chưa có phản hồi nào trong hệ thống.</td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
+    <!-- Banner đầu trang -->
+    <div class="vud-contact-hero">
+        <div class="row align-items-center">
+            <div class="col-lg-8 mb-3 mb-lg-0">
+                <div class="vud-contact-pill">
+                    <i class="fas fa-headset"></i>
+                    <span>TRUNG TÂM HỖ TRỢ &amp; TIẾP NHẬN Ý KIẾN &bull; VINHUNI DOCS</span>
+                </div>
+                <h1 class="h4 font-weight-bold text-white mb-1">Quản Lý Phản Hồi &amp; Liên Hệ Sinh Viên</h1>
+                <p class="mb-0 small" style="color: rgba(255,255,255,0.85);">
+                    Tiếp nhận câu hỏi học phần, báo lỗi tài liệu, đề xuất giáo trình mới và phản hồi trực tiếp tới người gửi.
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-right">
+                <a href="/Home/Contact" target="_blank"
+                   class="btn btn-light text-primary font-weight-bold px-3 py-2 shadow-sm"
+                   style="border-radius: 999px;">
+                    <i class="fas fa-external-link-alt mr-1"></i> Mở trang Liên hệ
+                </a>
             </div>
         </div>
     </div>
+
+    @if (TempData["SuccessMessage"] != null || TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm" style="border-radius: 12px;">
+            <i class="fas fa-check-circle mr-2"></i>@(TempData["SuccessMessage"] ?? TempData["Success"])
+            <button type="button" class="close" data-dismiss="alert">&times;</button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null || TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm" style="border-radius: 12px;">
+            <i class="fas fa-exclamation-triangle mr-2"></i>@(TempData["ErrorMessage"] ?? TempData["Error"])
+            <button type="button" class="close" data-dismiss="alert">&times;</button>
+        </div>
+    }
+
+    <!-- 4 Thẻ thống kê KPI -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-3 mb-xl-0">
+            <div class="vud-contact-kpi">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Tổng hộp thư</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-900">@totalCount tin nhắn</div>
+                        <div class="text-muted mt-1" style="font-size: 0.74rem;">Toàn bộ liên hệ đã nhận</div>
+                    </div>
+                    <div class="vud-contact-icon" style="background: #eff6ff; color: #1d4ed8;">
+                        <i class="fas fa-inbox"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-3 mb-xl-0">
+            <div class="vud-contact-kpi">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">Chưa đọc / Chờ xử lý</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-900">@unreadCount tin nhắn</div>
+                        <div class="@(unreadCount > 0 ? "text-danger font-weight-bold" : "text-muted") mt-1" style="font-size: 0.74rem;">
+                            @(unreadCount > 0 ? "Cần kiểm tra & phản hồi" : "Đã đọc hết thư mới")
+                        </div>
+                    </div>
+                    <div class="vud-contact-icon" style="background: #fef2f2; color: #dc2626;">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-3 mb-md-0">
+            <div class="vud-contact-kpi">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Đã đọc / Đã xử lý</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-900">@readCount tin nhắn</div>
+                        <div class="text-success mt-1" style="font-size: 0.74rem; font-weight: 600;">Đã tiếp nhận nội dung</div>
+                    </div>
+                    <div class="vud-contact-icon" style="background: #ecfdf5; color: #059669;">
+                        <i class="fas fa-check-double"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="vud-contact-kpi">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-xs font-weight-bold text-secondary text-uppercase mb-1">Đã chặn (Spam)</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-900">@blockedCount tin nhắn</div>
+                        <div class="text-muted mt-1" style="font-size: 0.74rem;">Hạn chế gửi thư rác</div>
+                    </div>
+                    <div class="vud-contact-icon" style="background: #f1f5f9; color: #475569;">
+                        <i class="fas fa-ban"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hộp thư phản hồi -->
+    <div class="vud-contact-card mb-4">
+        <!-- Thanh Tab trạng thái + Bộ đếm -->
+        <div class="border-bottom bg-white d-flex flex-wrap justify-content-between align-items-center px-3">
+            <div class="d-flex flex-wrap" id="contactStatusTabs">
+                <button type="button" class="vud-filter-tab active" data-status="all">
+                    <i class="fas fa-layer-group mr-1"></i> Tất cả (@totalCount)
+                </button>
+                <button type="button" class="vud-filter-tab" data-status="unread">
+                    <i class="fas fa-envelope mr-1 text-danger"></i> Chưa đọc (@unreadCount)
+                </button>
+                <button type="button" class="vud-filter-tab" data-status="read">
+                    <i class="fas fa-check-circle mr-1 text-success"></i> Đã đọc (@readCount)
+                </button>
+                <button type="button" class="vud-filter-tab" data-status="blocked">
+                    <i class="fas fa-ban mr-1 text-secondary"></i> Đã chặn (@blockedCount)
+                </button>
+            </div>
+            <small class="text-muted py-2 px-2" id="contactFilterSummary">Hiển thị @totalCount phản hồi</small>
+        </div>
+
+        <!-- Thanh tìm kiếm nhanh -->
+        <div class="bg-light px-4 py-3 border-bottom d-flex flex-column flex-md-row justify-content-between align-items-md-center" style="gap: 10px;">
+            <div class="small text-secondary font-weight-bold">
+                <i class="fas fa-inbox text-primary mr-1"></i> Hộp Thư Phản Hồi Sinh Viên &amp; Người Dùng
+            </div>
+
+            <div class="d-flex align-items-center" style="gap: 8px;">
+                <div class="input-group input-group-sm" style="min-width: 280px;">
+                    <div class="input-group-prepend">
+                        <span class="input-group-text bg-white border-right-0">
+                            <i class="fas fa-search text-muted"></i>
+                        </span>
+                    </div>
+                    <input type="text" id="contactSearchInput" class="form-control border-left-0"
+                           placeholder="Tìm tên, email, tiêu đề, nội dung...">
+                </div>
+
+                <button type="button" id="resetContactFilterBtn" class="btn btn-outline-secondary btn-sm px-2" title="Đặt lại bộ lọc">
+                    <i class="fas fa-redo"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Bảng dữ liệu -->
+        <div class="table-responsive">
+            <table class="table table-hover mb-0" id="contactTable" width="100%" cellspacing="0">
+                <thead class="bg-white text-secondary small text-uppercase">
+                    <tr>
+                        <th style="width: 58px;" class="text-center border-top-0">#</th>
+                        <th class="border-top-0">Người gửi &amp; Email</th>
+                        <th class="border-top-0">Tiêu đề &amp; Trích đoạn nội dung</th>
+                        <th style="width: 145px;" class="border-top-0">Thời gian gửi</th>
+                        <th style="width: 130px;" class="text-center border-top-0">Trạng thái</th>
+                        <th style="width: 225px;" class="text-center border-top-0">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (contactList.Any())
+                    {
+                        int stt = 1;
+                        foreach (var item in contactList)
+                        {
+                            bool isBlocked = item.IsBlocked == true;
+                            bool isRead = item.IsRead == true;
+                            string statusKey = isBlocked ? "blocked" : (isRead ? "read" : "unread");
+
+                            string avatarText = string.IsNullOrWhiteSpace(item.Name)
+                                ? "SV"
+                                : item.Name.Trim().Substring(0, 1).ToUpperInvariant();
+
+                            string subjectText = string.IsNullOrWhiteSpace(item.Subject)
+                                ? "Phản hồi hệ thống"
+                                : item.Subject;
+
+                            string previewText = string.IsNullOrWhiteSpace(item.Message)
+                                ? "(Không có nội dung chi tiết)"
+                                : item.Message.Replace("\r", " ").Replace("\n", " ").Trim();
+
+                            string searchBlob = $"{item.Name} {item.Email} {subjectText} {previewText}".ToLowerInvariant();
+
+                            <tr class="vud-contact-row @(isBlocked ? "vud-row-blocked" : (isRead ? "" : "vud-row-unread"))"
+                                data-status="@statusKey"
+                                data-search="@searchBlob">
+                                <td class="text-center align-middle text-muted font-weight-bold">@stt</td>
+
+                                <td class="align-middle">
+                                    <div class="d-flex align-items-center">
+                                        <span class="vud-avatar @(isBlocked ? "bg-secondary text-white" : (!isRead ? "bg-danger text-white" : "bg-primary text-white")) mr-2">
+                                            @avatarText
+                                        </span>
+                                        <div>
+                                            <div class="font-weight-bold text-gray-900" style="font-size: 0.9rem;">
+                                                @item.Name
+                                            </div>
+                                            <div class="small text-muted d-flex align-items-center">
+                                                <a href="mailto:@item.Email" class="text-secondary">@item.Email</a>
+                                                @if (!string.IsNullOrWhiteSpace(item.Email))
+                                                {
+                                                    <button type="button"
+                                                            class="vud-copy-btn ml-1"
+                                                            data-copy="@item.Email"
+                                                            title="Sao chép địa chỉ Email">
+                                                        <i class="far fa-copy"></i>
+                                                    </button>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td class="align-middle">
+                                    <a href="/Admin/Contact/Details/@item.ContactID"
+                                       class="text-decoration-none d-block @(isRead ? "font-weight-bold text-gray-800" : "font-weight-bold text-primary")">
+                                        @subjectText
+                                    </a>
+                                    <div class="vud-msg-preview" title="@previewText">@previewText</div>
+                                </td>
+
+                                <td class="align-middle small text-muted">
+                                    @if (item.CreatedDate.HasValue)
+                                    {
+                                        <div class="font-weight-bold text-gray-700">@item.CreatedDate.Value.ToString("dd/MM/yyyy")</div>
+                                        <div>@item.CreatedDate.Value.ToString("HH:mm")</div>
+                                    }
+                                    else
+                                    {
+                                        <span>N/A</span>
+                                    }
+                                </td>
+
+                                <td class="text-center align-middle">
+                                    @if (isBlocked)
+                                    {
+                                        <span class="vud-badge-blocked"><i class="fas fa-ban mr-1"></i>Đã chặn</span>
+                                    }
+                                    else if (isRead)
+                                    {
+                                        <span class="vud-badge-read"><i class="fas fa-check mr-1"></i>Đã đọc</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="vud-badge-unread"><i class="fas fa-circle fa-xs mr-1"></i>Chưa đọc</span>
+                                    }
+                                </td>
+
+                                <td class="text-center align-middle text-nowrap">
+                                    <div class="d-inline-flex align-items-center justify-content-center" style="gap: 5px;">
+                                        <a href="/Admin/Contact/Details/@item.ContactID"
+                                           class="btn btn-primary btn-sm font-weight-bold px-2"
+                                           title="Xem chi tiết & phản hồi">
+                                            <i class="fas fa-eye"></i> Xem
+                                        </a>
+
+                                        <form asp-area="Admin" asp-controller="Contact" asp-action="ToggleRead" asp-route-id="@item.ContactID"
+                                              method="post" class="d-inline m-0">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit"
+                                                    class="btn btn-outline-primary btn-sm px-2"
+                                                    title="@(isRead ? "Đánh dấu chưa đọc" : "Đánh dấu đã đọc")">
+                                                <i class="fas @(isRead ? "fa-envelope" : "fa-envelope-open")"></i>
+                                            </button>
+                                        </form>
+
+                                        <form asp-area="Admin" asp-controller="Contact" asp-action="Block" asp-route-id="@item.ContactID"
+                                              method="post" class="d-inline m-0"
+                                              onsubmit="return confirm('@(isBlocked ? "Bỏ chặn phản hồi từ địa chỉ này?" : "Bạn có chắc chắn muốn chặn phản hồi từ người gửi này không?")');">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit"
+                                                    class="btn @(isBlocked ? "btn-warning text-white" : "btn-outline-secondary") btn-sm px-2"
+                                                    title="@(isBlocked ? "Bỏ chặn người gửi" : "Chặn người gửi")">
+                                                <i class="fas fa-ban"></i>
+                                            </button>
+                                        </form>
+
+                                        <form asp-area="Admin" asp-controller="Contact" asp-action="Delete" asp-route-id="@item.ContactID"
+                                              method="post" class="d-inline m-0"
+                                              onsubmit="return confirm('Bạn có chắc chắn muốn xóa vĩnh viễn phản hồi này không?');">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-danger btn-sm px-2" title="Xóa phản hồi">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            stt++;
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="fas fa-inbox fa-2x mb-2 d-block text-gray-400"></i>
+                                Chưa có phản hồi hoặc liên hệ nào trong hệ thống.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const tabs = document.querySelectorAll('#contactStatusTabs .vud-filter-tab');
+            const searchInput = document.getElementById('contactSearchInput');
+            const resetBtn = document.getElementById('resetContactFilterBtn');
+            const summaryEl = document.getElementById('contactFilterSummary');
+            const rows = Array.from(document.querySelectorAll('#contactTable tbody tr.vud-contact-row'));
+
+            let currentStatus = 'all';
+
+            function applyFilter() {
+                if (!rows.length) return;
+                const keyword = (searchInput?.value || '').toLowerCase().trim();
+                let visibleCount = 0;
+
+                rows.forEach(row => {
+                    const rowStatus = row.getAttribute('data-status') || 'read';
+                    const rowSearch = row.getAttribute('data-search') || '';
+
+                    const matchStatus = currentStatus === 'all' || rowStatus === currentStatus;
+                    const matchKeyword = !keyword || rowSearch.includes(keyword);
+
+                    const show = matchStatus && matchKeyword;
+                    row.style.display = show ? '' : 'none';
+                    if (show) visibleCount++;
+                });
+
+                if (summaryEl) {
+                    const isFiltering = currentStatus !== 'all' || Boolean(keyword);
+                    summaryEl.textContent = isFiltering
+                        ? `Đang hiển thị ${visibleCount} / ${rows.length} phản hồi phù hợp`
+                        : `Hiển thị ${rows.length} phản hồi`;
+                }
+            }
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function () {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    currentStatus = this.getAttribute('data-status') || 'all';
+                    applyFilter();
+                });
+            });
+
+            searchInput?.addEventListener('keyup', applyFilter);
+
+            resetBtn?.addEventListener('click', function () {
+                currentStatus = 'all';
+                tabs.forEach(t => t.classList.toggle('active', t.getAttribute('data-status') === 'all'));
+                if (searchInput) searchInput.value = '';
+                applyFilter();
+            });
+
+            // Sao chép nhanh email người gửi
+            document.querySelectorAll('.vud-copy-btn').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    const email = this.getAttribute('data-copy');
+                    if (!email) return;
+                    navigator.clipboard?.writeText(email);
+                    const icon = this.querySelector('i');
+                    if (icon) {
+                        icon.className = 'fas fa-check text-success';
+                        setTimeout(() => { icon.className = 'far fa-copy'; }, 1400);
+                    }
+                });
+            });
+        })();
+    </script>
+}

@@ -1,0 +1,484 @@
+@{
+    int docId = ViewBag.DocumentId != null ? Convert.ToInt32(ViewBag.DocumentId) : 0;
+    string docTitle = ViewBag.DocumentTitle?.ToString() ?? "Tài liệu học tập VinhUni Docs";
+    string docCategory = ViewBag.DocumentCategory?.ToString() ?? "Học phần CNTT";
+    string docDesc = ViewBag.DocumentDescription?.ToString() ?? "";
+}
+
+<style>
+    .vud-int-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 20px 0;
+    }
+
+    .vud-int-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 18px;
+        border-radius: 999px;
+        font-size: 0.88rem;
+        font-weight: 700;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #1e293b;
+        cursor: pointer;
+        transition: all 0.16s ease;
+    }
+
+    .vud-int-btn:hover {
+        border-color: #2563eb;
+        color: #1d4ed8;
+        background: #eff6ff;
+    }
+
+    .vud-int-btn.bookmarked {
+        background: #fef3c7;
+        border-color: #f59e0b;
+        color: #b45309;
+    }
+
+    .vud-int-btn-ai {
+        background: linear-gradient(135deg, #0f294a 0%, #1d4ed8 100%);
+        border: none;
+        color: #ffffff !important;
+        box-shadow: 0 6px 16px rgba(29, 78, 216, 0.24);
+    }
+
+    .vud-int-btn-ai:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 20px rgba(29, 78, 216, 0.32);
+    }
+
+    .vud-box-panel {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+        overflow: hidden;
+        margin-bottom: 24px;
+    }
+
+    .vud-ai-header {
+        background: linear-gradient(135deg, #0f294a 0%, #1e3a8a 60%, #2563eb 100%);
+        color: #ffffff;
+        padding: 14px 20px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .vud-ai-mode-btn {
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.26);
+        color: #ffffff;
+        border-radius: 999px;
+        padding: 5px 14px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .vud-ai-mode-btn.active,
+    .vud-ai-mode-btn:hover {
+        background: #ffffff;
+        color: #1e3a8a;
+    }
+
+    .vud-ai-output {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-left: 4px solid #2563eb;
+        border-radius: 12px;
+        padding: 16px 18px;
+        font-size: 0.92rem;
+        line-height: 1.72;
+        color: #1e293b;
+        white-space: pre-line;
+    }
+
+    .vud-star-picker i {
+        font-size: 1.35rem;
+        color: #cbd5e1;
+        cursor: pointer;
+        transition: color 0.12s ease, transform 0.12s ease;
+    }
+
+    .vud-star-picker i.active {
+        color: #f59e0b;
+        transform: scale(1.08);
+    }
+
+    .vud-qr-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.55);
+        z-index: 1085;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+    }
+
+    .vud-qr-backdrop.show {
+        display: flex;
+    }
+
+    .vud-qr-card {
+        width: 100%;
+        max-width: 390px;
+        background: #ffffff;
+        border-radius: 18px;
+        padding: 24px;
+        text-align: center;
+        box-shadow: 0 24px 50px rgba(15, 23, 42, 0.28);
+    }
+</style>
+
+@Html.AntiForgeryToken()
+
+<!-- 1. Thanh công cụ tương tác nhanh -->
+<div class="vud-int-bar">
+    <button type="button" class="vud-int-btn" id="btnToggleBookmark">
+        <i class="bi bi-bookmark" id="bookmarkIcon"></i>
+        <span id="bookmarkText">Lưu tài liệu</span>
+    </button>
+
+    <a href="/DocumentInteraction/MyBookmarks" class="vud-int-btn text-decoration-none">
+        <i class="bi bi-collection text-primary"></i>
+        <span>Tủ sách của tôi</span>
+    </a>
+
+    <button type="button" class="vud-int-btn" id="btnOpenQrShare">
+        <i class="bi bi-qr-code text-primary"></i>
+        <span>Mã QR &amp; Chia sẻ</span>
+    </button>
+
+    <button type="button" class="vud-int-btn vud-int-btn-ai" id="btnTriggerAiStudy">
+        <i class="bi bi-stars"></i>
+        <span>Trợ lý AI Tóm tắt &amp; Ôn thi</span>
+    </button>
+</div>
+
+<!-- 2. Khối Trợ lý AI Học tập -->
+<div class="vud-box-panel" id="vudAiPanel" style="display: none;">
+    <div class="vud-ai-header">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-cpu-fill"></i>
+            <strong style="font-size: 0.92rem;">Trợ Lý AI Hỗ Trợ Ôn Tập — VinhUni Smart Study</strong>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="vud-ai-mode-btn active" data-aimode="summary">Tóm tắt ý chính</button>
+            <button type="button" class="vud-ai-mode-btn" data-aimode="quiz">Câu hỏi ôn thi</button>
+            <button type="button" class="vud-ai-mode-btn" data-aimode="roadmap">Lộ trình học</button>
+        </div>
+    </div>
+    <div class="p-4">
+        <div class="vud-ai-output" id="vudAiResultBox">Đang phân tích nội dung học liệu...</div>
+    </div>
+</div>
+
+<!-- 3. Khối Đánh giá 1–5 sao & Thảo luận học phần -->
+<div class="vud-box-panel">
+    <div class="px-4 py-3 border-bottom bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            <h5 class="m-0 fw-bold text-dark" style="font-size: 1.02rem;">
+                <i class="bi bi-star-fill text-warning me-2"></i>Đánh Giá &amp; Thảo Luận Học Thuật
+            </h5>
+            <small class="text-muted">Chia sẻ nhận xét về chất lượng giáo trình, đề thi để hỗ trợ sinh viên khóa sau.</small>
+        </div>
+        <div>
+            <span class="badge bg-primary rounded-pill px-3 py-2" style="font-size: 0.85rem;">
+                ★ <span id="vudAvgRating">0.0</span> / 5.0 (<span id="vudTotalReviews">0</span> đánh giá)
+            </span>
+        </div>
+    </div>
+
+    <div class="p-4">
+        <div class="bg-light p-3 mb-4 rounded-3 border">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+                <span class="small fw-bold text-dark">Chọn mức độ hữu ích của tài liệu:</span>
+                <div class="vud-star-picker" id="vudStarPicker">
+                    <i class="bi bi-star-fill active" data-val="1"></i>
+                    <i class="bi bi-star-fill active" data-val="2"></i>
+                    <i class="bi bi-star-fill active" data-val="3"></i>
+                    <i class="bi bi-star-fill active" data-val="4"></i>
+                    <i class="bi bi-star-fill active" data-val="5"></i>
+                </div>
+            </div>
+            <div class="mb-2">
+                <textarea id="vudReviewComment" rows="2" maxlength="1000" class="form-control rounded-3"
+                          placeholder="Ví dụ: Đề thi bám sát chương trình, có lời giải chi tiết rất dễ hiểu..."></textarea>
+            </div>
+            <div class="text-end">
+                <button type="button" id="btnSubmitReview" class="btn btn-primary btn-sm fw-bold px-4 py-2 rounded-pill">
+                    <i class="bi bi-send-fill me-1"></i> Gửi đánh giá
+                </button>
+            </div>
+        </div>
+
+        <div id="vudReviewList">
+            <div class="text-center text-muted small py-3">Đang tải danh sách đánh giá...</div>
+        </div>
+    </div>
+</div>
+
+<!-- 4. Modal Mã QR & Chia sẻ nhanh -->
+<div class="vud-qr-backdrop" id="vudQrBackdrop">
+    <div class="vud-qr-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <strong class="text-dark">Chia Sẻ Nhanh Học Liệu</strong>
+            <button type="button" id="btnCloseQrModal" class="btn btn-sm btn-light rounded-circle">&times;</button>
+        </div>
+        <div id="vudQrCodeContainer" class="d-flex justify-content-center my-3 p-3 bg-light rounded-4"></div>
+        <div class="small text-muted mb-3">Quét mã QR bằng điện thoại hoặc sao chép liên kết bên dưới để gửi vào nhóm lớp.</div>
+        <div class="input-group input-group-sm mb-2">
+            <input type="text" id="vudShareUrlInput" class="form-control" readonly />
+            <button type="button" id="btnCopyShareUrl" class="btn btn-primary fw-bold">Sao chép</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+    (function () {
+        const docId = @docId;
+        const docTitle = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(docTitle));
+        const docCategory = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(docCategory));
+        const docDesc = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(docDesc));
+        const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+        const antiForgeryToken = tokenInput ? tokenInput.value : '';
+
+        let selectedRating = 5;
+        let qrGenerated = false;
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        const stars = document.querySelectorAll('#vudStarPicker i');
+        stars.forEach(star => {
+            star.addEventListener('click', function () {
+                selectedRating = parseInt(this.getAttribute('data-val') || '5', 10);
+                stars.forEach(s => {
+                    const val = parseInt(s.getAttribute('data-val') || '0', 10);
+                    s.classList.toggle('active', val <= selectedRating);
+                });
+            });
+        });
+
+        function renderInteractionState(data) {
+            if (!data || !data.success) return;
+
+            const bmBtn = document.getElementById('btnToggleBookmark');
+            const bmIcon = document.getElementById('bookmarkIcon');
+            const bmText = document.getElementById('bookmarkText');
+            if (bmBtn && bmIcon && bmText) {
+                bmBtn.classList.toggle('bookmarked', data.isBookmarked);
+                bmIcon.className = data.isBookmarked ? 'bi bi-bookmark-fill' : 'bi bi-bookmark';
+                bmText.textContent = data.isBookmarked ? 'Đã lưu vào tủ sách' : 'Lưu tài liệu';
+            }
+
+            document.getElementById('vudAvgRating').textContent = Number(data.averageRating || 0).toFixed(1);
+            document.getElementById('vudTotalReviews').textContent = data.totalReviews || 0;
+
+            const listEl = document.getElementById('vudReviewList');
+            if (!data.reviews || !data.reviews.length) {
+                listEl.innerHTML = '<div class="text-center text-muted small py-3">Chưa có đánh giá nào. Hãy là người đầu tiên nhận xét tài liệu này!</div>';
+                return;
+            }
+
+            listEl.innerHTML = data.reviews.map(r => {
+                const safeRating = Math.max(1, Math.min(5, Number(r.rating) || 5));
+                const starIcons = '★'.repeat(safeRating) + '☆'.repeat(5 - safeRating);
+                const deleteBtnHtml = r.canDelete
+                    ? `<button type="button" class="btn btn-link btn-sm text-danger text-decoration-none p-0 ms-2 btn-delete-review" data-reviewid="${r.reviewID}" title="Xóa đánh giá"><i class="bi bi-trash3"></i></button>`
+                    : '';
+
+                return `
+                    <div class="py-3 border-bottom">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <div>
+                                <strong class="text-dark small">${escapeHtml(r.userName)}</strong>
+                                <span class="text-warning ms-2 small">${starIcons}</span>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <small class="text-muted">${escapeHtml(r.createdDate)}</small>
+                                ${deleteBtnHtml}
+                            </div>
+                        </div>
+                        <div class="small text-secondary">${escapeHtml(r.comment || 'Đánh giá mức độ hài lòng.')}</div>
+                    </div>
+                `;
+            }).join('');
+
+            listEl.querySelectorAll('.btn-delete-review').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    const reviewId = this.getAttribute('data-reviewid');
+                    if (!reviewId || !confirm('Bạn có chắc muốn xóa đánh giá này?')) return;
+
+                    const body = new URLSearchParams();
+                    body.append('reviewId', reviewId);
+
+                    fetch('/DocumentInteraction/DeleteReview', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                            'RequestVerificationToken': antiForgeryToken
+                        },
+                        body: body.toString()
+                    })
+                    .then(res => res.json())
+                    .then(resData => {
+                        if (resData.success) {
+                            renderInteractionState(resData);
+                        } else if (resData.message) {
+                            alert(resData.message);
+                        }
+                    });
+                });
+            });
+        }
+
+        if (docId > 0) {
+            fetch(`/DocumentInteraction/GetSummary?documentId=${docId}`)
+                .then(res => res.json())
+                .then(renderInteractionState);
+        }
+
+        document.getElementById('btnToggleBookmark')?.addEventListener('click', function () {
+            const formData = new URLSearchParams();
+            formData.append('documentId', docId);
+            formData.append('title', docTitle);
+            formData.append('category', docCategory);
+
+            fetch('/DocumentInteraction/ToggleBookmark', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'RequestVerificationToken': antiForgeryToken
+                },
+                body: formData.toString()
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.requireLogin) {
+                    alert(data.message);
+                    window.location.href = '/Admin/Login?returnUrl=' + encodeURIComponent(window.location.pathname);
+                    return;
+                }
+                if (data.success) {
+                    fetch(`/DocumentInteraction/GetSummary?documentId=${docId}`)
+                        .then(r => r.json())
+                        .then(renderInteractionState);
+                }
+            });
+        });
+
+        document.getElementById('btnSubmitReview')?.addEventListener('click', function () {
+            const comment = document.getElementById('vudReviewComment')?.value || '';
+            const formData = new URLSearchParams();
+            formData.append('documentId', docId);
+            formData.append('rating', selectedRating);
+            formData.append('comment', comment);
+
+            fetch('/DocumentInteraction/SubmitReview', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'RequestVerificationToken': antiForgeryToken
+                },
+                body: formData.toString()
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.requireLogin) {
+                    alert(data.message);
+                    window.location.href = '/Admin/Login?returnUrl=' + encodeURIComponent(window.location.pathname);
+                    return;
+                }
+                if (data.success) {
+                    document.getElementById('vudReviewComment').value = '';
+                    renderInteractionState(data);
+                }
+            });
+        });
+
+        function runAiAssistant(mode) {
+            const panel = document.getElementById('vudAiPanel');
+            const outBox = document.getElementById('vudAiResultBox');
+            panel.style.display = 'block';
+            outBox.textContent = 'Trợ lý AI đang tổng hợp nội dung học phần...';
+
+            const formData = new URLSearchParams();
+            formData.append('documentId', docId);
+            formData.append('title', docTitle);
+            formData.append('category', docCategory);
+            formData.append('description', docDesc);
+            formData.append('mode', mode);
+
+            fetch('/DocumentInteraction/AiStudyAssistant', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'RequestVerificationToken': antiForgeryToken
+                },
+                body: formData.toString()
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    outBox.textContent = data.content;
+                }
+            });
+        }
+
+        document.getElementById('btnTriggerAiStudy')?.addEventListener('click', function () {
+            runAiAssistant('summary');
+        });
+
+        document.querySelectorAll('.vud-ai-mode-btn').forEach(btn => {
+            btn.addEventListener('click', function () {
+                document.querySelectorAll('.vud-ai-mode-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                runAiAssistant(this.getAttribute('data-aimode') || 'summary');
+            });
+        });
+
+        const qrBackdrop = document.getElementById('vudQrBackdrop');
+        document.getElementById('btnOpenQrShare')?.addEventListener('click', function () {
+            const shareUrl = window.location.href;
+            document.getElementById('vudShareUrlInput').value = shareUrl;
+            if (!qrGenerated && typeof QRCode !== 'undefined') {
+                new QRCode(document.getElementById('vudQrCodeContainer'), {
+                    text: shareUrl,
+                    width: 170,
+                    height: 170,
+                    colorDark: '#0f294a',
+                    colorLight: '#ffffff'
+                });
+                qrGenerated = true;
+            }
+            qrBackdrop.classList.add('show');
+        });
+
+        document.getElementById('btnCloseQrModal')?.addEventListener('click', () => qrBackdrop.classList.remove('show'));
+        qrBackdrop?.addEventListener('click', (e) => { if (e.target === qrBackdrop) qrBackdrop.classList.remove('show'); });
+
+        document.getElementById('btnCopyShareUrl')?.addEventListener('click', function () {
+            const input = document.getElementById('vudShareUrlInput');
+            navigator.clipboard?.writeText(input.value);
+            this.textContent = 'Đã chép!';
+            setTimeout(() => { this.textContent = 'Sao chép'; }, 1500);
+        });
+    })();
+</script>

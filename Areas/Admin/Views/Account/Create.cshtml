@@ -1,53 +1,239 @@
 @model NewBiz.Models.AdminUser
 
 @{
-    ViewData["Title"] = "Thêm tài khoản mới";
+    ViewData["Title"] = "Cấp tài khoản mới - VinhUni Docs";
     Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
 }
 
+<style>
+    .vud-form-hero {
+        background: linear-gradient(135deg, #0f294a 0%, #1e3a8a 58%, #2563eb 100%);
+        color: #ffffff;
+        border-radius: 16px;
+        padding: 20px 24px;
+        margin-bottom: 22px;
+        box-shadow: 0 10px 24px rgba(15, 41, 74, 0.14);
+    }
+
+    .vud-form-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+        overflow: hidden;
+    }
+
+    .vud-input {
+        border-radius: 10px !important;
+        border-color: #cbd5e1;
+    }
+
+    .vud-pwd-meter {
+        height: 6px;
+        border-radius: 999px;
+        background: #e2e8f0;
+        overflow: hidden;
+        margin-top: 8px;
+    }
+
+    .vud-pwd-bar {
+        height: 100%;
+        width: 0%;
+        transition: width 0.2s ease, background-color 0.2s ease;
+    }
+</style>
+
 <div class="container-fluid">
-
-    <div class="d-sm-flex align-items-center justify-content-between mb-4">
-        <h1 class="h3 mb-0 text-gray-800">Thêm Tài Khoản Mới</h1>
-        <a href="/Admin/Account" class="btn btn-secondary btn-sm">
-            <i class="fas fa-arrow-left mr-1"></i> Quay lại danh sách
-        </a>
-    </div>
-
-    <div class="card shadow mb-4">
-        <div class="card-header py-3">
-            <h6 class="m-0 font-weight-bold text-primary">Nhập Thông Tin Tài Khoản</h6>
-        </div>
-        <div class="card-body">
-            <form asp-area="Admin" asp-controller="Account" asp-action="Create" method="post">
-                @Html.AntiForgeryToken()
-
-                <div class="form-group mb-3">
-                    <label class="font-weight-bold">Tên đăng nhập (UserName) <span class="text-danger">*</span></label>
-                    <input asp-for="UserName" class="form-control" placeholder="Nhập tên tài khoản..." required />
-                    <span asp-validation-for="UserName" class="text-danger"></span>
-                </div>
-
-                <div class="form-group mb-3">
-                    <label class="font-weight-bold">Email <span class="text-danger">*</span></label>
-                    <input asp-for="Email" type="email" class="form-control" placeholder="Nhập địa chỉ email..." required />
-                    <span asp-validation-for="Email" class="text-danger"></span>
-                </div>
-
-                <div class="form-group mb-3">
-                    <label class="font-weight-bold">Mật khẩu (Password) <span class="text-danger">*</span></label>
-                    <input asp-for="Password" type="password" class="form-control" placeholder="Nhập mật khẩu..." required />
-                    <span asp-validation-for="Password" class="text-danger"></span>
-                </div>
-
-                <div class="form-group text-right mt-4">
-                    <button type="submit" class="btn btn-primary px-4">
-                        <i class="fas fa-save mr-1"></i> Lưu tài khoản
-                    </button>
-                    <a href="/Admin/Account" class="btn btn-secondary px-3">Hủy</a>
-                </div>
-            </form>
+    <div class="vud-form-hero">
+        <div class="row align-items-center">
+            <div class="col-lg-8 mb-3 mb-lg-0">
+                <h1 class="h4 font-weight-bold text-white mb-1">Cấp Tài Khoản &amp; Phân Quyền Mới</h1>
+                <p class="mb-0 small" style="color: rgba(255,255,255,0.85);">
+                    Khởi tạo định danh đăng nhập và gán vai trò truy cập phù hợp trong hệ thống VinhUni Docs.
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-right">
+                <a asp-area="Admin" asp-controller="Account" asp-action="Index"
+                   class="btn btn-light text-primary font-weight-bold px-3 py-2 shadow-sm"
+                   style="border-radius: 999px;">
+                    <i class="fas fa-arrow-left mr-1"></i> Quay lại danh sách
+                </a>
+            </div>
         </div>
     </div>
 
+    <div class="row">
+        <div class="col-lg-8 mb-4">
+            <div class="vud-form-card">
+                <div class="px-4 py-3 border-bottom bg-white">
+                    <h6 class="m-0 font-weight-bold text-gray-900">
+                        <i class="fas fa-id-card text-primary mr-2"></i>Thông Tin Định Danh &amp; Quyền Truy Cập
+                    </h6>
+                </div>
+
+                <div class="p-4">
+                    <form asp-area="Admin" asp-controller="Account" asp-action="Create" method="post">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="UserName" class="font-weight-bold text-gray-800 small">
+                                        Tên đăng nhập <span class="text-danger">*</span>
+                                    </label>
+                                    <input asp-for="UserName" class="form-control vud-input" placeholder="Ví dụ: kienphan, gv_cntt..." required />
+                                    <span asp-validation-for="UserName" class="text-danger small"></span>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="FullName" class="font-weight-bold text-gray-800 small">
+                                        Họ và tên / Đơn vị
+                                    </label>
+                                    <input asp-for="FullName" class="form-control vud-input" placeholder="Ví dụ: Phan Trung Kiên - Lớp 65K2 CNTT" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="Email" class="font-weight-bold text-gray-800 small">
+                                        Email liên hệ <span class="text-danger">*</span>
+                                    </label>
+                                    <input asp-for="Email" type="email" class="form-control vud-input" placeholder="example@vinhuni.edu.vn" required />
+                                    <span asp-validation-for="Email" class="text-danger small"></span>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="Role" class="font-weight-bold text-gray-800 small">
+                                        Vai trò phân quyền (Role) <span class="text-danger">*</span>
+                                    </label>
+                                    <select asp-for="Role" class="form-control vud-input">
+                                        <option value="Admin">Quản trị viên (Admin - Toàn quyền)</option>
+                                        <option value="Editor" selected>Biên tập viên (Giảng viên / Cán bộ học liệu)</option>
+                                        <option value="Student">Sinh viên / Cộng tác viên</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="Password" class="font-weight-bold text-gray-800 small">
+                                        Mật khẩu khởi tạo <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="input-group">
+                                        <input asp-for="Password" id="createPwdInput" type="password" class="form-control vud-input" placeholder="Nhập mật khẩu..." required />
+                                        <div class="input-group-append">
+                                            <button class="btn btn-outline-secondary" type="button" id="toggleCreatePwd" style="border-top-right-radius: 10px; border-bottom-right-radius: 10px;">
+                                                <i class="fas fa-eye" id="createPwdIcon"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="vud-pwd-meter">
+                                        <div id="createPwdBar" class="vud-pwd-bar"></div>
+                                    </div>
+                                    <small id="createPwdText" class="text-muted">Độ mạnh mật khẩu: Chưa nhập</small>
+                                    <span asp-validation-for="Password" class="text-danger small d-block"></span>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="IsActive" class="font-weight-bold text-gray-800 small">
+                                        Trạng thái kích hoạt
+                                    </label>
+                                    <select asp-for="IsActive" class="form-control vud-input">
+                                        <option value="true" selected>Hoạt động ngay</option>
+                                        <option value="false">Tạm khóa</option>
+                                    </select>
+                                    <small class="text-muted">Chỉ tài khoản hoạt động mới được phép đăng nhập.</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end border-top pt-3 mt-3" style="gap: 10px;">
+                            <a asp-area="Admin" asp-controller="Account" asp-action="Index"
+                               class="btn btn-light border font-weight-bold px-4 py-2 text-gray-700"
+                               style="border-radius: 999px;">Hủy</a>
+                            <button type="submit"
+                                    class="btn btn-primary font-weight-bold px-4 py-2 shadow-sm"
+                                    style="border-radius: 999px;">
+                                <i class="fas fa-save mr-1"></i> Lưu tài khoản
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 mb-4">
+            <div class="p-4 bg-light border" style="border-radius: 14px;">
+                <h6 class="font-weight-bold text-gray-900 mb-3">
+                    <i class="fas fa-shield-alt text-primary mr-2"></i>Giải Thích Cấp Phân Quyền
+                </h6>
+                <div class="small text-secondary mb-2">
+                    <strong class="text-dark">1. Quản trị viên (Admin):</strong> Toàn quyền quản lý tài khoản, phân quyền, cấu hình menu và dữ liệu hệ thống.
+                </div>
+                <div class="small text-secondary mb-2">
+                    <strong class="text-dark">2. Biên tập viên (Editor):</strong> Quản lý danh mục môn học, đăng/duyệt tài liệu và bài viết thông báo.
+                </div>
+                <div class="small text-secondary mb-0">
+                    <strong class="text-dark">3. Sinh viên (Student):</strong> Tra cứu, tải học liệu và gửi tài liệu đóng góp chờ kiểm duyệt.
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        (function () {
+            const pwdInput = document.getElementById('createPwdInput');
+            const toggleBtn = document.getElementById('toggleCreatePwd');
+            const icon = document.getElementById('createPwdIcon');
+            const bar = document.getElementById('createPwdBar');
+            const text = document.getElementById('createPwdText');
+
+            toggleBtn?.addEventListener('click', function () {
+                const isPwd = pwdInput.type === 'password';
+                pwdInput.type = isPwd ? 'text' : 'password';
+                icon.classList.toggle('fa-eye');
+                icon.classList.toggle('fa-eye-slash');
+            });
+
+            pwdInput?.addEventListener('input', function () {
+                const val = this.value || '';
+                let score = 0;
+                if (val.length >= 6) score++;
+                if (val.length >= 8) score++;
+                if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score++;
+                if (/[0-9]/.test(val) && /[^A-Za-z0-9]/.test(val)) score++;
+
+                if (!val.length) {
+                    bar.style.width = '0%';
+                    text.textContent = 'Độ mạnh mật khẩu: Chưa nhập';
+                } else if (score <= 1) {
+                    bar.style.width = '30%';
+                    bar.style.backgroundColor = '#dc2626';
+                    text.textContent = 'Độ mạnh mật khẩu: Yếu (nên dùng >= 8 ký tự)';
+                } else if (score <= 3) {
+                    bar.style.width = '68%';
+                    bar.style.backgroundColor = '#f59e0b';
+                    text.textContent = 'Độ mạnh mật khẩu: Trung bình';
+                } else {
+                    bar.style.width = '100%';
+                    bar.style.backgroundColor = '#16a34a';
+                    text.textContent = 'Độ mạnh mật khẩu: Mạnh (Đạt chuẩn bảo mật)';
+                }
+            });
+        })();
+    </script>
+}

@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using NewBiz.Areas.Admin.Filters;
 using NewBiz.Models;
 
 namespace NewBiz.Controllers;
@@ -8,6 +9,7 @@ namespace NewBiz.Controllers;
 public class HomeController : Controller
 {
     private readonly DataContext _context;
+    private readonly IWebHostEnvironment _env;
 
     private static readonly HashSet<string> AllowedDocumentExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -16,17 +18,23 @@ public class HomeController : Controller
 
     private const long MaxDocumentFileSize = 50L * 1024 * 1024; // 50 MB
 
-    public HomeController(DataContext context)
+    public HomeController(DataContext context, IWebHostEnvironment env)
     {
         _context = context;
+        _env = env;
     }
 
     public async Task<IActionResult> Index()
     {
         var documents = await _context.Documents
+            .Include(d => d.Category)
             .AsNoTracking()
             .OrderByDescending(d => d.Id)
             .ToListAsync();
+
+        ViewBag.TotalDocuments = documents.Count;
+        ViewBag.TotalDownloads = documents.Sum(d => d.DownloadCount);
+        ViewBag.TotalCategories = await _context.Categories.CountAsync(c => c.IsActive == true);
 
         return View(documents);
     }
@@ -48,46 +56,66 @@ public class HomeController : Controller
     }
 
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> SendContact(string name, string email, string subject, string message)
     {
-        if (!string.IsNullOrWhiteSpace(name) && !string.IsNullOrWhiteSpace(email) && !string.IsNullOrWhiteSpace(message))
-        {
-            var contact = new tblContact
-            {
-                Name = name.Trim(),
-                Email = email.Trim(),
-                Subject = string.IsNullOrWhiteSpace(subject) ? "Yêu cầu hỗ trợ tài liệu" : subject.Trim(),
-                Message = message.Trim(),
-                CreatedDate = DateTime.Now,
-                IsRead = false
-            };
-
-            _context.tblContacts.Add(contact);
-            await _context.SaveChangesAsync();
-
-            TempData["SuccessMsg"] = "Gửi phản hồi thành công! Cảm ơn bạn đã đóng góp ý kiến cho hệ thống VinhUni Docs.";
-            TempData["SuccessMessage"] = TempData["SuccessMsg"];
-        }
-        else
+        if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(message))
         {
             TempData["ErrorMsg"] = "Vui lòng điền đầy đủ các thông tin bắt buộc.";
             TempData["ErrorMessage"] = TempData["ErrorMsg"];
+            return RedirectToAction(nameof(Contact));
         }
 
+        string cleanEmail = email.Trim();
+        bool isBlocked = await _context.tblContacts.AnyAsync(c => c.Email == cleanEmail && c.IsBlocked == true);
+        if (isBlocked)
+        {
+            TempData["ErrorMsg"] = "Địa chỉ email này đã bị hạn chế gửi phản hồi trên hệ thống.";
+            TempData["ErrorMessage"] = TempData["ErrorMsg"];
+            return RedirectToAction(nameof(Contact));
+        }
+
+        var contact = new tblContact
+        {
+            Name = name.Trim(),
+            Email = cleanEmail,
+            Subject = string.IsNullOrWhiteSpace(subject) ? "Yêu cầu hỗ trợ tài liệu" : subject.Trim(),
+            Message = message.Trim(),
+            CreatedDate = DateTime.Now,
+            IsRead = false,
+            IsBlocked = false
+        };
+
+        _context.tblContacts.Add(contact);
+        await _context.SaveChangesAsync();
+
+        TempData["SuccessMsg"] = "Gửi phản hồi thành công! Cảm ơn bạn đã đóng góp ý kiến cho hệ thống VinhUni Docs.";
+        TempData["SuccessMessage"] = TempData["SuccessMsg"];
         return RedirectToAction(nameof(Contact));
     }
 
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Contact(tblContact model)
     {
-        if (ModelState.IsValid)
+        if (ModelState.IsValid && !string.IsNullOrWhiteSpace(model.Email))
         {
+            string cleanEmail = model.Email.Trim();
+            bool isBlocked = await _context.tblContacts.AnyAsync(c => c.Email == cleanEmail && c.IsBlocked == true);
+            if (isBlocked)
+            {
+                TempData["ErrorMessage"] = "Địa chỉ email này đã bị hạn chế gửi phản hồi trên hệ thống.";
+                TempData["ErrorMsg"] = TempData["ErrorMessage"];
+                return View(model);
+            }
+
             model.Name = model.Name?.Trim() ?? string.Empty;
-            model.Email = model.Email?.Trim() ?? string.Empty;
+            model.Email = cleanEmail;
             model.Subject = string.IsNullOrWhiteSpace(model.Subject) ? "Yêu cầu hỗ trợ tài liệu" : model.Subject.Trim();
             model.Message = model.Message?.Trim() ?? string.Empty;
             model.CreatedDate = DateTime.Now;
             model.IsRead = false;
+            model.IsBlocked = false;
 
             _context.tblContacts.Add(model);
             await _context.SaveChangesAsync();
@@ -106,7 +134,15 @@ public class HomeController : Controller
     [Route("/Share")]
     public async Task<IActionResult> Share()
     {
+        ViewBag.Categories = await _context.Categories
+            .AsNoTracking()
+            .Where(c => c.IsActive == true)
+            .OrderBy(c => c.Order ?? 0)
+            .ThenBy(c => c.CategoryName)
+            .ToListAsync();
+
         var documents = await _context.Documents
+            .Include(d => d.Category)
             .AsNoTracking()
             .OrderByDescending(d => d.Id)
             .ToListAsync();
@@ -116,8 +152,9 @@ public class HomeController : Controller
 
     // 2. Xử lý nhận file tài liệu do sinh viên đóng góp và lưu vào SQL Server
     [HttpPost]
+    [ValidateAntiForgeryToken]
     [Route("/Share/Create")]
-    public async Task<IActionResult> ShareDocument(string title, string description, string sharedBy, IFormFile fileUpload)
+    public async Task<IActionResult> ShareDocument(string title, string? description, string? sharedBy, int? categoryId, IFormFile? fileUpload)
     {
         if (string.IsNullOrWhiteSpace(title) || fileUpload == null || fileUpload.Length == 0)
         {
@@ -138,14 +175,33 @@ public class HomeController : Controller
             return RedirectToAction(nameof(Share));
         }
 
-        string uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads");
+        int validCategoryId = 0;
+        if (categoryId.HasValue && await _context.Categories.AnyAsync(c => c.CategoryID == categoryId.Value))
+        {
+            validCategoryId = categoryId.Value;
+        }
+        else
+        {
+            validCategoryId = await _context.Categories
+                .Where(c => c.IsActive == true)
+                .OrderBy(c => c.Order ?? 0)
+                .Select(c => c.CategoryID)
+                .FirstOrDefaultAsync();
+        }
+
+        if (validCategoryId == 0)
+        {
+            TempData["ErrorMessage"] = "Hệ thống chưa có danh mục học phần nào khả dụng. Vui lòng thử lại sau.";
+            return RedirectToAction(nameof(Share));
+        }
+
+        string uploadsFolder = Path.Combine(_env.WebRootPath, "uploads", "documents");
         if (!Directory.Exists(uploadsFolder))
         {
             Directory.CreateDirectory(uploadsFolder);
         }
 
-        string safeOriginalName = Path.GetFileName(fileUpload.FileName);
-        string uniqueFileName = $"{Guid.NewGuid()}_{safeOriginalName}";
+        string uniqueFileName = $"{Guid.NewGuid():N}{extension.ToLowerInvariant()}";
         string filePath = Path.Combine(uploadsFolder, uniqueFileName);
 
         await using (var stream = new FileStream(filePath, FileMode.Create))
@@ -153,14 +209,20 @@ public class HomeController : Controller
             await fileUpload.CopyToAsync(stream);
         }
 
-        var document = new NewBiz.Models.Document
+        string sessionUser = HttpContext.Session.GetString("AdminName") ?? string.Empty;
+        string authorName = !string.IsNullOrWhiteSpace(sharedBy)
+            ? sharedBy.Trim()
+            : (!string.IsNullOrWhiteSpace(sessionUser) ? sessionUser : "Sinh viên VinhUni");
+
+        var document = new Document
         {
             Title = title.Trim(),
             Description = description?.Trim(),
-            FilePath = "/uploads/" + uniqueFileName,
-            SharedBy = string.IsNullOrWhiteSpace(sharedBy) ? "Sinh viên VinhUni" : sharedBy.Trim(),
+            FilePath = "/uploads/documents/" + uniqueFileName,
+            FileUrl = "/uploads/documents/" + uniqueFileName,
+            SharedBy = authorName,
             DownloadCount = 0,
-            CategoryId = 1,
+            CategoryId = validCategoryId,
             CreatedDate = DateTime.Now
         };
 
@@ -172,17 +234,18 @@ public class HomeController : Controller
     }
 
     [Route("/document-details/{id}")]
-    public async Task<IActionResult> Details(int? id)
+    public IActionResult Details(int? id)
     {
         if (id == null) return NotFound();
+        return RedirectToAction("Details", "Document", new { id });
+    }
 
-        var document = await _context.Documents
-            .Include(d => d.Category)
-            .FirstOrDefaultAsync(m => m.Id == id);
-
-        if (document == null) return NotFound();
-
-        return View(document);
+    // Trang thông báo lỗi đồng bộ nhận diện thương hiệu (403, 404, 500)
+    [Route("/Home/StatusCode")]
+    public IActionResult StatusCode(int code = 404)
+    {
+        ViewBag.StatusCode = code;
+        return View();
     }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
@@ -191,15 +254,19 @@ public class HomeController : Controller
         return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
     }
 
-    // Action hiển thị trang Thống kê cho Admin (/Admin/Dashboard)
+    // Bảo vệ route /Admin/Dashboard bằng AdminAuthorize
+    [AdminAuthorize]
     [Route("/Admin/Dashboard")]
     public async Task<IActionResult> Dashboard()
     {
         ViewBag.TotalDocuments = await _context.Documents.CountAsync();
         ViewBag.TotalDownloads = await _context.Documents.SumAsync(d => (int?)d.DownloadCount) ?? 0;
         ViewBag.TotalContacts = await _context.tblContacts.CountAsync();
+        ViewBag.TotalBookmarks = await _context.DocumentBookmarks.CountAsync();
+        ViewBag.TotalReviews = await _context.DocumentReviews.CountAsync();
 
         var topDocuments = await _context.Documents
+            .Include(d => d.Category)
             .AsNoTracking()
             .OrderByDescending(d => d.DownloadCount)
             .Take(5)

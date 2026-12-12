@@ -1,13 +1,15 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+using NewBiz.Areas.Admin.Filters;
 using NewBiz.Areas.Admin.Models;
 using NewBiz.Models;
-using NewBiz.Utilities;
 using PagedList.Core;
 
 namespace NewBiz.Areas.Admin.Controllers
 {
     [Area("Admin")]
+    [AdminAuthorize]
     public class PostController : Controller
     {
         private readonly DataContext _context;
@@ -17,137 +19,108 @@ namespace NewBiz.Areas.Admin.Controllers
             _context = context;
         }
 
-        private IActionResult? EnsureLoggedIn()
+        private List<SelectListItem> GetMenuSelectList(int? selectedId = null)
         {
-            if (!Functions.IsLogin())
+            var items = new List<SelectListItem>
             {
-                return RedirectToAction("Index", "Login", new { area = "Admin" });
-            }
-            return null;
+                new SelectListItem { Text = "-- Chọn chuyên mục --", Value = "" }
+            };
+
+            var menus = _context.tblMenu
+                .AsNoTracking()
+                .Where(m => m.IsActive == true)
+                .OrderBy(m => m.MenuOrder)
+                .Select(m => new SelectListItem
+                {
+                    Text = m.MenuName,
+                    Value = m.MenuID.ToString(),
+                    Selected = selectedId.HasValue && m.MenuID == selectedId.Value
+                })
+                .ToList();
+
+            items.AddRange(menus);
+            return items;
         }
 
-        private List<SelectListItem> GetMenuSelectList()
-        {
-            var mnList = (from m in _context.tblAdminMenu
-                          select new SelectListItem
-                          {
-                              Text = m.ItemName,
-                              Value = m.AdminMenuID.ToString()
-                          }).ToList();
-
-            mnList.Insert(0, new SelectListItem { Text = "--- Chọn Chuyên Mục ---", Value = "0" });
-            return mnList;
-        }
-
-        [HttpGet]
-        [Route("/Admin/Post")]
-        [Route("/Admin/Post/Index")]
-        [Route("/Admin/post-index{page:int}.html", Name = "PostIndex")]
         public IActionResult Index(int page = 1)
         {
-            var guard = EnsureLoggedIn();
-            if (guard != null) return guard;
+            var posts = _context.AdminPosts
+                .AsNoTracking()
+                .OrderByDescending(p => p.PostID);
 
-            var posts = _context.Posts.OrderByDescending(p => p.PostID);
             int pageSize = 10;
-            PagedList<tblPost> model = new PagedList<tblPost>(posts, page, pageSize);
+            PagedList<tblPost1> model = new PagedList<tblPost1>(posts, page, pageSize);
             return View(model);
         }
 
         [HttpGet]
         public IActionResult Create()
         {
-            var guard = EnsureLoggedIn();
-            if (guard != null) return guard;
-
             ViewBag.mnList = GetMenuSelectList();
             return View();
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Create(tblPost post)
+        public async Task<IActionResult> Create(tblPost1 post)
         {
-            var guard = EnsureLoggedIn();
-            if (guard != null) return guard;
-
             if (ModelState.IsValid)
             {
                 post.CreatedDate = DateTime.Now;
-                _context.Posts.Add(post);
-                _context.SaveChanges();
+                if (string.IsNullOrWhiteSpace(post.Author))
+                {
+                    post.Author = HttpContext.Session.GetString("AdminName") ?? "Quản trị viên";
+                }
+
+                _context.AdminPosts.Add(post);
+                await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
 
-            ViewBag.mnList = GetMenuSelectList();
+            ViewBag.mnList = GetMenuSelectList(post.MenuID);
             return View(post);
         }
 
         [HttpGet]
-        public IActionResult Edit(long id)
+        public async Task<IActionResult> Edit(long? id)
         {
-            var guard = EnsureLoggedIn();
-            if (guard != null) return guard;
+            if (id == null) return NotFound();
 
-            var post = _context.Posts.Find(id);
-            if (post == null)
-            {
-                return NotFound();
-            }
+            var post = await _context.AdminPosts.FindAsync(id);
+            if (post == null) return NotFound();
 
-            ViewBag.mnList = GetMenuSelectList();
+            ViewBag.mnList = GetMenuSelectList(post.MenuID);
             return View(post);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Edit(long id, tblPost post)
+        public async Task<IActionResult> Edit(long id, tblPost1 post)
         {
-            var guard = EnsureLoggedIn();
-            if (guard != null) return guard;
-
-            if (id != post.PostID)
-            {
-                return NotFound();
-            }
+            if (id != post.PostID) return NotFound();
 
             if (ModelState.IsValid)
             {
-                try
-                {
-                    _context.Update(post);
-                    _context.SaveChanges();
-                }
-                catch (Microsoft.EntityFrameworkCore.DbUpdateConcurrencyException)
-                {
-                    if (!_context.Posts.Any(e => e.PostID == post.PostID))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
+                _context.AdminPosts.Update(post);
+                await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
 
-            ViewBag.mnList = GetMenuSelectList();
+            ViewBag.mnList = GetMenuSelectList(post.MenuID);
             return View(post);
         }
 
-        [HttpGet]
-        public IActionResult Delete(long id)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Delete(long id)
         {
-            var guard = EnsureLoggedIn();
-            if (guard != null) return guard;
-
-            var post = _context.Posts.Find(id);
+            var post = await _context.AdminPosts.FindAsync(id);
             if (post != null)
             {
-                _context.Posts.Remove(post);
-                _context.SaveChanges();
+                _context.AdminPosts.Remove(post);
+                await _context.SaveChangesAsync();
             }
+
             return RedirectToAction(nameof(Index));
         }
     }

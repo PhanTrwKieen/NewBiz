@@ -1,12 +1,12 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 
 <head>
   <meta charset="utf-8">
   <meta content="width=device-width, initial-scale=1.0" name="viewport">
   <title>@ViewData["Title"] - VinhUni Docs</title>
-  <meta name="description" content="">
-  <meta name="keywords" content="">
+  <meta name="description" content="Nền tảng quản lý, tra cứu và chia sẻ tài liệu học tập chuẩn hóa - VinhUni Docs">
+  <meta name="keywords" content="VinhUni Docs, tài liệu học tập, giáo trình, slide, đề thi, chia sẻ học liệu">
 
   <!-- Favicons -->
   <link href="~/assets/img/favicon.png" rel="icon">
@@ -15,7 +15,7 @@
   <!-- Fonts -->
   <link href="https://fonts.googleapis.com" rel="preconnect">
   <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Raleway:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
 
   <!-- Vendor CSS Files -->
   <link href="~/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
@@ -26,75 +26,188 @@
 
   <!-- Main CSS File -->
   <link href="~/assets/css/main.css" rel="stylesheet">
+
+  <style>
+    body.index-page,
+    body.index-page .main {
+      font-family: 'Be Vietnam Pro', 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    footer#footer.vud-site-footer {
+      position: static !important;
+      width: 100% !important;
+      white-space: normal !important;
+      line-height: 1.6 !important;
+      background: linear-gradient(155deg, #0f294a 0%, #1e3a8a 56%, #1d4ed8 100%) !important;
+      color: rgba(255, 255, 255, 0.85) !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .vud-footer-brand {
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 1.35rem;
+      letter-spacing: -0.01em;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .vud-footer-title {
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.98rem;
+      margin-bottom: 16px;
+    }
+
+    .vud-footer-menu {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .vud-footer-menu li {
+      margin-bottom: 10px;
+    }
+
+    .vud-footer-menu a {
+      color: rgba(255, 255, 255, 0.8);
+      text-decoration: none;
+      font-size: 0.92rem;
+      transition: color 0.18s ease, padding-left 0.18s ease;
+    }
+
+    .vud-footer-menu a:hover {
+      color: #ffffff;
+      padding-left: 4px;
+    }
+
+    .vud-footer-contact {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.85);
+      margin-bottom: 10px;
+    }
+
+    .vud-footer-contact a {
+      color: rgba(255, 255, 255, 0.85);
+      text-decoration: none;
+    }
+
+    .vud-footer-contact a:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    .vud-footer-box {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 14px;
+      padding: 15px 16px;
+      font-size: 0.88rem;
+      line-height: 1.65;
+      backdrop-filter: blur(4px);
+    }
+
+    .vud-footer-copyright {
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 20px 0;
+      font-size: 0.86rem;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .vud-footer-copyright a {
+      color: #ffffff;
+      text-decoration: none;
+    }
+
+    .vud-footer-copyright a:hover {
+      text-decoration: underline;
+    }
+  </style>
 </head>
 
 <body class="index-page">
 
-@await Component.InvokeAsync("MenuView")
+  @await Component.InvokeAsync("MenuView")
 
-@RenderBody()
+  @RenderBody()
 
-<footer id="footer" class="footer dark-background">
+  <footer id="footer" class="footer dark-background vud-site-footer pt-5">
 
-    <div class="container footer-top">
-      <div class="row gy-4">
-        <!-- 1. THÔNG TIN CHUNG VỀ KHOA & TRƯỜNG -->
-        <div class="col-lg-4 col-md-6 footer-about">
-          <a href="/" class="logo d-flex align-items-center text-decoration-none">
-            <i class="bi bi-book-half fs-3 text-primary me-2"></i>
-            <span class="sitename text-white fs-4 fw-bold">VinhUni Docs</span>
+    <div class="container pb-4">
+      <div class="row gy-4 justify-content-between">
+
+        <!-- 1. THƯƠNG HIỆU & THÔNG TIN LIÊN HỆ -->
+        <div class="col-lg-4 col-md-6">
+          <a href="/" class="vud-footer-brand mb-3">
+            <i class="bi bi-book-half fs-4"></i>
+            <span>VinhUni Docs</span>
           </a>
-          <p class="text-white-50 small mt-2">
-            Nền tảng trực tuyến cung cấp giáo trình, slide bài giảng, đề thi và source code chính thống dành riêng cho sinh viên Khoa Công nghệ Thông tin - Đại học Vinh.
+          <p class="small mb-3" style="color: rgba(255, 255, 255, 0.82); max-width: 340px;">
+            Nền tảng trực tuyến hỗ trợ quản lý, tra cứu và chia sẻ giáo trình, slide bài giảng, đề thi và tài liệu học tập chuẩn hóa.
           </p>
-          <div class="footer-contact pt-2">
-            <p class="mb-1"><i class="bi bi-geo-alt-fill text-primary me-2"></i><span>182 Lê Duẩn, TP. Vinh, Nghệ An</span></p>
-            <p class="mb-1"><i class="bi bi-telephone-fill text-primary me-2"></i><span>+84 383 855 452</span></p>
-            <p class="mb-0"><i class="bi bi-envelope-fill text-primary me-2"></i><span>vinhunidocs@gmail.com</span></p>
+          <div class="vud-footer-contact">
+            <i class="bi bi-geo-alt-fill text-info"></i>
+            <span>182 Lê Duẩn, TP. Vinh, Nghệ An</span>
+          </div>
+          <div class="vud-footer-contact">
+            <i class="bi bi-telephone-fill text-info"></i>
+            <a href="tel:+84383855452">+84 383 855 452</a>
+          </div>
+          <div class="vud-footer-contact mb-0">
+            <i class="bi bi-envelope-fill text-info"></i>
+            <a href="mailto:vinhunidocs@gmail.com">vinhunidocs@gmail.com</a>
           </div>
         </div>
 
-        <!-- 2. LIÊN KẾT NHANH -->
-        <div class="col-lg-2 col-md-3 footer-links">
-          <h4 class="text-white fs-6 fw-bold">Danh Mục Chính</h4>
-          <ul class="list-unstyled">
-            <li><a href="/" class="text-decoration-none text-white-50">Trang chủ</a></li>
-            <li><a href="/Document" class="text-decoration-none text-white-50">Tài liệu & Môn học</a></li>
-            <li><a href="/Share" class="text-decoration-none text-white-50">Chia sẻ tài liệu</a></li>
-            <li><a href="/Home/About" class="text-decoration-none text-white-50">Giới thiệu</a></li>
-            <li><a href="/Home/Contact" class="text-decoration-none text-white-50">Liên hệ & Đóng góp</a></li>
+        <!-- 2. DANH MỤC CHÍNH -->
+        <div class="col-lg-2 col-md-6">
+          <h6 class="vud-footer-title">Danh Mục Chính</h6>
+          <ul class="vud-footer-menu">
+            <li><a href="/">Trang chủ</a></li>
+            <li><a href="/Document">Tài liệu &amp; Môn học</a></li>
+            <li><a href="/Share">Chia sẻ tài liệu</a></li>
+            <li><a href="/Home/About">Giới thiệu</a></li>
+            <li><a href="/Home/Contact">Liên hệ &amp; Đóng góp</a></li>
           </ul>
         </div>
 
-        <!-- 3. HỖ TRỢ SINH VIÊN -->
-        <div class="col-lg-2 col-md-3 footer-links">
-          <h4 class="text-white fs-6 fw-bold">Học Liệu Số</h4>
-          <ul class="list-unstyled">
-            <li><a href="#" class="text-decoration-none text-white-50">Giáo trình & Slide</a></li>
-            <li><a href="#" class="text-decoration-none text-white-50">Source Code Đồ Án</a></li>
-            <li><a href="#" class="text-decoration-none text-white-50">Ngân hàng đề thi</a></li>
+       <!-- 3. HỌC LIỆU SỐ -->
+        <div class="col-lg-2 col-md-6">
+          <h6 class="vud-footer-title">Học Liệu Số</h6>
+          <ul class="vud-footer-menu">
+            <li><a href="/Document?fileType=pdf">Giáo trình &amp; Slide PDF</a></li>
+            <li><a href="/Document?fileType=zip">Mã nguồn &amp; Tệp nén</a></li>
+            <li><a href="/Document?searchString=Thực+hành">Tài liệu Thực hành</a></li>
+            <li><a href="/DocumentInteraction/MyBookmarks">Tủ tài liệu đã lưu</a></li>
           </ul>
         </div>
 
-        <!-- 4. THÔNG TIN TÁC GIẢ ĐỒ ÁN -->
-        <div class="col-lg-4 col-md-12 footer-newsletter">
-          <h4 class="text-white fs-6 fw-bold">Thông Tin Đồ Án</h4>
-          <p class="text-white-50 small">Đồ án môn học Lập trình Web - Phát triển bởi sinh viên Khoa Công nghệ Thông tin, Đại học Vinh.</p>
-          <div class="p-3 rounded bg-secondary bg-opacity-25 border border-secondary text-white small">
-            <p class="mb-1"><strong>Họ và tên:</strong> Phan Trung Kiên</p>
-            <p class="mb-1"><strong>Lớp:</strong> 65K2 Công nghệ Thông tin</p>
-            <p class="mb-0"><strong>GVHD:</strong> Khoa CNTT - Đại học Vinh</p>
-          </div>
+        <!-- 4. THÔNG TIN NỀN TẢNG -->
+        <div class="col-lg-4 col-md-6">
+          <h6 class="vud-footer-title">Thông Tin Nền Tảng</h6>
+          <p class="small mb-3" style="color: rgba(255, 255, 255, 0.82);">
+            Hệ thống cổng tài liệu học tập phát triển trên kiến trúc ASP.NET Core MVC và cơ sở dữ liệu SQL Server.
+          </p>
+          
         </div>
 
       </div>
     </div>
 
     <!-- BẢN QUYỀN COPYRIGHT -->
-    <div class="container copyright text-center mt-4 pt-3 border-top border-secondary">
-      <p class="text-white-50 mb-0">© 2026 <span>Bản quyền thuộc về</span> <strong class="px-1 text-white">VinhUni Docs</strong> <span>- Trường Đại học Vinh</span></p>
-      <div class="credits text-white-50 small mt-1">
-        Phát triển trên nền tảng ASP.NET Core MVC & SQL Server
+    <div class="vud-footer-copyright">
+      <div class="container text-center">
+        <div class="mb-1">
+          &copy; 2026 Bản quyền thuộc về <strong class="text-white">VinhUni Docs</strong> &bull; Nền tảng quản lý &amp; chia sẻ học liệu
+        </div>
+        <div>
+          Vận hành trên nền tảng ASP.NET Core MVC &amp; SQL Server &bull; <a href="/Home/Privacy">Chính sách bảo mật</a>
+        </div>
       </div>
     </div>
 

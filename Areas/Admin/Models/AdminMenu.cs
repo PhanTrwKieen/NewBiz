@@ -1,9 +1,5 @@
-using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace NewBiz.Areas.Admin.Models
 {
@@ -12,7 +8,10 @@ namespace NewBiz.Areas.Admin.Models
     {
         [Key]
         public long AdminMenuID { get; set; }
+
+        [Required(ErrorMessage = "Vui lòng nhập tên menu")]
         public string? ItemName { get; set; }
+
         public int? ItemLevel { get; set; }
         public int? ParentLevel { get; set; }
         public int? ItemOrder { get; set; }

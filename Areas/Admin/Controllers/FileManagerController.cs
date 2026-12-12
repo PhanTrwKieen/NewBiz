@@ -1,12 +1,14 @@
+// Areas/Admin/Controllers/FileManagerController.cs
 using elFinder.NetCore;
 using elFinder.NetCore.Drivers.FileSystem;
 using Microsoft.AspNetCore.Http.Extensions;
 using Microsoft.AspNetCore.Mvc;
-using NewBiz.Utilities;
+using NewBiz.Areas.Admin.Filters;
 
 namespace NewBiz.Areas.Admin.Controllers
 {
     [Area("Admin")]
+    [AdminAuthorize]
     public class FileManagerController : Controller
     {
         private readonly IWebHostEnvironment _env;
@@ -17,29 +19,17 @@ namespace NewBiz.Areas.Admin.Controllers
         }
 
         [Route("/Admin/file-manager")]
-public IActionResult Index()
-{
-    // Kiểm tra đăng nhập
-    if (!Functions.IsLogin())
-    {
-        return RedirectToAction("Index", "Login");
-    }
+        public IActionResult Index()
+        {
+            return View();
+        }
 
-    return View();
-}
-
-[Route("/Admin/connector")]
-public async Task<IActionResult> Connector()
-{
-    // Kiểm tra đăng nhập bảo mật cho cả connector upload file
-    if (!Functions.IsLogin())
-    {
-        return Unauthorized();
-    }
-
-    var connector = GetConnector();
-    return await connector.ProcessAsync(Request);
-}
+        [Route("/Admin/connector")]
+        public async Task<IActionResult> Connector()
+        {
+            var connector = GetConnector();
+            return await connector.ProcessAsync(Request);
+        }
 
         [Route("/Admin/thumb/{hash}")]
         public async Task<IActionResult> Thumbs(string hash)

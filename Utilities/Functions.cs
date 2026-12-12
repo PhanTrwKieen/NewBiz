@@ -5,22 +5,17 @@ namespace NewBiz.Utilities
 {
     public class Functions
     {
-        // Hàm mã hóa mật khẩu MD5 chuẩn theo bài thực hành TH10
+        // Hàm mã hóa mật khẩu MD5 chuẩn .NET hiện đại (tương thích 100% dữ liệu cũ)
         public static string MD5Hash(string text)
         {
             if (string.IsNullOrEmpty(text)) return string.Empty;
 
-            MD5 md5 = new MD5CryptoServiceProvider();
-            md5.ComputeHash(ASCIIEncoding.ASCII.GetBytes(text));
-            byte[] result = md5.Hash;
-            StringBuilder strBuilder = new StringBuilder();
-            for (int i = 0; i < result.Length; i++)
-            {
-                strBuilder.Append(result[i].ToString("x2"));
-            }
-            return strBuilder.ToString();
+            byte[] inputBytes = Encoding.UTF8.GetBytes(text);
+            byte[] hashBytes = MD5.HashData(inputBytes);
+            return Convert.ToHexString(hashBytes).ToLowerInvariant();
         }
 
+        // Giữ lại để tương thích các hàm kiểm tra cơ bản (nên ưu tiên HttpContext.Session trong Controller)
         public static string USER_NAME = string.Empty;
         public static string EMAIL = string.Empty;
 

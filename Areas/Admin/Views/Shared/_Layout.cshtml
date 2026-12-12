@@ -1,3 +1,24 @@
+@inject NewBiz.Models.DataContext _ContextDb
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "Home";
+    var adminDisplayName = Context.Session.GetString("AdminName");
+    if (string.IsNullOrWhiteSpace(adminDisplayName))
+    {
+        adminDisplayName = "Quản trị viên";
+    }
+    adminDisplayName = adminDisplayName.Trim();
+    var adminInitial = adminDisplayName[0].ToString().ToUpperInvariant();
+
+    int unreadContactCount = _ContextDb.tblContacts.Count(c => c.IsRead != true);
+
+    var dbMenus = _ContextDb.tblAdminMenu
+        .Where(m => m.IsActive)
+        .OrderBy(m => m.ItemOrder ?? 0)
+        .ThenBy(m => m.AdminMenuID)
+        .ToList();
+
+    var topMenus = dbMenus.Where(m => (m.ItemLevel ?? 1) == 1).ToList();
+}
 <!DOCTYPE html>
 <html lang="vi">
 
@@ -5,167 +26,254 @@
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-    <meta name="description" content="Trang quản trị Home VinhUni" />
+    <meta name="description" content="Hệ thống quản trị tài nguyên học tập - VinhUni Docs" />
     <meta name="author" content="Phan Trung Kiên" />
 
-    <title>@ViewData["Title"] - Quản trị Home VinhUni</title>
+    <title>@(ViewData["Title"] ?? "Quản trị hệ thống") - VinhUni Docs</title>
 
-    <!-- Custom fonts for this template-->
-    <link href="~/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/admin/assets/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css" />
     <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet" />
+    <link href="~/admin/assets/css/sb-admin-2.min.css" rel="stylesheet" />
 
-    <!-- Custom styles for this template-->
-    <link href="~/css/sb-admin-2.min.css" rel="stylesheet" />
-    
-    <!-- Render thêm CSS riêng của từng View (nếu có) -->
+    <style>
+        .vud-admin-badge-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .vud-admin-dropdown {
+            min-width: 235px;
+            border-radius: 14px !important;
+            padding: 8px !important;
+        }
+        .vud-admin-dropdown .dropdown-item {
+            border-radius: 9px;
+            padding: 8px 12px;
+            font-size: 0.88rem;
+        }
+    </style>
+
     @await RenderSectionAsync("Styles", required: false)
 </head>
 
 <body id="page-top">
 
-    <!-- Page Wrapper -->
     <div id="wrapper">
 
         <!-- Sidebar -->
         <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
 
-            <!-- Sidebar - Brand -->
             <a class="sidebar-brand d-flex align-items-center justify-content-center" asp-area="Admin" asp-controller="Home" asp-action="Index">
                 <div class="sidebar-brand-icon rotate-n-15">
                     <i class="fas fa-graduation-cap"></i>
                 </div>
-                <div class="sidebar-brand-text mx-3">HOME VINHUNI</div>
+                <div class="sidebar-brand-text mx-2">VINHUNI DOCS</div>
             </a>
 
-            <!-- Divider -->
             <hr class="sidebar-divider my-0" />
 
-            <!-- Nav Item - Dashboard -->
-            <li class="nav-item active">
+            <li class="nav-item @(currentController.Equals("Home", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
                 <a class="nav-link" asp-area="Admin" asp-controller="Home" asp-action="Index">
                     <i class="fas fa-fw fa-tachometer-alt"></i>
                     <span>Bảng điều khiển</span>
                 </a>
             </li>
 
-            <!-- Divider -->
             <hr class="sidebar-divider" />
 
-            <!-- Heading -->
             <div class="sidebar-heading">
                 QUẢN LÝ HỆ THỐNG
             </div>
 
-            <!-- Nav Item - Quản lý tài liệu -->
-            <li class="nav-item">
-                <a class="nav-link" asp-area="Admin" asp-controller="Documents" asp-action="Index">
-                    <i class="fas fa-fw fa-folder"></i>
-                    <span>Quản lý Tài liệu</span>
-                </a>
-            </li>
+            @if (topMenus.Any())
+            {
+                foreach (var menu in topMenus)
+                {
+                    if (string.Equals(menu.ControllerName, "Home", StringComparison.OrdinalIgnoreCase)
+                        && string.Equals(menu.ActionName, "Index", StringComparison.OrdinalIgnoreCase)
+                        && string.IsNullOrWhiteSpace(menu.ItemTarget))
+                    {
+                        continue;
+                    }
 
-            <!-- Nav Item - Quản lý môn học -->
-            <li class="nav-item">
-                <a class="nav-link" asp-area="Admin" asp-controller="Categories" asp-action="Index">
-                    <i class="fas fa-fw fa-book"></i>
-                    <span>Quản lý Môn học</span>
-                </a>
-            </li>
+                    var children = dbMenus
+                        .Where(c => (c.ItemLevel ?? 1) == 2 && c.ParentLevel == menu.AdminMenuID)
+                        .ToList();
 
-            <!-- Nav Item - Quản lý người dùng -->
-            <li class="nav-item">
-                <a class="nav-link" asp-area="Admin" asp-controller="Users" asp-action="Index">
-                    <i class="fas fa-fw fa-users"></i>
-                    <span>Quản lý Người dùng</span>
-                </a>
-            </li>
-            @inject NewBiz.Models.DataContext _ContextDb
+                    bool isActive = !string.IsNullOrWhiteSpace(menu.ControllerName)
+                        && string.Equals(menu.ControllerName, currentController, StringComparison.OrdinalIgnoreCase);
 
-@{
-    // Đếm số lượng phản hồi có IsRead == false
-    int unreadContactCount = _ContextDb.tblContacts.Where(c => c.IsRead == false).Count();
-}
+                    string iconClass = string.IsNullOrWhiteSpace(menu.Icon) ? "fas fa-fw fa-folder" : menu.Icon;
+                    bool isContactMenu = string.Equals(menu.ControllerName, "Contact", StringComparison.OrdinalIgnoreCase);
 
-<!-- Nav Item - Quản lý phản hồi -->
-<li class="nav-item">
-    <a class="nav-link" asp-area="Admin" asp-controller="Contact" asp-action="Index">
-        <i class="fas fa-fw fa-envelope"></i>
-        <span>Quản lý Phản hồi</span>
-        @if (unreadContactCount > 0)
-        {
-            <span class="badge badge-danger badge-counter ml-2" style="font-size: 0.8rem;">@unreadContactCount</span>
-        }
-    </a>
-</li>
+                    if (children.Any())
+                    {
+                        string collapseId = $"collapseMenu_{menu.AdminMenuID}";
+                        <li class="nav-item @(isActive ? "active" : "")">
+                            <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#@collapseId"
+                               aria-expanded="false" aria-controls="@collapseId">
+                                <i class="@iconClass"></i>
+                                <span>@menu.ItemName</span>
+                            </a>
+                            <div id="@collapseId" class="collapse" data-parent="#accordionSidebar">
+                                <div class="bg-white py-2 collapse-inner rounded">
+                                    @foreach (var sub in children)
+                                    {
+                                        string subHref = !string.IsNullOrWhiteSpace(sub.ItemTarget)
+                                            ? sub.ItemTarget!
+                                            : (Url.Action(sub.ActionName ?? "Index", sub.ControllerName ?? "Home", new { area = sub.AreaName ?? "Admin" }) ?? "#");
+                                        <a class="collapse-item" href="@subHref">@sub.ItemName</a>
+                                    }
+                                </div>
+                            </div>
+                        </li>
+                    }
+                    else
+                    {
+                        string href = !string.IsNullOrWhiteSpace(menu.ItemTarget)
+                            ? menu.ItemTarget!
+                            : (Url.Action(menu.ActionName ?? "Index", menu.ControllerName ?? "Home", new { area = menu.AreaName ?? "Admin" }) ?? "#");
 
-            <!-- Nav Item - Thống kê -->
-            <li class="nav-item">
-                <a class="nav-link" asp-area="Admin" asp-controller="Statistics" asp-action="Index">
-                    <i class="fas fa-fw fa-chart-area"></i>
-                    <span>Thống kê & Báo cáo</span>
-                </a>
-            </li>
+                        <li class="nav-item @(isActive ? "active" : "")">
+                            <a class="nav-link d-flex align-items-center" href="@href">
+                                <i class="@iconClass"></i>
+                                <span>@menu.ItemName</span>
+                                @if (isContactMenu && unreadContactCount > 0)
+                                {
+                                    <span class="badge badge-danger badge-counter ml-auto" style="font-size: 0.78rem;">@unreadContactCount</span>
+                                }
+                            </a>
+                        </li>
+                    }
+                }
+            }
+            else
+            {
+                <li class="nav-item @(currentController.Equals("Document", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+                    <a class="nav-link" asp-area="Admin" asp-controller="Document" asp-action="Index">
+                        <i class="fas fa-fw fa-folder-open"></i>
+                        <span>Quản lý Tài liệu</span>
+                    </a>
+                </li>
 
-            <!-- Divider -->
+                <li class="nav-item @(currentController.Equals("Category", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+                    <a class="nav-link" asp-area="Admin" asp-controller="Category" asp-action="Index">
+                        <i class="fas fa-fw fa-book"></i>
+                        <span>Quản lý Danh mục</span>
+                    </a>
+                </li>
+
+                <li class="nav-item @(currentController.Equals("Account", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+                    <a class="nav-link" asp-area="Admin" asp-controller="Account" asp-action="Index">
+                        <i class="fas fa-fw fa-users-cog"></i>
+                        <span>Quản lý Tài khoản</span>
+                    </a>
+                </li>
+
+                <li class="nav-item @(currentController.Equals("Post", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+                    <a class="nav-link" asp-area="Admin" asp-controller="Post" asp-action="Index">
+                        <i class="fas fa-fw fa-newspaper"></i>
+                        <span>Quản lý Bài viết</span>
+                    </a>
+                </li>
+
+                <li class="nav-item @(currentController.Equals("Menu", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+                    <a class="nav-link" asp-area="Admin" asp-controller="Menu" asp-action="Index">
+                        <i class="fas fa-fw fa-bars"></i>
+                        <span>Quản lý Menu</span>
+                    </a>
+                </li>
+
+                <li class="nav-item @(currentController.Equals("Contact", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+                    <a class="nav-link d-flex align-items-center" asp-area="Admin" asp-controller="Contact" asp-action="Index">
+                        <i class="fas fa-fw fa-envelope-open-text"></i>
+                        <span>Quản lý Phản hồi</span>
+                        @if (unreadContactCount > 0)
+                        {
+                            <span class="badge badge-danger badge-counter ml-auto" style="font-size: 0.78rem;">@unreadContactCount</span>
+                        }
+                    </a>
+                </li>
+            }
+
             <hr class="sidebar-divider d-none d-md-block" />
 
-            <!-- Sidebar Toggler (Sidebar) -->
             <div class="text-center d-none d-md-inline">
                 <button class="rounded-circle border-0" id="sidebarToggle"></button>
             </div>
         </ul>
-        <!-- End of Sidebar -->
 
         <!-- Content Wrapper -->
         <div id="content-wrapper" class="d-flex flex-column">
 
-            <!-- Main Content -->
             <div id="content">
 
                 <!-- Topbar -->
-                <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
+                <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow-sm">
 
-                    <!-- Sidebar Toggle (Topbar) -->
                     <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
                         <i class="fa fa-bars"></i>
                     </button>
 
-                    <!-- Topbar Search -->
-                    <form class="d-none d-sm-inline-block form-inline mr-auto ml-md-3 my-2 my-md-0 mw-100 navbar-search">
+                    <form class="d-none d-sm-inline-block form-inline mr-auto ml-md-3 my-2 my-md-0 mw-100 navbar-search" onsubmit="return false;">
                         <div class="input-group">
-                            <input type="text" class="form-control bg-light border-0 small" placeholder="Tìm kiếm hệ thống..." aria-label="Search" aria-describedby="basic-addon2" />
+                            <input type="text" id="topbarSearchInput" class="form-control bg-light border-0 small" placeholder="Tìm kiếm nhanh trên trang..." aria-label="Search" />
                             <div class="input-group-append">
-                                <button class="btn btn-primary" type="button">
+                                <button class="btn btn-primary" type="button" id="topbarSearchBtn">
                                     <i class="fas fa-search fa-sm"></i>
                                 </button>
                             </div>
                         </div>
                     </form>
 
-                    <!-- Topbar Navbar -->
-                    <ul class="navbar-nav ml-auto">
+                    <ul class="navbar-nav ml-auto align-items-center">
+
+                        <li class="nav-item d-none d-md-inline-block mr-2">
+                            <a class="nav-link text-gray-600 small font-weight-bold" href="/" target="_blank" title="Xem giao diện sinh viên">
+                                <i class="fas fa-external-link-alt fa-sm text-primary mr-1"></i> Trang sinh viên
+                            </a>
+                        </li>
 
                         <div class="topbar-divider d-none d-sm-block"></div>
 
-                        <!-- Nav Item - User Information -->
                         <li class="nav-item dropdown no-arrow">
-                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
-                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                <span class="mr-2 d-none d-lg-inline text-gray-600 small">Quản trị viên (VinhUni)</span>
-                                <img class="img-profile rounded-circle" src="~/img/undraw_profile.svg" />
+                            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown" role="button"
+                               data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <span class="mr-2 d-none d-lg-inline text-gray-700 small font-weight-bold">
+                                    @adminDisplayName <span class="text-primary font-weight-normal">(VinhUni Docs)</span>
+                                </span>
+                                <span class="vud-admin-badge-avatar shadow-sm">@adminInitial</span>
                             </a>
-                            <!-- Dropdown - User Information -->
-                            <div class="dropdown-menu dropdown-menu-right shadow animated--fade-in"
-                                aria-labelledby="userDropdown">
-                                <a class="dropdown-item" href="#">
-                                    <i class="fas fa-user fa-sm fa-fw mr-2 text-gray-400"></i> Hồ sơ
+
+                            <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in border-0 vud-admin-dropdown"
+                                 aria-labelledby="userDropdown">
+                                <div class="px-3 py-2 mb-1 rounded bg-light">
+                                    <div class="small font-weight-bold text-gray-900">@adminDisplayName</div>
+                                    <div class="text-muted" style="font-size: 0.74rem;">Quản trị viên Hệ thống &bull; VinhUni Docs</div>
+                                </div>
+
+                                <a class="dropdown-item d-flex align-items-center" asp-area="Admin" asp-controller="Account" asp-action="Index">
+                                    <i class="fas fa-user-cog fa-sm fa-fw mr-2 text-primary"></i>
+                                    <span>Quản lý tài khoản</span>
                                 </a>
-                                <a class="dropdown-item text-primary font-weight-bold" href="/">
-                                    <i class="fas fa-home fa-sm fa-fw mr-2 text-primary"></i> Về trang chủ
+
+                                <a class="dropdown-item d-flex align-items-center text-primary font-weight-bold" href="/">
+                                    <i class="fas fa-home fa-sm fa-fw mr-2 text-primary"></i>
+                                    <span>Về trang chủ</span>
                                 </a>
-                                <div class="dropdown-divider"></div>
-                                <a class="dropdown-item text-danger" href="#" data-toggle="modal" data-target="#logoutModal">
-                                    <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-danger"></i> Đăng xuất
+
+                                <div class="dropdown-divider my-1"></div>
+
+                                <a class="dropdown-item d-flex align-items-center text-danger font-weight-bold" href="#" data-toggle="modal" data-target="#logoutModal">
+                                    <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-danger"></i>
+                                    <span>Đăng xuất</span>
                                 </a>
                             </div>
                         </li>
@@ -173,69 +281,74 @@
                     </ul>
 
                 </nav>
-                <!-- End of Topbar -->
 
                 <!-- Begin Page Content -->
                 <div class="container-fluid">
                     @RenderBody()
                 </div>
-                <!-- /.container-fluid -->
 
             </div>
-            <!-- End of Main Content -->
 
-            <!-- Footer -->
-            <footer class="sticky-footer bg-white">
+            <footer class="sticky-footer bg-white border-top">
                 <div class="container my-auto">
-                    <div class="copyright text-center my-auto">
-                        <span>Copyright &copy; Home VinhUni - Quản lý tài nguyên sinh viên 2026</span>
+                    <div class="copyright text-center my-auto small text-muted">
+                        <span>Copyright &copy; VinhUni Docs - Hệ thống quản lý học liệu CNTT 2026</span>
                     </div>
                 </div>
             </footer>
-            <!-- End of Footer -->
 
         </div>
-        <!-- End of Content Wrapper -->
 
     </div>
-    <!-- End of Page Wrapper -->
 
-    <!-- Scroll to Top Button-->
     <a class="scroll-to-top rounded" href="#page-top">
         <i class="fas fa-angle-up"></i>
     </a>
 
-    <!-- Logout Modal-->
+    <!-- Logout Modal -->
     <div class="modal fade" id="logoutModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
-        aria-hidden="true">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content">
+         aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content border-0 shadow" style="border-radius: 14px;">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalLabel">Bạn muốn đăng xuất?</h5>
+                    <h5 class="modal-title font-weight-bold text-gray-800" id="exampleModalLabel">
+                        <i class="fas fa-sign-out-alt text-danger mr-2"></i>Xác nhận đăng xuất
+                    </h5>
                     <button class="close" type="button" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">×</span>
                     </button>
                 </div>
-                <div class="modal-body">Chọn "Đăng xuất" bên dưới nếu bạn đã sẵn sàng kết thúc phiên làm việc hiện tại.</div>
-                <div class="modal-footer">
-                    <button class="btn btn-secondary" type="button" data-dismiss="modal">Hủy</button>
-                    <a class="btn btn-primary" href="/Admin/Login/Logout">Đăng xuất</a>
+                <div class="modal-body text-secondary">Bạn có chắc chắn muốn kết thúc phiên làm việc quản trị hiện tại không?</div>
+                <div class="modal-footer bg-light">
+                    <button class="btn btn-secondary btn-sm px-3" type="button" data-dismiss="modal">Hủy</button>
+                    <a class="btn btn-danger btn-sm px-3 font-weight-bold" asp-area="Admin" asp-controller="Login" asp-action="Logout">Đăng xuất</a>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Bootstrap core JavaScript-->
-    <script src="~/vendor/jquery/jquery.min.js"></script>
-    <script src="~/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/admin/assets/vendor/jquery/jquery.min.js"></script>
+    <script src="~/admin/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/admin/assets/vendor/jquery-easing/jquery.easing.min.js"></script>
+    <script src="~/admin/assets/js/sb-admin-2.min.js"></script>
 
-    <!-- Core plugin JavaScript-->
-    <script src="~/vendor/jquery-easing/jquery.easing.min.js"></script>
+    <script>
+        (function () {
+            const topSearchInput = document.getElementById('topbarSearchInput');
+            const topSearchBtn = document.getElementById('topbarSearchBtn');
+            function filterVisibleTable() {
+                const keyword = (topSearchInput?.value || '').toLowerCase().trim();
+                const rows = document.querySelectorAll('table tbody tr');
+                if (!rows.length) return;
+                rows.forEach(row => {
+                    row.style.display = row.innerText.toLowerCase().includes(keyword) ? '' : 'none';
+                });
+            }
+            topSearchInput?.addEventListener('keyup', filterVisibleTable);
+            topSearchBtn?.addEventListener('click', filterVisibleTable);
+        })();
+    </script>
 
-    <!-- Custom scripts for all pages-->
-    <script src="~/js/sb-admin-2.min.js"></script>
-
-    <!-- Render thêm Scripts riêng của từng View (nếu có) -->
     @await RenderSectionAsync("Scripts", required: false)
 
 </body>

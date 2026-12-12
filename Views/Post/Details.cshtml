@@ -1,87 +1,124 @@
-@model NewBiz.Models.tblPost
+@model NewBiz.Areas.Admin.Models.tblPost1
 
 @{
-    ViewData["Title"] = Model.Title + " - VinhUni Docs";
+    ViewData["Title"] = (Model.Title ?? "Chi tiết bài viết") + " - VinhUni Docs";
     Layout = "~/Views/Shared/_Layout.cshtml";
-
-    // Lấy đường dẫn trực tiếp từ cột Link trong CSDL
-    string pdfPath = !string.IsNullOrEmpty(Model.Link) ? Model.Link : "/files/TH05-Details.pdf";
+    var relatedPosts = ViewBag.RelatedPosts as IEnumerable<NewBiz.Areas.Admin.Models.tblPost1>;
 }
 
-<section class="py-5 bg-light" style="min-height: 90vh;">
-    <div class="container py-4">
-        
-        <!-- HEADER THÔNG TIN TÀI LIỆU -->
-        <div class="bg-white p-4 rounded-4 shadow-sm mb-4 border">
-            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-                <div>
-                    <span class="badge bg-primary-subtle text-primary fw-semibold px-3 py-1 rounded-pill small mb-2">
-                        Tài liệu học tập CNTT - Đại học Vinh
-                    </span>
-                    <h3 class="fw-bold text-dark mb-1">@Model.Title</h3>
-                    <div class="text-muted small d-flex align-items-center gap-3 mt-2">
-                        <span><i class="bi bi-person-fill text-primary"></i> Tác giả: <strong>@(string.IsNullOrEmpty(Model.Author) ? "Phan Trung Kiên" : Model.Author)</strong></span>
-                        <span><i class="bi bi-calendar3 text-primary"></i> Ngày đăng: <strong>@(Model.CreatedDate.HasValue ? Model.CreatedDate.Value.ToString("dd/MM/yyyy") : "Mới cập nhật")</strong></span>
-                    </div>
-                </div>
-
-                <!-- NÚT ĐIỀU HƯỚNG -->
-                <div class="d-flex align-items-center gap-2">
-                    <a href="/" class="btn btn-outline-secondary rounded-pill px-3 py-2 fw-semibold">
-                        <i class="bi bi-arrow-left me-1"></i> Quay lại trang chủ
-                    </a>
-                    <a href="@pdfPath" download class="btn btn-success rounded-pill px-4 py-2 fw-semibold shadow-sm">
-                        <i class="bi bi-download me-1"></i> Tải về máy
-                    </a>
-                </div>
-            </div>
-
-            @if (!string.IsNullOrEmpty(Model.Abstract))
-            {
-                <hr class="my-3 text-muted opacity-25">
-                <p class="text-secondary small mb-0"><strong>Mô tả ngắn:</strong> @Model.Abstract</p>
-            }
-        </div>
-
-        <!-- HIỂN THỊ TRỰC TIẾP NỘI DUNG FILE PDF NGAY LẬP TỨC -->
-        <div class="bg-white p-3 rounded-4 shadow-sm border mb-4">
-            <div class="d-flex align-items-center justify-content-between mb-3 px-2">
-                <h5 class="fw-bold text-dark mb-0">
-                    <i class="bi bi-file-earmark-pdf-fill text-danger me-2"></i> Nội dung tài liệu chi tiết
-                </h5>
-                <a href="@pdfPath" target="_blank" class="text-decoration-none small fw-semibold text-primary">
-                    <i class="bi bi-box-arrow-up-right me-1"></i> Mở rộng toàn màn hình
-                </a>
-            </div>
-
-            <!-- Khung chứa nội dung PDF nhúng trực tiếp -->
-            <div class="ratio ratio-16x9 rounded-3 overflow-hidden border" style="min-height: 750px;">
-                <iframe src="@pdfPath" class="w-100 h-100 border-0" type="application/pdf">
-                    <div class="p-5 text-center">
-                        <p>Trình duyệt của bạn không hỗ trợ xem trực tiếp file PDF. 
-                           <a href="@pdfPath" download class="fw-bold text-primary">Bấm vào đây để tải về.</a>
-                        </p>
-                    </div>
-                </iframe>
-            </div>
-        </div>
-
-        <!-- FOOTER TRANG -->
-        <div class="d-flex justify-content-between align-items-center p-3 bg-white rounded-4 shadow-sm border">
-            <a href="/" class="btn btn-link text-decoration-none text-muted fw-semibold p-0">
-                <i class="bi bi-house-door-fill text-primary me-1"></i> Về trang chủ VinhUni Docs
-            </a>
-            <a href="@pdfPath" download class="btn btn-primary rounded-pill px-4 py-2 fw-semibold shadow-sm">
-                <i class="bi bi-cloud-arrow-down-fill me-1"></i> Tải file PDF về máy
-            </a>
-        </div>
-
-    </div>
-</section>
-
 <style>
-    .bg-primary-subtle {
-        background-color: #e7f1ff !important;
-        color: #0d6efd !important;
+    .vud-post-hero {
+        background: linear-gradient(135deg, #0f294a 0%, #1e3a8a 52%, #1d4ed8 100%) !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .vud-post-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 20px;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.05);
+    }
+
+    .document-content img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 12px;
+        margin: 12px 0;
     }
 </style>
+
+<main class="main bg-light">
+
+    <!-- Banner đầu trang -->
+    <div class="page-title dark-background vud-post-hero py-5">
+        <div class="container text-center py-2">
+            <span class="badge rounded-pill px-3 py-2 mb-2 fw-semibold" style="background: rgba(255,255,255,0.16); color: #fff;">
+                <i class="bi bi-journal-richtext me-1"></i> BẢN TIN HỌC THUẬT &amp; HƯỚNG DẪN
+            </span>
+            <h1 class="text-white fw-bold h2 mb-2">@Model.Title</h1>
+            <p class="mb-0 small" style="color: rgba(255,255,255,0.82);">
+                Tác giả / Biên soạn: <strong>@(string.IsNullOrWhiteSpace(Model.Author) ? "Khoa CNTT - Đại học Vinh" : Model.Author)</strong>
+                &bull; Cập nhật: <strong>@(Model.CreatedDate?.ToString("dd/MM/yyyy") ?? "Gần đây")</strong>
+            </p>
+        </div>
+    </div>
+
+    <!-- Nội dung chi tiết -->
+    <section class="section py-5">
+        <div class="container">
+            <div class="row gy-4 justify-content-center">
+
+                <!-- Cột chính -->
+                <div class="@(relatedPosts != null && relatedPosts.Any() ? "col-lg-8" : "col-lg-9")">
+                    <div class="vud-post-card p-4 p-md-5">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 text-muted small mb-4 pb-3 border-bottom">
+                            <span>
+                                <i class="bi bi-person-circle text-primary me-1"></i>
+                                Biên soạn: <strong>@(string.IsNullOrWhiteSpace(Model.Author) ? "Khoa CNTT - Đại học Vinh" : Model.Author)</strong>
+                            </span>
+                            <span>
+                                <i class="bi bi-calendar-event text-primary me-1"></i>
+                                Ngày đăng: <strong>@(Model.CreatedDate?.ToString("dd/MM/yyyy HH:mm") ?? "Cập nhật gần đây")</strong>
+                            </span>
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(Model.Images))
+                        {
+                            <div class="mb-4 text-center">
+                                <img src="@Model.Images" class="img-fluid rounded-4 shadow-sm w-100" style="max-height: 420px; object-fit: cover;" alt="@Model.Title">
+                            </div>
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(Model.Abstract))
+                        {
+                            <div class="alert alert-light border-start border-4 border-primary p-3 mb-4 fst-italic text-secondary rounded-3">
+                                <strong>Tóm tắt nội dung:</strong> @Model.Abstract
+                            </div>
+                        }
+
+                        <article class="document-content text-secondary lh-lg">
+                            @Html.Raw(Model.Contents)
+                        </article>
+
+                        <div class="mt-5 pt-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <a href="/" class="btn btn-outline-secondary rounded-pill px-4 py-2 fw-semibold">
+                                <i class="bi bi-arrow-left me-1"></i> Về trang chủ
+                            </a>
+                            @if (!string.IsNullOrWhiteSpace(Model.Link))
+                            {
+                                <a href="@Model.Link" target="_blank" rel="noopener noreferrer" class="btn btn-primary px-4 py-2 rounded-pill fw-semibold shadow-sm">
+                                    <i class="bi bi-download me-1"></i> Tải tệp đính kèm
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cột bài viết liên quan -->
+                @if (relatedPosts != null && relatedPosts.Any())
+                {
+                    <div class="col-lg-4">
+                        <div class="vud-post-card p-4">
+                            <h5 class="fw-bold text-dark mb-3 pb-2 border-bottom">
+                                <i class="bi bi-newspaper text-primary me-2"></i>Bài Viết Liên Quan
+                            </h5>
+                            <div class="d-flex flex-column gap-3">
+                                @foreach (var item in relatedPosts)
+                                {
+                                    <a href="/Post/Details/@item.PostID" class="text-decoration-none p-3 rounded-3 bg-light border d-block">
+                                        <div class="fw-bold text-dark small mb-1" style="line-height: 1.45;">@item.Title</div>
+                                        <div class="text-muted" style="font-size: 0.78rem;">
+                                            <i class="bi bi-clock me-1"></i>@(item.CreatedDate?.ToString("dd/MM/yyyy") ?? "Mới cập nhật")
+                                        </div>
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+
+            </div>
+        </div>
+    </section>
+
+</main>

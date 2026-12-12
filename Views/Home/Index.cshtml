@@ -1,256 +1,457 @@
 ﻿@model IList<NewBiz.Models.Document>
 
 @{
-    ViewData["Title"] = "Trang chủ - VinhUni Docs | Cổng Tài Liệu Học Tập";
+    ViewData["Title"] = "Trang chủ - VinhUni Docs | Nền Tảng Quản Lý & Chia Sẻ Học Liệu";
+    int totalDocs = ViewBag.TotalDocuments ?? (Model?.Count ?? 0);
+    int totalDownloads = ViewBag.TotalDownloads ?? (Model?.Sum(d => d.DownloadCount) ?? 0);
+    int totalCategories = ViewBag.TotalCategories ?? 4;
 }
+
+<style>
+    .vud-home-hero {
+        background: linear-gradient(135deg, #0f294a 0%, #1e3a8a 52%, #1d4ed8 100%) !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .vud-home-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.26);
+        color: #ffffff;
+        padding: 6px 16px;
+        border-radius: 999px;
+        font-size: 0.82rem;
+        font-weight: 600;
+    }
+
+    .vud-search-box {
+        background: #ffffff;
+        border-radius: 999px;
+        padding: 6px 6px 6px 20px;
+        box-shadow: 0 18px 40px rgba(15, 23, 42, 0.24);
+    }
+
+    .vud-search-box input {
+        border: none;
+        outline: none;
+        box-shadow: none !important;
+        font-size: 0.96rem;
+        background: transparent;
+    }
+
+    .vud-quick-tag {
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        color: #ffffff;
+        font-size: 0.8rem;
+        padding: 4px 12px;
+        border-radius: 999px;
+        text-decoration: none;
+        transition: all 0.18s ease;
+    }
+
+    .vud-quick-tag:hover {
+        background: #ffffff;
+        color: #1d4ed8;
+    }
+
+    .vud-stat-pill {
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 16px;
+        padding: 12px 18px;
+        backdrop-filter: blur(4px);
+    }
+
+    .vud-doc-card {
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        background: #ffffff;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .vud-doc-card:hover {
+        transform: translateY(-4px);
+        border-color: #93c5fd;
+        box-shadow: 0 16px 32px rgba(15, 41, 74, 0.1) !important;
+    }
+
+    .vud-line-clamp-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .vud-avatar-circle {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        font-weight: 700;
+        font-size: 0.9rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .vud-step-card {
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        background: #f8fafc;
+        transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .vud-step-card:hover {
+        transform: translateY(-3px);
+        border-color: #bfdbfe;
+    }
+</style>
 
 <main class="main">
 
     <!-- 1. HERO SECTION -->
-    <section id="hero" class="hero section dark-background">
-      <div class="container">
-        <div class="row gy-4">
-          <div class="col-lg-5 order-lg-last hero-img" data-aos="zoom-out" data-aos-delay="100">
-            <img src="~/assets/img/hero-img.svg" class="img-fluid animated" alt="VinhUni Docs Banner">
-          </div>
-          <div class="col-lg-6 d-flex flex-column justify-content-center" data-aos="fade-in">
-            <h1 class="display-5 fw-bold text-white">Hệ Thống Quản Lý & Chia Sẻ Tài Liệu Học Tập</h1>
-            <p class="lead text-white-50 my-3">
-              Nền tảng trực tuyến cung cấp giáo trình, slide bài giảng, đề thi và source code chính thống dành riêng cho sinh viên Khoa Công nghệ Thông tin - Đại học Vinh.
-            </p>
-          
-            <div class="d-flex align-items-center gap-3">
-              @if (Context.Session.GetString("AdminName") != null)
-              {
-                  <a href="#portfolio" class="btn btn-light text-primary px-4 py-2 rounded-pill shadow-sm fw-bold d-inline-flex align-items-center">
-                    <i class="bi bi-journal-bookmark-fill me-2"></i> Khám phá tài liệu ngay
-                  </a>
-              }
-              else
-              {
-                  <a href="/Admin/Register" class="btn btn-primary px-4 py-2 rounded-pill shadow-sm fw-semibold">
-                    <i class="bi bi-person-plus me-1"></i> Đăng ký tài khoản
-                  </a>
-                  <a href="/Admin/Login" class="btn btn-outline-light px-4 py-2 rounded-pill d-flex align-items-center text-white fw-semibold">
-                    <i class="bi bi-box-arrow-in-right me-1"></i> Đăng nhập hệ thống
-                  </a>
-              }
-            </div>
-          </div>
-        </div>
-      </div>
-    </section><!-- /Hero Section -->
-
-    <!-- 2. ABOUT SECTION -->
-    <section id="about" class="about section">
-      <div class="container">
-        <div class="row gy-4">
-          <div class="col-lg-6 position-relative align-self-start order-lg-last order-first" data-aos="fade-up" data-aos-delay="200">
-            <img src="~/assets/img/about.svg" class="img-fluid" alt="About VinhUni Docs">
-          </div>
-          <div class="col-lg-6 content order-last order-lg-first" data-aos="fade-up" data-aos-delay="100">
-            <h3 class="fw-bold text-primary">Giải Pháp Số Hóa Tài Liệu Cho Sinh Viên VinhUni</h3>
-            <p class="fst-italic text-muted">
-              VinhUni Docs được xây dựng nhằm giải quyết nỗi lo tìm kiếm giáo trình, bài tập lớn và tài liệu ôn thi uy tín cho sinh viên qua từng học kỳ.
-            </p>
-            <ul>
-              <li>
-                <i class="bi bi-journal-bookmark-fill text-primary"></i>
-                <div>
-                  <h5>Kho Giáo Trình & Slide Bài Giảng Chính Thức</h5>
-                  <p>Toàn bộ tài liệu được phân loại rõ ràng theo từng môn học, ngành học và học kỳ chuẩn khung chương trình đào tạo.</p>
+    <section id="hero" class="hero section dark-background vud-home-hero">
+        <div class="container">
+            <div class="row gy-4 align-items-center">
+                <div class="col-lg-5 order-lg-last hero-img text-center" data-aos="zoom-out" data-aos-delay="100">
+                    <img src="~/assets/img/hero-img.svg" class="img-fluid animated" alt="VinhUni Docs">
                 </div>
-              </li>
-              <li>
-                <i class="bi bi-code-slash text-primary"></i>
-                <div>
-                  <h5>Source Code Mẫu & Đồ Án Bán Mẫu</h5>
-                  <p>Cung cấp mã nguồn tham khảo cho các môn Lập trình Web, Cơ sở dữ liệu, C#, Python và Cấu trúc dữ liệu.</p>
-                </div>
-              </li>
-              <li>
-                <i class="bi bi-file-earmark-pdf-fill text-primary"></i>
-                <div>
-                  <h5>Đề Thi & Đáp Án Môn Học Qua Các Năm</h5>
-                  <p>Hỗ trợ sinh viên ôn tập trọng tâm, nắm bắt cấu trúc đề thi trắc nghiệm và tự luận đạt kết quả cao nhất.</p>
-                </div>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section><!-- /About Section -->
 
-    <!-- 3. FEATURES SECTION -->
-    <section id="features" class="features section light-background">
-      <div class="container">
-        <div class="row gy-4 align-items-center features-item">
-          <div class="col-md-5 d-flex align-items-center" data-aos="zoom-out" data-aos-delay="100">
-            <img src="~/assets/img/features-1.svg" class="img-fluid" alt="Search Feature">
-          </div>
-          <div class="col-md-7" data-aos="fade-up" data-aos-delay="100">
-            <h3 class="fw-bold">Tra Cứu Nhanh Chóng & Phân Loại Thông Minh</h3>
-            <p class="fst-italic">Hệ thống tích hợp bộ lọc danh mục theo môn học giúp bạn tiết kiệm thời gian tìm kiếm tài liệu học tập.</p>
-            <ul>
-              <li><i class="bi bi-check-circle-fill text-success"></i> <span>Truy cập mọi lúc, mọi nơi trên máy tính và điện thoại.</span></li>
-              <li><i class="bi bi-check-circle-fill text-success"></i> <span>Tải về file tài liệu trực tiếp tốc độ cao.</span></li>
-              <li><i class="bi bi-check-circle-fill text-success"></i> <span>Xem trước nội dung trực tuyến trước khi tải xuống.</span></li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section><!-- /Features Section -->
+                <div class="col-lg-7 d-flex flex-column justify-content-center" data-aos="fade-in">
+                    <div class="mb-3">
+                       
+                    </div>
 
-    <!-- 4. SERVICES SECTION -->
-    <section id="services" class="services section">
-      <div class="container section-title" data-aos="fade-up">
-        <h2>TÍNH NĂNG CHÍNH</h2>
-        <p>Giải pháp số hóa học liệu và quản lý tài nguyên học tập tối ưu cho sinh viên VinhUni</p>
-      </div>
+                    <h1 class="display-5 fw-bold text-white mb-3" style="line-height: 1.22;">
+                        Hỗ Trợ Quản Lý Tài Liệu Học Tập
+                    </h1>
 
-      <div class="container">
-        <div class="row gy-4">
-          <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="100">
-            <div class="service-item position-relative p-4 rounded shadow-sm border h-100 d-flex flex-column">
-              <div class="mb-3 text-info"><i class="bi bi-laptop fs-1"></i></div>
-              <div>
-                <h3 class="h5 fw-bold text-dark">Quản Lý Danh Mục</h3>
-                <p class="text-muted small mb-0">• Phân loại học phần theo khối kiến thức.</p>
-                <p class="text-muted small mb-0">• Quản lý danh mục giáo trình, slide và đề thi.</p>
-              </div>
-            </div>
-          </div>
-          <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="200">
-            <div class="service-item position-relative p-4 rounded shadow-sm border h-100 d-flex flex-column">
-              <div class="mb-3 text-warning"><i class="bi bi-database-gear fs-1"></i></div>
-              <div>
-                <h3 class="h5 fw-bold text-dark">Kho Giáo Trình & Slide</h3>
-                <p class="text-muted small mb-0">• Cung cấp slide bài giảng chuẩn từ giảng viên.</p>
-                <p class="text-muted small mb-0">• Giáo trình điện tử cập nhật theo từng học kỳ.</p>
-              </div>
-            </div>
-          </div>
-          <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="300">
-            <div class="service-item position-relative p-4 rounded shadow-sm border h-100 d-flex flex-column">
-              <div class="mb-3 text-success"><i class="bi bi-cpu fs-1"></i></div>
-              <div>
-                <h3 class="h5 fw-bold text-dark">Source Code Đồ Án</h3>
-                <p class="text-muted small mb-0">• Chia sẻ mã nguồn C#, ASP.NET Core MVC, SQL.</p>
-                <p class="text-muted small mb-0">• Hỗ trợ sinh viên làm bài tập lớn và đồ án.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section><!-- /Services Section -->
+                    <p class="mb-4" style="font-size: 1.02rem; max-width: 620px; color: rgba(255, 255, 255, 0.85);">
+                        Hệ thống tổ chức giáo trình, slide bài giảng, đề thi và mã nguồn tham khảo theo từng học phần — giúp người học tìm tài liệu nhanh, xem trước trực tuyến và chia sẻ dễ dàng.
+                    </p>
 
-    <!-- 7. PORTFOLIO SECTION - KHO TÀI LIỆU MỚI NHẤT (LẤY TỐI ĐA 3 FILE VÀ NÚT XEM) -->
-    <section id="portfolio" class="portfolio section light-background py-5">
-      <div class="container section-title" data-aos="fade-up">
-        <h2>Kho Tài Liệu Mới Nhất</h2>
-        <p>Danh sách tài liệu học tập được truy vấn trực tiếp từ cơ sở dữ liệu SQL Server</p>
-      </div>
+                    <!-- Thanh tìm kiếm trung tâm -->
+                    <form asp-controller="Document" asp-action="Index" method="get" class="vud-search-box d-flex align-items-center mb-3" style="max-width: 620px;">
+                        <i class="bi bi-search text-primary fs-5 me-2"></i>
+                        <input type="text"
+                               name="searchString"
+                               class="form-control"
+                               placeholder="Tìm theo tên môn học, giáo trình, đề thi hoặc từ khóa..." />
+                        <button type="submit" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold flex-shrink-0">
+                            Tìm kiếm
+                        </button>
+                    </form>
 
-      <div class="container">
-        @if (Model != null && Model.Count > 0)
-        {
-            <div class="row gy-4">
-                @foreach (var item in Model.Take(3))
-                {
-                    <div class="col-lg-4 col-md-6 d-flex align-items-stretch">
-                        <div class="doc-card bg-white p-4 rounded-4 shadow-sm text-center position-relative w-100 d-flex flex-column border">
-                            
-                            <div class="mb-3 text-primary">
-                                <i class="bi bi-file-earmark-pdf-fill fs-1"></i>
+                    <!-- Từ khóa gợi ý nhanh -->
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+                        <span class="small me-1" style="color: rgba(255, 255, 255, 0.72);">Gợi ý:</span>
+                        <a href="/Document?searchString=ASP.NET" class="vud-quick-tag">ASP.NET Core</a>
+                        <a href="/Document?searchString=Thực+hành" class="vud-quick-tag">Thực hành Web</a>
+                        <a href="/Document?searchString=English" class="vud-quick-tag">English for IT</a>
+                        <a href="/Document" class="vud-quick-tag"><i class="bi bi-grid me-1"></i>Tất cả học phần</a>
+                    </div>
+
+                    <!-- 3 Chỉ số thống kê từ hệ thống -->
+                    <div class="row g-3" style="max-width: 620px;">
+                        <div class="col-4">
+                            <div class="vud-stat-pill text-center text-sm-start">
+                                <div class="fs-4 fw-bold text-white">@totalDocs+</div>
+                                <div class="small" style="color: rgba(255, 255, 255, 0.75);">Tài liệu lưu trữ</div>
                             </div>
-
-                            <h5 class="fw-bold text-dark mb-2" style="min-height: 48px;">
-                                @item.Title
-                            </h5>
-
-                            <span class="badge bg-primary-subtle text-primary fw-semibold px-3 py-1 rounded-pill small mb-3 align-self-center">
-                                Lượt tải: @item.DownloadCount
-                            </span>
-
-                            <p class="text-muted small flex-grow-1 mb-4">
-                                @(string.IsNullOrEmpty(item.Description) ? "Tài liệu học tập chính thống Khoa CNTT - Đại học Vinh." : item.Description)
-                            </p>
-
-                            <div class="pt-3 border-top mt-auto d-flex gap-2">
-                                <a href="/Document/Details/@item.Id" class="btn btn-primary btn-sm rounded-pill px-3 py-2 fw-semibold w-100 shadow-sm">
-    <i class="bi bi-eye-fill me-1"></i> Xem tài liệu
-</a>
+                        </div>
+                        <div class="col-4">
+                            <div class="vud-stat-pill text-center text-sm-start">
+                                <div class="fs-4 fw-bold text-white">@totalCategories</div>
+                                <div class="small" style="color: rgba(255, 255, 255, 0.75);">Danh mục học phần</div>
                             </div>
-
+                        </div>
+                        <div class="col-4">
+                            <div class="vud-stat-pill text-center text-sm-start">
+                                <div class="fs-4 fw-bold text-white">@totalDownloads+</div>
+                                <div class="small" style="color: rgba(255, 255, 255, 0.75);">Lượt tải học liệu</div>
+                            </div>
                         </div>
                     </div>
-                }
+                </div>
             </div>
-        }
-        else
-        {
-            <div class="text-center py-5 bg-white rounded-4 shadow-sm border">
-                <i class="bi bi-journal-x display-1 text-muted"></i>
-                <h5 class="mt-3 text-secondary">Chưa có tài liệu nào được cập nhật trên hệ thống.</h5>
-            </div>
-        }
-      </div>
+        </div>
+    </section><!-- /Hero Section -->
+
+    <!-- 2. KHO TÀI LIỆU MỚI NHẤT -->
+    <section id="portfolio" class="portfolio section light-background py-5">
+        <div class="container section-title" data-aos="fade-up">
+            <span class="text-primary fw-bold small text-uppercase">Cập nhật liên tục</span>
+            <h2 class="mt-1">Kho Tài Liệu Mới Nhất</h2>
+            <p>Học liệu vừa được cập nhật, phân loại theo môn học và sẵn sàng xem trước hoặc tải về</p>
+        </div>
+
+        <div class="container">
+            @if (Model != null && Model.Count > 0)
+            {
+                <div class="row gy-4">
+                    @foreach (var item in Model.Take(6))
+                    {
+                        string ext = System.IO.Path.GetExtension(item.FilePath ?? string.Empty).ToLowerInvariant();
+                        string iconClass = ext switch
+                        {
+                            ".pdf" => "bi-file-earmark-pdf-fill text-danger",
+                            ".doc" or ".docx" => "bi-file-earmark-word-fill text-primary",
+                            ".ppt" or ".pptx" => "bi-file-earmark-slides-fill text-warning",
+                            ".xls" or ".xlsx" => "bi-file-earmark-excel-fill text-success",
+                            ".zip" or ".rar" => "bi-file-earmark-zip-fill text-secondary",
+                            _ => "bi-file-earmark-text-fill text-primary"
+                        };
+                        string extLabel = string.IsNullOrWhiteSpace(ext) ? "TỆP" : ext.TrimStart('.').ToUpperInvariant();
+                        string catName = item.Category?.CategoryName ?? "Học liệu chung";
+                        string authorName = string.IsNullOrWhiteSpace(item.SharedBy) ? "VinhUni Docs" : item.SharedBy;
+
+                        <div class="col-lg-4 col-md-6 d-flex align-items-stretch" data-aos="fade-up">
+                            <div class="vud-doc-card p-4 shadow-sm w-100 d-flex flex-column">
+                                <div class="d-flex align-items-start gap-3 mb-3">
+                                    <div class="bg-light border rounded-3 p-3 fs-3 d-flex align-items-center justify-content-center flex-shrink-0" title="Định dạng @extLabel">
+                                        <i class="bi @iconClass"></i>
+                                    </div>
+                                    <div class="min-w-0 flex-grow-1">
+                                        <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                                            <span class="badge bg-primary-subtle text-primary fw-semibold px-3 py-1 rounded-pill small text-truncate">
+                                                @catName
+                                            </span>
+                                            <span class="badge bg-light text-secondary border px-2 py-1 rounded-pill flex-shrink-0" style="font-size: 0.72rem;">
+                                                @extLabel
+                                            </span>
+                                        </div>
+                                        <h5 class="fw-bold text-dark mb-0 vud-line-clamp-2" style="font-size: 1.02rem; min-height: 46px;">
+                                            <a href="/Document/Details/@item.Id" class="text-decoration-none text-dark">
+                                                @item.Title
+                                            </a>
+                                        </h5>
+                                    </div>
+                                </div>
+
+                                <p class="text-muted small flex-grow-1 mb-3 vud-line-clamp-2" style="line-height: 1.55;">
+                                    @(string.IsNullOrWhiteSpace(item.Description) ? "Tài liệu học tập, tham khảo và ôn luyện theo chương trình học phần." : item.Description)
+                                </p>
+
+                                <div class="d-flex justify-content-between align-items-center text-muted small mb-3">
+                                    <span class="text-truncate me-2"><i class="bi bi-person-circle text-primary me-1"></i>@authorName</span>
+                                    <span class="flex-shrink-0"><i class="bi bi-download text-primary me-1"></i><strong>@item.DownloadCount</strong> lượt tải</span>
+                                </div>
+
+                                <div class="pt-3 border-top mt-auto d-flex gap-2">
+                                    <a href="/Document/Details/@item.Id" class="btn btn-outline-primary btn-sm rounded-pill px-3 py-2 fw-semibold flex-fill">
+                                        <i class="bi bi-eye me-1"></i> Xem trước
+                                    </a>
+                                    <a href="/Document/Download/@item.Id" class="btn btn-primary btn-sm rounded-pill px-3 py-2 fw-semibold flex-fill shadow-sm">
+                                        <i class="bi bi-cloud-arrow-down-fill me-1"></i> Tải về
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <div class="text-center mt-5">
+                    <a href="/Document" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold shadow-sm">
+                        Khám phá toàn bộ @totalDocs tài liệu <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5 bg-white rounded-4 shadow-sm border">
+                    <i class="bi bi-journal-x display-1 text-muted"></i>
+                    <h5 class="mt-3 text-secondary">Chưa có tài liệu nào được cập nhật trên hệ thống.</h5>
+                </div>
+            }
+        </div>
     </section><!-- /Portfolio Section -->
 
-    <!-- 8. TESTIMONIALS SECTION -->
-    <section id="testimonials" class="testimonials section">
-      <div class="container section-title" data-aos="fade-up">
-        <h2>Góc Nhìn Sinh Viên</h2>
-        <p>Cảm nhận của sinh viên khi sử dụng hệ thống VinhUni Docs trong quá trình ôn thi</p>
-      </div>
-
-      <div class="container" data-aos="fade-up" data-aos-delay="100">
-        <div class="row gy-4 justify-content-center">
-          <div class="col-lg-4 col-md-6">
-            <div class="p-4 rounded shadow-sm bg-white border">
-              <p class="fst-italic text-muted">
-                <i class="bi bi-quote text-primary fs-3"></i>
-                Nhờ có trang VinhUni Docs mà mình dễ dàng tìm được slide bài giảng và source code mẫu môn Lập trình Web ASP.NET Core để hoàn thành bài tập lớn đúng hạn!
-              </p>
-              <h5 class="fw-bold mb-0 mt-3">Nguyễn Văn A</h5>
-              <small class="text-primary">Sinh viên Lớp 65K2 CNTT</small>
+    <!-- 3. GIÁ TRỊ NỀN TẢNG -->
+    <section id="about" class="about section">
+        <div class="container">
+            <div class="row gy-4 align-items-center">
+                <div class="col-lg-6 position-relative align-self-start order-lg-last order-first" data-aos="fade-up" data-aos-delay="200">
+                    <img src="~/assets/img/about.svg" class="img-fluid" alt="About VinhUni Docs">
+                </div>
+                <div class="col-lg-6 content order-last order-lg-first" data-aos="fade-up" data-aos-delay="100">
+                    <span class="text-primary fw-bold small text-uppercase">Năng lực cốt lõi</span>
+                    <h3 class="fw-bold text-dark mt-1">Giải Pháp Quản Lý &amp; Chia Sẻ Học Liệu Tập Trung</h3>
+                    <p class="text-muted">
+                        VinhUni Docs khắc phục tình trạng giáo trình, đề cương và mã nguồn phân tán theo từng học kỳ bằng cấu trúc danh mục rõ ràng và khả năng chia sẻ nhanh.
+                    </p>
+                    <ul>
+                        <li>
+                            <i class="bi bi-journal-bookmark-fill text-primary"></i>
+                            <div>
+                                <h5>Phân Loại Học Liệu Theo Học Phần</h5>
+                                <p>Dễ dàng tìm đúng giáo trình, slide bài giảng, đề thi và tài liệu thực hành theo chủ đề.</p>
+                            </div>
+                        </li>
+                        <li>
+                            <i class="bi bi-code-slash text-primary"></i>
+                            <div>
+                                <h5>Tài Liệu Thực Hành &amp; Mã Nguồn Mẫu</h5>
+                                <p>Lưu trữ tài liệu hướng dẫn, bài lab và source code tham khảo phục vụ tự học và nghiên cứu.</p>
+                            </div>
+                        </li>
+                        <li>
+                            <i class="bi bi-qr-code text-primary"></i>
+                            <div>
+                                <h5>Chia Sẻ Liên Kết &amp; Mã QR Tức Thì</h5>
+                                <p>Mỗi tài liệu đều có đường dẫn chia sẻ riêng và mã QR để gửi nhanh cho nhóm học tập hoặc đồng nghiệp.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
             </div>
-          </div>
-          <div class="col-lg-4 col-md-6">
-            <div class="p-4 rounded shadow-sm bg-white border">
-              <p class="fst-italic text-muted">
-                <i class="bi bi-quote text-primary fs-3"></i>
-                Kho đề thi và đáp án ôn tập môn Cơ sở dữ liệu trên hệ thống rất sát với đề thi kỳ chính thức. Cảm ơn nhóm tác giả đã xây dựng trang web rất bổ ích!
-              </p>
-              <h5 class="fw-bold mb-0 mt-3">Trần Thị B</h5>
-              <small class="text-primary">Sinh viên Lớp 65K1 CNTT</small>
-            </div>
-          </div>
         </div>
-      </div>
+    </section><!-- /About Section -->
+
+    <!-- 4. GÓC NHÌN NGƯỜI DÙNG -->
+    <section id="testimonials" class="testimonials section light-background">
+        <div class="container section-title" data-aos="fade-up">
+            <span class="text-primary fw-bold small text-uppercase">Phản hồi thực tế</span>
+            <h2 class="mt-1">Góc Nhìn Sinh Viên</h2>
+            <p>Trải nghiệm tra cứu, ôn tập và chia sẻ học liệu thực tế trên hệ thống</p>
+        </div>
+
+        <div class="container" data-aos="fade-up" data-aos-delay="100">
+            <div class="row gy-4">
+                <div class="col-lg-4 col-md-6">
+                    <div class="p-4 rounded-4 shadow-sm bg-white border h-100 d-flex flex-column">
+                        <div class="text-warning small mb-2">
+                            <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                        </div>
+                        <p class="fst-italic text-muted flex-grow-1">
+                            "Tìm nhanh slide bài giảng và tài liệu thực hành theo môn học giúp mình tiết kiệm nhiều thời gian khi làm bài tập lớn và ôn thi cuối kỳ."
+                        </p>
+                        <div class="d-flex align-items-center gap-3 pt-3 border-top mt-2">
+                            <div class="vud-avatar-circle bg-primary-subtle text-primary">HĐ</div>
+                            <div>
+                                <h6 class="fw-bold mb-0">Hoàng Minh Đức</h6>
+                                <small class="text-muted">Sinh viên Khoa CNTT</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 col-md-6">
+                    <div class="p-4 rounded-4 shadow-sm bg-white border h-100 d-flex flex-column">
+                        <div class="text-warning small mb-2">
+                            <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                        </div>
+                        <p class="fst-italic text-muted flex-grow-1">
+                            "Các tài liệu được sắp xếp theo từng nhóm học phần rõ ràng, xem trước trực tiếp thuận tiện và dễ dàng kiểm tra nội dung trước khi tải về."
+                        </p>
+                        <div class="d-flex align-items-center gap-3 pt-3 border-top mt-2">
+                            <div class="vud-avatar-circle bg-success-subtle text-success">TH</div>
+                            <div>
+                                <h6 class="fw-bold mb-0">Lê Thu Hà</h6>
+                                <small class="text-muted">Sinh viên Khoa CNTT</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 col-md-12">
+                    <div class="p-4 rounded-4 shadow-sm bg-white border h-100 d-flex flex-column">
+                        <div class="text-warning small mb-2">
+                            <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                        </div>
+                        <p class="fst-italic text-muted flex-grow-1">
+                            "Tính năng tạo mã QR và sao chép liên kết chia sẻ giúp nhóm học tập gửi tài liệu cho nhau nhanh chóng mà không cần gửi file rời rạc."
+                        </p>
+                        <div class="d-flex align-items-center gap-3 pt-3 border-top mt-2">
+                            <div class="vud-avatar-circle bg-info-subtle text-info">QM</div>
+                            <div>
+                                <h6 class="fw-bold mb-0">Nguyễn Quang Minh</h6>
+                                <small class="text-muted">Sinh viên Khoa CNTT</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </section><!-- /Testimonials Section -->
 
-    <!-- 9. TEAM SECTION -->
-    <section id="team" class="team section light-background">
-      <div class="container section-title" data-aos="fade-up">
-        <h2>Tác Giả Đề Tài</h2>
-        <p>Sinh viên thực hiện Đồ án môn học Lập trình Web</p>
-      </div>
+    <!-- 5. QUY TRÌNH SỬ DỤNG & KÊU GỌI ĐÓNG GÓP HỌC LIỆU -->
+    <section id="cta-share" class="section py-5 bg-white">
+        <div class="container" data-aos="fade-up">
 
-      <div class="container">
-        <div class="row justify-content-center">
-          <div class="col-lg-4 col-md-6 member" data-aos="fade-up" data-aos-delay="100">
-            <div class="member-img text-center">
-              <img src="~/assets/img/team/team-1.jpg" class="img-fluid rounded-circle p-2 bg-white shadow-sm" alt="Phan Trung Kiên" style="width: 200px; height: 200px; object-fit: cover;">
+            <div class="text-center mb-4">
+                <span class="badge bg-primary-subtle text-primary fw-semibold px-3 py-1 rounded-pill small mb-2">
+                    Quy trình vận hành
+                </span>
+                <h3 class="fw-bold text-dark">Tra Cứu &amp; Chia Sẻ Chỉ Với 3 Bước</h3>
             </div>
-            <div class="member-info text-center mt-3">
-              <h4 class="fw-bold">Phan Trung Kiên</h4>
-              <span class="text-primary fw-semibold">Lớp 65K2 CÔNG NGHỆ THÔNG TIN</span>
-              <p class="text-muted mt-2">Trường Sư phạm Kỹ thuật & Công nghệ - Đại học Vinh<br>Xây dựng hệ thống Full-stack C# ASP.NET Core MVC & SQL Server</p>
+
+            <div class="row g-4 mb-5">
+                <div class="col-md-4">
+                    <div class="vud-step-card p-4 h-100 text-center">
+                        <div class="rounded-circle bg-primary text-white fw-bold d-inline-flex align-items-center justify-content-center mb-3 shadow-sm" style="width: 46px; height: 46px;">
+                            1
+                        </div>
+                        <h5 class="fw-bold text-dark">Tìm Kiếm &amp; Lọc Học Phần</h5>
+                        <p class="text-muted small mb-0">
+                            Tra cứu nhanh theo từ khóa, danh mục môn học, định dạng tệp hoặc mức độ phổ biến.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="vud-step-card p-4 h-100 text-center">
+                        <div class="rounded-circle bg-primary text-white fw-bold d-inline-flex align-items-center justify-content-center mb-3 shadow-sm" style="width: 46px; height: 46px;">
+                            2
+                        </div>
+                        <h5 class="fw-bold text-dark">Xem Trước &amp; Tải Tài Liệu</h5>
+                        <p class="text-muted small mb-0">
+                            Xem thông tin chi tiết, xem trước nội dung trực tuyến và tải tệp về thiết bị dễ dàng.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="vud-step-card p-4 h-100 text-center">
+                        <div class="rounded-circle bg-primary text-white fw-bold d-inline-flex align-items-center justify-content-center mb-3 shadow-sm" style="width: 46px; height: 46px;">
+                            3
+                        </div>
+                        <h5 class="fw-bold text-dark">Chia Sẻ Link, QR &amp; Đóng Góp</h5>
+                        <p class="text-muted small mb-0">
+                            Đóng góp học liệu mới, tạo mã QR chia sẻ nhanh hoặc gửi yêu cầu bổ sung tài liệu cần thiết.
+                        </p>
+                    </div>
+                </div>
             </div>
-          </div>
+
+            <!-- Banner kêu gọi đóng góp học liệu -->
+            <div class="rounded-4 p-4 p-md-5 text-white shadow-sm" style="background: linear-gradient(135deg, #0f294a 0%, #1e3a8a 52%, #1d4ed8 100%);">
+                <div class="row align-items-center gy-4">
+                    <div class="col-lg-8 text-center text-lg-start">
+                        <span class="badge rounded-pill px-3 py-1 fw-semibold mb-2" style="background: rgba(255,255,255,0.16);">
+                            <i class="bi bi-people-fill me-1"></i> Cộng đồng học liệu VinhUni Docs
+                        </span>
+                        <h3 class="fw-bold text-white mb-2">
+                            Cùng Xây Dựng Kho Tài Liệu Học Tập Bền Vững &amp; Hữu Ích
+                        </h3>
+                        <p class="mb-0 small" style="color: rgba(255, 255, 255, 0.84);">
+                            Chia sẻ giáo trình, slide, đề thi hoặc gửi yêu cầu bổ sung học phần để nâng cao chất lượng nguồn tài nguyên chung.
+                        </p>
+                    </div>
+
+                    <div class="col-lg-4 d-flex flex-column flex-sm-row flex-lg-column justify-content-center align-items-stretch gap-2">
+                        <a href="/Share" class="btn btn-light text-primary fw-bold rounded-pill px-4 py-2 shadow-sm text-center">
+                            <i class="bi bi-cloud-arrow-up-fill me-1"></i> Chia sẻ tài liệu ngay
+                        </a>
+                        <a href="/Home/Contact" class="btn btn-outline-light fw-semibold rounded-pill px-4 py-2 text-center">
+                            <i class="bi bi-chat-dots me-1"></i> Liên hệ &amp; yêu cầu tài liệu
+                        </a>
+                    </div>
+                </div>
+            </div>
+
         </div>
-      </div>
-    </section><!-- /Team Section -->
+    </section><!-- /CTA Section -->
 
-</main>

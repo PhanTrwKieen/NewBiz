@@ -1,73 +1,263 @@
 @model NewBiz.Models.Document
 
 @{
-    ViewData["Title"] = "Thêm tài liệu mới";
+    ViewData["Title"] = "Thêm tài liệu mới - VinhUni Docs";
     Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
 }
 
+<style>
+    .vud-docform-hero {
+        background: linear-gradient(135deg, #0f294a 0%, #1e3a8a 58%, #2563eb 100%);
+        color: #ffffff;
+        border-radius: 16px;
+        padding: 20px 24px;
+        margin-bottom: 22px;
+        box-shadow: 0 10px 24px rgba(15, 41, 74, 0.14);
+    }
+
+    .vud-docform-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        border-radius: 999px;
+        padding: 4px 12px;
+        font-size: 0.73rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        margin-bottom: 8px;
+    }
+
+    .vud-docform-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+        overflow: hidden;
+    }
+
+    .vud-docform-header {
+        padding: 15px 22px;
+        border-bottom: 1px solid #eef2f6;
+        background: #ffffff;
+    }
+
+    .vud-docform-control {
+        border-radius: 10px !important;
+        border-color: #cbd5e1;
+    }
+
+    .vud-docform-control:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.14);
+    }
+
+    .vud-upload-box {
+        background: #f8fafc;
+        border: 1.5px dashed #93c5fd;
+        border-radius: 12px;
+        padding: 14px 16px;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .vud-upload-box:hover {
+        background: #eff6ff;
+        border-color: #2563eb;
+    }
+
+    .vud-doc-guide {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 16px 18px;
+    }
+</style>
+
 <div class="container-fluid">
-
-    <!-- Page Heading -->
-    <div class="d-sm-flex align-items-center justify-content-between mb-4">
-        <h1 class="h3 mb-0 text-gray-800">Thêm Tài Liệu Mới</h1>
-        <a href="/Admin/Document" class="btn btn-secondary btn-sm">
-            <i class="fas fa-arrow-left mr-1"></i> Quay lại danh sách
-        </a>
-    </div>
-
-    <div class="card shadow mb-4">
-        <div class="card-header py-3">
-            <h6 class="m-0 font-weight-bold text-primary">Thông Tin Tài Liệu Học Tập</h6>
-        </div>
-        <div class="card-body">
-            <form asp-area="Admin" asp-controller="Document" asp-action="Create" method="post">
-                @Html.AntiForgeryToken()
-
-                <div class="form-group mb-3">
-                    <label class="font-weight-bold">Tên tài liệu / Tên môn học <span class="text-danger">*</span></label>
-                    <input asp-for="Title" class="form-control" placeholder="Nhập tên tài liệu (Ví dụ: Lập trình Web ASP.NET Core...)" required />
-                    <span asp-validation-for="Title" class="text-danger"></span>
+    <!-- Banner đầu trang -->
+    <div class="vud-docform-hero">
+        <div class="row align-items-center">
+            <div class="col-lg-8 mb-3 mb-lg-0">
+                <div class="vud-docform-pill">
+                    <i class="fas fa-file-medical"></i>
+                    <span>KHO HỌC LIỆU SỐ &bull; VINHUNI DOCS</span>
                 </div>
-
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label class="font-weight-bold">Danh mục <span class="text-danger">*</span></label>
-                            <select asp-for="Category" class="form-control" required>
-                                <option value="">-- Chọn danh mục --</option>
-                                <option value="Giáo trình">Giáo trình</option>
-                                <option value="Slide Bài Giảng">Slide Bài Giảng</option>
-                                <option value="Source Code">Source Code</option>
-                                <option value="Đề Thi">Đề Thi</option>
-                                <option value="Đồ Án">Đồ Án</option>
-                            </select>
-                            <span asp-validation-for="Category" class="text-danger"></span>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label class="font-weight-bold">Đường dẫn tệp (FileUrl)</label>
-                            <input asp-for="FileUrl" class="form-control" placeholder="Ví dụ: /uploads/ten-tai-lieu.pdf" />
-                            <small class="form-text text-muted">Nhập đường dẫn trong thư mục wwwroot/uploads hoặc link Google Drive.</small>
-                            <span asp-validation-for="FileUrl" class="text-danger"></span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="form-group mb-3">
-                    <label class="font-weight-bold">Mô tả ngắn tài liệu</label>
-                    <textarea asp-for="Description" class="form-control" rows="4" placeholder="Nhập tóm tắt nội dung tài liệu..."></textarea>
-                    <span asp-validation-for="Description" class="text-danger"></span>
-                </div>
-
-                <div class="form-group text-right mt-4">
-                    <button type="submit" class="btn btn-primary px-4">
-                        <i class="fas fa-save mr-1"></i> Lưu tài liệu
-                    </button>
-                    <a href="/Admin/Document" class="btn btn-secondary px-3">Hủy</a>
-                </div>
-            </form>
+                <h1 class="h4 font-weight-bold text-white mb-1">Thêm Tài Liệu Học Tập Mới</h1>
+                <p class="mb-0 small" style="color: rgba(255,255,255,0.85);">
+                    Tải lên tệp giáo trình, slide, đề thi hoặc mã nguồn đồ án và phân loại theo đúng danh mục môn học CNTT.
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-right">
+                <a asp-area="Admin" asp-controller="Document" asp-action="Index"
+                   class="btn btn-light text-primary font-weight-bold px-3 py-2 shadow-sm"
+                   style="border-radius: 999px;">
+                    <i class="fas fa-arrow-left mr-1"></i> Quay lại danh sách
+                </a>
+            </div>
         </div>
     </div>
 
+    <div class="row">
+        <!-- Form chính -->
+        <div class="col-lg-8 mb-4">
+            <div class="vud-docform-card">
+                <div class="vud-docform-header">
+                    <h6 class="m-0 font-weight-bold text-gray-900">
+                        <i class="fas fa-info-circle text-primary mr-2"></i>Thông Tin Chi Tiết Tài Liệu
+                    </h6>
+                </div>
+
+                <div class="p-4">
+                    <form asp-area="Admin" asp-controller="Document" asp-action="Create" method="post" enctype="multipart/form-data">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                        <!-- Nhóm 1: Tiêu đề & Danh mục -->
+                        <div class="row">
+                            <div class="col-md-7">
+                                <div class="form-group mb-3">
+                                    <label asp-for="Title" class="font-weight-bold text-gray-800 small">
+                                        Tên tài liệu <span class="text-danger">*</span>
+                                    </label>
+                                    <input asp-for="Title"
+                                           class="form-control vud-docform-control"
+                                           placeholder="Ví dụ: Thực hành 10 - Đăng nhập & Đăng ký tài khoản..."
+                                           required />
+                                    <span asp-validation-for="Title" class="text-danger small"></span>
+                                </div>
+                            </div>
+
+                            <div class="col-md-5">
+                                <div class="form-group mb-3">
+                                    <label asp-for="CategoryId" class="font-weight-bold text-gray-800 small">
+                                        Danh mục môn học <span class="text-danger">*</span>
+                                    </label>
+                                    <select asp-for="CategoryId"
+                                            class="form-control vud-docform-control"
+                                            asp-items="ViewBag.CategoryList"
+                                            required>
+                                        <option value="">-- Chọn danh mục --</option>
+                                    </select>
+                                    <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Nhóm 2: Tải file & Đường dẫn -->
+                        <div class="vud-upload-box mb-3">
+                            <div class="row align-items-center">
+                                <div class="col-md-6 mb-2 mb-md-0">
+                                    <label for="uploadFile" class="font-weight-bold text-gray-800 small mb-1 d-block">
+                                        <i class="fas fa-cloud-upload-alt text-primary mr-1"></i> Chọn tệp tài liệu tải lên
+                                    </label>
+                                    <input type="file"
+                                           id="uploadFile"
+                                           name="uploadFile"
+                                           class="form-control-file small" />
+                                    <div id="selectedFileName" class="text-primary font-weight-bold mt-1" style="font-size: 0.78rem;"></div>
+                                    <small class="text-muted d-block">Hỗ trợ PDF, Word, Excel, PowerPoint, ZIP, RAR...</small>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label asp-for="FilePath" class="font-weight-bold text-gray-800 small mb-1 d-block">
+                                        Hoặc nhập đường dẫn tệp (FilePath)
+                                    </label>
+                                    <input asp-for="FilePath"
+                                           class="form-control form-control-sm vud-docform-control bg-white"
+                                           placeholder="/uploads/documents/ten-tai-lieu.pdf" />
+                                    <span asp-validation-for="FilePath" class="text-danger small"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Nhóm 3: Người chia sẻ & Liên kết ngoài -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="SharedBy" class="font-weight-bold text-gray-800 small">
+                                        Người / Đơn vị chia sẻ
+                                    </label>
+                                    <input asp-for="SharedBy"
+                                           class="form-control vud-docform-control"
+                                           placeholder="Ví dụ: Khoa CNTT - VinhUni" />
+                                    <span asp-validation-for="SharedBy" class="text-danger small"></span>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="FileUrl" class="font-weight-bold text-gray-800 small">
+                                        Liên kết tham khảo ngoài (FileUrl)
+                                    </label>
+                                    <input asp-for="FileUrl"
+                                           class="form-control vud-docform-control"
+                                           placeholder="https://drive.google.com/... hoặc https://github.com/..." />
+                                    <span asp-validation-for="FileUrl" class="text-danger small"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Nhóm 4: Mô tả -->
+                        <div class="form-group mb-3">
+                            <label asp-for="Description" class="font-weight-bold text-gray-800 small">
+                                Mô tả ngắn tài liệu
+                            </label>
+                            <textarea asp-for="Description"
+                                      class="form-control vud-docform-control"
+                                      rows="4"
+                                      placeholder="Tóm tắt nội dung chính, đối tượng môn học phù hợp hoặc ghi chú phiên bản tài liệu..."></textarea>
+                            <span asp-validation-for="Description" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Nút hành động -->
+                        <div class="d-flex justify-content-end align-items-center border-top pt-3 mt-3" style="gap: 10px;">
+                            <a asp-area="Admin" asp-controller="Document" asp-action="Index"
+                               class="btn btn-light border font-weight-bold px-4 py-2 text-gray-700"
+                               style="border-radius: 999px;">
+                                Hủy
+                            </a>
+                            <button type="submit"
+                                    class="btn btn-primary font-weight-bold px-4 py-2 shadow-sm"
+                                    style="border-radius: 999px;">
+                                <i class="fas fa-save mr-1"></i> Lưu tài liệu
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cột hướng dẫn -->
+        <div class="col-lg-4 mb-4">
+            <div class="vud-doc-guide">
+                <h6 class="font-weight-bold text-gray-900 mb-2">
+                    <i class="fas fa-clipboard-check text-primary mr-2"></i>Checklist Xuất Bản Học Liệu
+                </h6>
+                <ul class="pl-3 mb-0 small text-secondary" style="line-height: 1.7;">
+                    <li class="mb-2">Đặt tên tài liệu rõ môn học, chủ đề hoặc buổi thực hành để dễ tìm kiếm.</li>
+                    <li class="mb-2">Chọn đúng <strong>Danh mục môn học</strong> để đồng bộ bộ lọc và thống kê trên Bảng điều khiển.</li>
+                    <li class="mb-2">Có thể tải tệp trực tiếp từ máy hoặc cung cấp liên kết ngoài (Google Drive, GitHub, slide tham khảo).</li>
+                    <li>Điền rõ nguồn/người chia sẻ để tăng độ tin cậy học thuật cho sinh viên.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
 </div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        document.getElementById('uploadFile')?.addEventListener('change', function () {
+            const target = document.getElementById('selectedFileName');
+            if (!target) return;
+            if (this.files && this.files.length > 0) {
+                const file = this.files[0];
+                const sizeKb = (file.size / 1024).toFixed(1);
+                target.textContent = `Đã chọn: ${file.name} (${sizeKb} KB)`;
+            } else {
+                target.textContent = '';
+            }
+        });
+    </script>
+}

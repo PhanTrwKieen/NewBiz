@@ -3,75 +3,336 @@
 @{
     ViewData["Title"] = "Quản lý danh mục - VinhUni Docs";
     Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+
+    var categoryList = Model?.OrderBy(c => c.Order ?? 0).ThenBy(c => c.CategoryID).ToList()
+                       ?? new List<NewBiz.Models.Category>();
+
+    int totalCategories = categoryList.Count;
+    int activeCategories = categoryList.Count(c => c.IsActive == true);
+    int hiddenCategories = totalCategories - activeCategories;
+    int activeRatio = totalCategories > 0 ? (int)Math.Round(activeCategories * 100.0 / totalCategories) : 0;
 }
 
+<style>
+    .vud-cat-hero {
+        background: linear-gradient(135deg, #0f294a 0%, #1e3a8a 58%, #2563eb 100%);
+        color: #ffffff;
+        border-radius: 16px;
+        padding: 20px 24px;
+        margin-bottom: 22px;
+        box-shadow: 0 10px 24px rgba(15, 41, 74, 0.14);
+    }
+
+    .vud-cat-hero-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        border-radius: 999px;
+        padding: 4px 12px;
+        font-size: 0.73rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        margin-bottom: 8px;
+    }
+
+    .vud-cat-kpi {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 16px 18px;
+        height: 100%;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .vud-cat-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 11px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.05rem;
+        flex-shrink: 0;
+    }
+
+    .vud-cat-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+        overflow: hidden;
+    }
+
+    .vud-order-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 30px;
+        height: 26px;
+        padding: 0 8px;
+        border-radius: 8px;
+        background: #f1f5f9;
+        color: #1e293b;
+        font-weight: 700;
+        font-size: 0.8rem;
+    }
+
+    .vud-status-active {
+        background: #dcfce7;
+        color: #15803d;
+        border-radius: 999px;
+        padding: 4px 11px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .vud-status-hidden {
+        background: #f1f5f9;
+        color: #475569;
+        border-radius: 999px;
+        padding: 4px 11px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+</style>
+
 <div class="container-fluid">
-
-    <!-- Page Heading -->
-    <div class="d-sm-flex align-items-center justify-content-between mb-4">
-        <h1 class="h3 mb-0 text-gray-800"><i class="fas fa-folder mr-2 text-primary"></i>Quản Lý Danh Mục Học Liệu & Môn Học</h1>
-        <a href="/Admin/Category/Create" class="btn btn-primary btn-sm shadow-sm">
-            <i class="fas fa-plus fa-sm text-white-50 mr-1"></i> Thêm danh mục mới
-        </a>
-    </div>
-
-    <!-- DataTables Card -->
-    <div class="card shadow mb-4">
-        <div class="card-header py-3">
-            <h6 class="m-0 font-weight-bold text-primary">Danh Sách Phân Loại Tài Liệu Ngành CNTT</h6>
-        </div>
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-bordered" width="100%" cellspacing="0">
-                    <thead class="thead-light">
-                        <tr>
-                            <th>ID</th>
-                            <th>Tên danh mục / Môn học</th>
-                            <th>Mô tả</th>
-                            <th>Trạng thái</th>
-                            <th>Thao tác</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @if (Model != null && Model.Any())
-                        {
-                            @foreach (var item in Model)
-                            {
-                                <tr>
-                                    <td>@item.CategoryID</td>
-                                    <td class="font-weight-bold text-primary">@item.CategoryName</td>
-                                    <td>@(string.IsNullOrEmpty(item.Description) ? "Chưa có mô tả" : item.Description)</td>
-                                    <td>
-                                        @if (item.IsActive == true)
-                                        {
-                                            <span class="badge badge-success px-2 py-1">Hiển thị</span>
-                                        }
-                                        else
-                                        {
-                                            <span class="badge badge-secondary px-2 py-1">Ẩn</span>
-                                        }
-                                    </td>
-                                    <td>
-                                        <a href="/Admin/Category/Edit/@item.CategoryID" class="btn btn-warning btn-sm me-1">
-        <i class="fas fa-edit"></i> Sửa
-    </a>
-                                        <a href="/Admin/Category/Delete/@item.CategoryID" class="btn btn-danger btn-sm" onclick="return confirm('Bạn có chắc chắn muốn xóa danh mục này không?');">
-                                            <i class="fas fa-trash"></i> Xóa
-                                        </a>
-                                    </td>
-                                </tr>
-                            }
-                        }
-                        else
-                        {
-                            <tr>
-                                <td colspan="5" class="text-center py-4 text-muted">Chưa có danh mục nào trong hệ thống.</td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
+    <!-- Banner đầu trang -->
+    <div class="vud-cat-hero">
+        <div class="row align-items-center">
+            <div class="col-lg-8 mb-3 mb-lg-0">
+                <div class="vud-cat-hero-pill">
+                    <i class="fas fa-layer-group"></i>
+                    <span>PHÂN LOẠI HỌC PHẦN &bull; VINHUNI DOCS</span>
+                </div>
+                <h1 class="h4 font-weight-bold text-white mb-1">Quản Lý Danh Mục Học Liệu &amp; Môn Học</h1>
+                <p class="mb-0 small" style="color: rgba(255,255,255,0.85);">
+                    Tổ chức, sắp xếp thứ tự và kiểm soát trạng thái hiển thị của giáo trình, slide bài giảng, đề thi và mã nguồn đồ án ngành CNTT.
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-right">
+                <a href="/Admin/Category/Create" class="btn btn-light text-primary font-weight-bold px-3 py-2 shadow-sm" style="border-radius: 999px;">
+                    <i class="fas fa-plus-circle mr-1"></i> Thêm danh mục mới
+                </a>
             </div>
         </div>
     </div>
 
+    <!-- 3 Thẻ thống kê nhanh -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3 mb-md-0">
+            <div class="vud-cat-kpi">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Tổng danh mục</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-900">@totalCategories danh mục</div>
+                        <div class="text-muted mt-1" style="font-size: 0.74rem;">Sắp xếp theo thứ tự hiển thị</div>
+                    </div>
+                    <div class="vud-cat-icon" style="background: #eff6ff; color: #1d4ed8;">
+                        <i class="fas fa-folder"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3 mb-md-0">
+            <div class="vud-cat-kpi">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Đang hiển thị</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-900">@activeCategories danh mục</div>
+                        <div class="text-success mt-1" style="font-size: 0.74rem; font-weight: 600;">Khả dụng cho sinh viên (@activeRatio%)</div>
+                    </div>
+                    <div class="vud-cat-icon" style="background: #ecfdf5; color: #059669;">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="vud-cat-kpi">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-xs font-weight-bold text-secondary text-uppercase mb-1">Đang ẩn</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-900">@hiddenCategories danh mục</div>
+                        <div class="text-muted mt-1" style="font-size: 0.74rem;">Tạm ẩn khỏi giao diện người học</div>
+                    </div>
+                    <div class="vud-cat-icon" style="background: #f1f5f9; color: #475569;">
+                        <i class="fas fa-eye-slash"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bảng danh sách + Bộ lọc -->
+    <div class="vud-cat-card mb-4">
+        <div class="bg-white px-4 py-3 border-bottom d-flex flex-column flex-lg-row justify-content-between align-items-lg-center">
+            <div class="mb-2 mb-lg-0">
+                <h6 class="m-0 font-weight-bold text-gray-900">
+                    <i class="fas fa-list text-primary mr-2"></i>Danh Sách Phân Loại Tài Liệu Ngành CNTT
+                </h6>
+                <small class="text-muted" id="categoryFilterSummary">Hiển thị @totalCategories danh mục</small>
+            </div>
+
+            <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center" style="gap: 8px;">
+                <select id="categoryStatusFilter" class="form-control form-control-sm" style="min-width: 165px;">
+                    <option value="all">-- Tất cả trạng thái --</option>
+                    <option value="active">Đang hiển thị</option>
+                    <option value="hidden">Đang ẩn</option>
+                </select>
+
+                <div class="input-group input-group-sm" style="min-width: 245px;">
+                    <div class="input-group-prepend">
+                        <span class="input-group-text bg-light border-right-0">
+                            <i class="fas fa-search text-muted"></i>
+                        </span>
+                    </div>
+                    <input type="text" id="categorySearchInput" class="form-control border-left-0"
+                           placeholder="Tìm tên danh mục, mô tả...">
+                </div>
+
+                <button type="button" id="resetCategoryFilterBtn" class="btn btn-outline-secondary btn-sm px-2" title="Đặt lại bộ lọc">
+                    <i class="fas fa-redo"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover mb-0" id="categoryTable" width="100%" cellspacing="0">
+                <thead class="bg-light text-secondary small text-uppercase">
+                    <tr>
+                        <th style="width: 70px;" class="text-center border-top-0">ID</th>
+                        <th style="width: 240px;" class="border-top-0">Tên danh mục / Môn học</th>
+                        <th class="border-top-0">Mô tả</th>
+                        <th style="width: 95px;" class="text-center border-top-0">Thứ tự</th>
+                        <th style="width: 130px;" class="text-center border-top-0">Trạng thái</th>
+                        <th style="width: 160px;" class="text-center border-top-0">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (categoryList.Any())
+                    {
+                        foreach (var item in categoryList)
+                        {
+                            bool isActive = item.IsActive == true;
+                            string safeName = System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(item.CategoryName ?? "");
+
+                            <tr class="vud-cat-row @(isActive ? "" : "bg-light text-muted")"
+                                data-status="@(isActive ? "active" : "hidden")">
+                                <td class="text-center align-middle text-muted font-weight-bold">#@item.CategoryID</td>
+                                <td class="align-middle">
+                                    <div class="font-weight-bold @(isActive ? "text-primary" : "text-secondary")">
+                                        @item.CategoryName
+                                    </div>
+                                </td>
+                                <td class="align-middle small text-secondary">
+                                    @(string.IsNullOrWhiteSpace(item.Description) ? "Chưa có mô tả chi tiết cho danh mục này." : item.Description)
+                                </td>
+                                <td class="text-center align-middle">
+                                    <span class="vud-order-pill">@(item.Order ?? 0)</span>
+                                </td>
+                                <td class="text-center align-middle">
+                                    @if (isActive)
+                                    {
+                                        <span class="vud-status-active">
+                                            <i class="fas fa-check-circle"></i> Hiển thị
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="vud-status-hidden">
+                                            <i class="fas fa-eye-slash"></i> Đang ẩn
+                                        </span>
+                                    }
+                                </td>
+                                <td class="text-center align-middle text-nowrap">
+                                    <a href="/Admin/Category/Edit/@item.CategoryID"
+                                       class="btn btn-warning btn-sm font-weight-bold px-2 mr-1"
+                                       title="Chỉnh sửa danh mục">
+                                        <i class="fas fa-edit"></i> Sửa
+                                    </a>
+                                    <a href="/Admin/Category/Delete/@item.CategoryID"
+                                       class="btn btn-danger btn-sm font-weight-bold px-2"
+                                       title="Xóa danh mục"
+                                       onclick="return confirm('Xác nhận xóa danh mục [#@item.CategoryID - @safeName]?');">
+                                        <i class="fas fa-trash-alt"></i> Xóa
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="fas fa-folder-open fa-2x mb-2 d-block text-gray-400"></i>
+                                <div class="font-weight-bold text-gray-700 mb-1">Chưa có danh mục nào trong hệ thống</div>
+                                <div class="small mb-3">Hãy tạo danh mục học phần đầu tiên để phân loại học liệu.</div>
+                                <a href="/Admin/Category/Create" class="btn btn-primary btn-sm px-3 font-weight-bold">
+                                    <i class="fas fa-plus mr-1"></i> Thêm danh mục mới
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const searchInput = document.getElementById('categorySearchInput');
+            const statusSelect = document.getElementById('categoryStatusFilter');
+            const resetBtn = document.getElementById('resetCategoryFilterBtn');
+            const summaryEl = document.getElementById('categoryFilterSummary');
+            const rows = Array.from(document.querySelectorAll('#categoryTable tbody tr.vud-cat-row'));
+
+            if (!rows.length) return;
+
+            function applyCategoryFilters() {
+                const keyword = (searchInput?.value || '').toLowerCase().trim();
+                const selectedStatus = (statusSelect?.value || 'all').toLowerCase().trim();
+                let visibleCount = 0;
+
+                rows.forEach(row => {
+                    const textMatch = !keyword || row.innerText.toLowerCase().includes(keyword);
+                    const rowStatus = (row.getAttribute('data-status') || '').toLowerCase();
+                    const statusMatch = selectedStatus === 'all' || rowStatus === selectedStatus;
+
+                    const isVisible = textMatch && statusMatch;
+                    row.style.display = isVisible ? '' : 'none';
+                    if (isVisible) visibleCount++;
+                });
+
+                if (summaryEl) {
+                    const hasFilter = Boolean(keyword) || selectedStatus !== 'all';
+                    summaryEl.textContent = hasFilter
+                        ? `Đang hiển thị ${visibleCount} / ${rows.length} danh mục phù hợp bộ lọc`
+                        : `Hiển thị ${rows.length} danh mục`;
+                }
+            }
+
+            searchInput?.addEventListener('keyup', applyCategoryFilters);
+            searchInput?.addEventListener('change', applyCategoryFilters);
+            statusSelect?.addEventListener('change', applyCategoryFilters);
+
+            resetBtn?.addEventListener('click', function () {
+                if (searchInput) searchInput.value = '';
+                if (statusSelect) statusSelect.value = 'all';
+                applyCategoryFilters();
+            });
+        })();
+    </script>
+}

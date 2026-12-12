@@ -1,8 +1,5 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using NewBiz.Models;
 
 namespace NewBiz.Components
@@ -19,13 +16,13 @@ namespace NewBiz.Components
 
         public async Task<IViewComponentResult> InvokeAsync()
         {
-            // Lấy danh sách tài liệu mới nhất đang hoạt động
-            var listPosts = _context.Posts
+            var listPosts = await _context.AdminPosts
+                .AsNoTracking()
                 .Where(p => p.IsActive == true)
                 .OrderByDescending(p => p.CreatedDate)
-                .Take(6) // Lấy 6 tài liệu mới nhất
-                .ToList();
-            
+                .Take(6)
+                .ToListAsync();
+
             return View("Default", listPosts);
         }
     }

@@ -1,79 +1,281 @@
-@model NewBiz.Models.tblPost
+@model NewBiz.Areas.Admin.Models.tblPost1
 
 @{
-    ViewData["Title"] = "Thêm bài viết mới";
+    ViewData["Title"] = "Thêm bài viết mới - VinhUni Docs";
     Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
 }
 
-<div class="container-fluid">
+<style>
+    .vud-postform-hero {
+        background: linear-gradient(135deg, #0f294a 0%, #1e3a8a 58%, #2563eb 100%);
+        color: #ffffff;
+        border-radius: 16px;
+        padding: 20px 24px;
+        margin-bottom: 22px;
+        box-shadow: 0 10px 24px rgba(15, 41, 74, 0.14);
+    }
 
-    <div class="d-sm-flex align-items-center justify-content-between mb-4">
-        <h1 class="h3 mb-0 text-gray-800">Thêm Bài Viết Mới</h1>
-        <a href="/Admin/Post" class="btn btn-secondary btn-sm">
-            <i class="fas fa-arrow-left mr-1"></i> Quay lại danh sách
-        </a>
+    .vud-postform-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        border-radius: 999px;
+        padding: 4px 12px;
+        font-size: 0.73rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        margin-bottom: 8px;
+    }
+
+    .vud-postform-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+        overflow: hidden;
+    }
+
+    .vud-postform-header {
+        padding: 15px 22px;
+        border-bottom: 1px solid #eef2f6;
+        background: #ffffff;
+    }
+
+    .vud-postform-control {
+        border-radius: 10px !important;
+        border-color: #cbd5e1;
+    }
+
+    .vud-postform-control:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.14);
+    }
+
+    .vud-post-side {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 16px 18px;
+    }
+
+    .vud-thumb-preview {
+        width: 100%;
+        height: 160px;
+        object-fit: cover;
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+    }
+</style>
+
+<div class="container-fluid">
+    <!-- Banner đầu trang -->
+    <div class="vud-postform-hero">
+        <div class="row align-items-center">
+            <div class="col-lg-8 mb-3 mb-lg-0">
+                <div class="vud-postform-pill">
+                    <i class="fas fa-pen-nib"></i>
+                    <span>SOẠN THẢO BÀI VIẾT &bull; VINHUNI DOCS</span>
+                </div>
+                <h1 class="h4 font-weight-bold text-white mb-1">Thêm Bài Viết Mới</h1>
+                <p class="mb-0 small" style="color: rgba(255,255,255,0.85);">
+                    Soạn thảo bài viết học thuật, hướng dẫn ôn tập hoặc thông báo cho sinh viên VinhUni Docs.
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-right">
+                <a asp-area="Admin" asp-controller="Post" asp-action="Index"
+                   class="btn btn-light text-primary font-weight-bold px-3 py-2 shadow-sm"
+                   style="border-radius: 999px;">
+                    <i class="fas fa-arrow-left mr-1"></i> Quay lại danh sách
+                </a>
+            </div>
+        </div>
     </div>
 
-    <div class="card shadow mb-4">
-        <div class="card-header py-3">
-            <h6 class="m-0 font-weight-bold text-primary">Nhập Thông Tin Bài Viết</h6>
-        </div>
-        <div class="card-body">
-            <form asp-area="Admin" asp-controller="Post" asp-action="Create" method="post">
-                @Html.AntiForgeryToken()
+    <form asp-area="Admin" asp-controller="Post" asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
 
-                <div class="form-group mb-3">
-                    <label class="font-weight-bold">Tiêu đề bài viết <span class="text-danger">*</span></label>
-                    <input asp-for="Title" class="form-control" placeholder="Nhập tiêu đề bài viết..." required />
-                    <span asp-validation-for="Title" class="text-danger"></span>
-                </div>
+        <div class="row">
+            <!-- Cột nội dung chính -->
+            <div class="col-lg-8 mb-4">
+                <div class="vud-postform-card">
+                    <div class="vud-postform-header">
+                        <h6 class="m-0 font-weight-bold text-gray-900">
+                            <i class="fas fa-file-signature text-primary mr-2"></i>Nội Dung Bài Viết
+                        </h6>
+                    </div>
 
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label class="font-weight-bold">Tác giả</label>
-                            <input asp-for="Author" class="form-control" placeholder="Ví dụ: Khoa CNTT - VinhUni" />
+                    <div class="p-4">
+                        <div class="form-group mb-3">
+                            <label asp-for="Title" class="font-weight-bold text-gray-800 small">
+                                Tiêu đề bài viết <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="Title"
+                                   class="form-control vud-postform-control"
+                                   placeholder="Nhập tiêu đề bài viết rõ ràng, súc tích..."
+                                   required />
+                            <span asp-validation-for="Title" class="text-danger small"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="Abstract" class="font-weight-bold text-gray-800 small">
+                                Tóm tắt ngắn (Abstract)
+                            </label>
+                            <textarea asp-for="Abstract"
+                                      class="form-control vud-postform-control"
+                                      rows="3"
+                                      placeholder="Tóm tắt nội dung chính hiển thị ở danh sách bài viết..."></textarea>
+                            <span asp-validation-for="Abstract" class="text-danger small"></span>
+                        </div>
+
+                        <div class="form-group mb-0">
+                            <label asp-for="Contents" class="font-weight-bold text-gray-800 small">
+                                Nội dung chi tiết (Contents)
+                            </label>
+                            <textarea asp-for="Contents"
+                                      id="Contents"
+                                      class="form-control vud-postform-control"
+                                      rows="10"></textarea>
+                            <span asp-validation-for="Contents" class="text-danger small"></span>
                         </div>
                     </div>
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label class="font-weight-bold">Đường dẫn ảnh đại diện (Images)</label>
-                            <div class="input-group">
-                                <input asp-for="Images" id="txtImage" class="form-control" placeholder="/uploads/..." />
-                                <div class="input-group-append">
-                                    <button type="button" class="btn btn-info" onclick="openFileManager()">
-                                        <i class="fas fa-folder-open mr-1"></i> Chọn ảnh
-                                    </button>
-                                </div>
+                </div>
+            </div>
+
+            <!-- Cột thiết lập xuất bản & ảnh đại diện -->
+            <div class="col-lg-4 mb-4">
+                <div class="vud-post-side mb-3">
+                    <h6 class="font-weight-bold text-gray-900 mb-3">
+                        <i class="fas fa-sliders-h text-primary mr-2"></i>Thiết Lập Xuất Bản
+                    </h6>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="MenuID" class="font-weight-bold text-gray-800 small">
+                            Chuyên mục
+                        </label>
+                        <select asp-for="MenuID"
+                                class="form-control form-control-sm vud-postform-control bg-white"
+                                asp-items="ViewBag.mnList"></select>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="Author" class="font-weight-bold text-gray-800 small">
+                            Tác giả
+                        </label>
+                        <input asp-for="Author"
+                               class="form-control form-control-sm vud-postform-control bg-white"
+                               placeholder="Ví dụ: Khoa CNTT - VinhUni" />
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="PostOrder" class="font-weight-bold text-gray-800 small">
+                            Thứ tự hiển thị
+                        </label>
+                        <input asp-for="PostOrder"
+                               type="number"
+                               min="0"
+                               value="0"
+                               class="form-control form-control-sm vud-postform-control bg-white" />
+                    </div>
+
+                    <div class="form-group mb-0">
+                        <div class="custom-control custom-checkbox">
+                            <input type="checkbox" class="custom-control-input" id="chkIsActive" asp-for="IsActive" checked />
+                            <label class="custom-control-label font-weight-bold small text-gray-800" for="chkIsActive">
+                                Hiển thị bài viết ngay sau khi lưu
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="vud-post-side">
+                    <h6 class="font-weight-bold text-gray-900 mb-3">
+                        <i class="fas fa-image text-primary mr-2"></i>Ảnh Đại Diện &amp; Liên Kết
+                    </h6>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="Images" class="font-weight-bold text-gray-800 small">
+                            Đường dẫn ảnh (Images)
+                        </label>
+                        <div class="input-group input-group-sm">
+                            <input asp-for="Images"
+                                   id="txtImage"
+                                   class="form-control vud-postform-control bg-white"
+                                   placeholder="/uploads/..." />
+                            <div class="input-group-append">
+                                <button type="button"
+                                        class="btn btn-info font-weight-bold"
+                                        onclick="openDialog('txtImage')"
+                                        style="border-top-right-radius: 10px; border-bottom-right-radius: 10px;">
+                                    <i class="fas fa-folder-open"></i> Chọn
+                                </button>
                             </div>
                         </div>
+                        <div class="mt-2">
+                            <img id="imgPreviewCreate"
+                                 src=""
+                                 alt="Xem trước ảnh đại diện"
+                                 class="vud-thumb-preview"
+                                 style="display:none;" />
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-0">
+                        <label asp-for="Link" class="font-weight-bold text-gray-800 small">
+                            Tệp đính kèm / Liên kết (Link)
+                        </label>
+                        <input asp-for="Link"
+                               class="form-control form-control-sm vud-postform-control bg-white"
+                               placeholder="/uploads/tai-lieu.pdf hoặc https://..." />
                     </div>
                 </div>
-
-                <div class="form-group mb-3">
-                    <label class="font-weight-bold">Tóm tắt ngắn (Abstract)</label>
-                    <textarea asp-for="Abstract" class="form-control" rows="2" placeholder="Tóm tắt nội dung bài viết..."></textarea>
-                </div>
-
-                <div class="form-group mb-3">
-                    <label class="font-weight-bold">Nội dung chi tiết (Contents)</label>
-                    <textarea asp-for="Contents" class="form-control" rows="8" placeholder="Nhập nội dung bài viết..."></textarea>
-                </div>
-
-                <div class="form-group text-right mt-4">
-                    <button type="submit" class="btn btn-primary px-4">
-                        <i class="fas fa-save mr-1"></i> Lưu bài viết
-                    </button>
-                    <a href="/Admin/Post" class="btn btn-secondary px-3">Hủy</a>
-                </div>
-            </form>
+            </div>
         </div>
-    </div>
 
+        <div class="vud-postform-card p-3 mb-4 d-flex justify-content-end align-items-center" style="gap: 10px;">
+            <a asp-area="Admin" asp-controller="Post" asp-action="Index"
+               class="btn btn-light border font-weight-bold px-4 py-2 text-gray-700"
+               style="border-radius: 999px;">
+                Hủy
+            </a>
+            <button type="submit"
+                    class="btn btn-primary font-weight-bold px-4 py-2 shadow-sm"
+                    style="border-radius: 999px;">
+                <i class="fas fa-save mr-1"></i> Lưu bài viết
+            </button>
+        </div>
+    </form>
 </div>
 
-<script>
-    function openFileManager() {
-        var win = window.open('/Admin/FileManager', 'Thư viện ảnh', 'width=1000,height=600');
-    }
-</script>
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @await Html.PartialAsync("_SummerNote", new SummerNote("#Contents"))
+    <script>
+        (function () {
+            const imgInput = document.getElementById('txtImage');
+            const preview = document.getElementById('imgPreviewCreate');
+
+            function updatePreview() {
+                if (!imgInput || !preview) return;
+                const url = (imgInput.value || '').trim();
+                if (!url) {
+                    preview.style.display = 'none';
+                    preview.removeAttribute('src');
+                    return;
+                }
+                preview.style.display = 'block';
+                preview.src = url;
+                preview.onerror = function () {
+                    preview.style.display = 'none';
+                };
+            }
+
+            imgInput?.addEventListener('input', updatePreview);
+            imgInput?.addEventListener('change', updatePreview);
+            setInterval(updatePreview, 600);
+        })();
+    </script>
+}

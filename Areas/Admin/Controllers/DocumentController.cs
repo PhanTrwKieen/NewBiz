@@ -1,135 +1,176 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using NewBiz.Areas.Admin.Filters;
 using NewBiz.Models;
-using NewBiz.Utilities;
 
 namespace NewBiz.Areas.Admin.Controllers
 {
     [Area("Admin")]
+    [AdminAuthorize]
     public class DocumentController : Controller
     {
         private readonly DataContext _context;
+        private readonly IWebHostEnvironment _env;
 
-        public DocumentController(DataContext context)
+        public DocumentController(DataContext context, IWebHostEnvironment env)
         {
             _context = context;
+            _env = env;
         }
 
-        private IActionResult? EnsureLoggedIn()
+        private async Task LoadCategoriesAsync(int? selectedId = null)
         {
-            if (!Functions.IsLogin())
-            {
-                return RedirectToAction("Index", "Login", new { area = "Admin" });
-            }
-            return null;
+            var categories = await _context.Categories
+                .AsNoTracking()
+                .OrderBy(c => c.Order ?? 0)
+                .ThenBy(c => c.CategoryName)
+                .ToListAsync();
+
+            ViewBag.CategoryList = new SelectList(categories, "CategoryID", "CategoryName", selectedId);
         }
 
-        // 1. Danh sách tài liệu Admin
+        private async Task<string?> SaveUploadedFileAsync(IFormFile? file)
+        {
+            if (file == null || file.Length == 0) return null;
+
+            string[] allowedExt = { ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".zip", ".rar", ".txt" };
+            string ext = Path.GetExtension(file.FileName).ToLowerInvariant();
+            if (!allowedExt.Contains(ext)) return null;
+
+            string folder = Path.Combine(_env.WebRootPath, "uploads", "documents");
+            if (!Directory.Exists(folder))
+            {
+                Directory.CreateDirectory(folder);
+            }
+
+            string fileName = $"{Guid.NewGuid():N}{ext}";
+            string fullPath = Path.Combine(folder, fileName);
+
+            using (var stream = new FileStream(fullPath, FileMode.Create))
+            {
+                await file.CopyToAsync(stream);
+            }
+
+            return $"/uploads/documents/{fileName}";
+        }
+
         public async Task<IActionResult> Index(string? searchString)
         {
-            var guard = EnsureLoggedIn();
-            if (guard != null) return guard;
+            ViewBag.CategoryMap = await _context.Categories
+                .AsNoTracking()
+                .ToDictionaryAsync(c => c.CategoryID, c => c.CategoryName ?? $"Danh mục #{c.CategoryID}");
 
-            var documents = from d in _context.Documents select d;
+            var documents = _context.Documents.AsQueryable();
             if (!string.IsNullOrWhiteSpace(searchString))
             {
                 documents = documents.Where(s => s.Title != null && s.Title.Contains(searchString));
             }
-            return View(await documents.ToListAsync());
+            return View(await documents.OrderByDescending(d => d.Id).ToListAsync());
         }
 
-        // 2. Thêm mới (GET)
         [HttpGet]
-        public IActionResult Create()
+        public async Task<IActionResult> Create()
         {
-            var guard = EnsureLoggedIn();
-            if (guard != null) return guard;
-
+            await LoadCategoriesAsync();
             return View();
         }
 
-        // 3. Thêm mới (POST)
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Document document)
+        public async Task<IActionResult> Create(Document document, IFormFile? uploadFile)
         {
-            var guard = EnsureLoggedIn();
-            if (guard != null) return guard;
-
-            document.DownloadCount = 0;
-            document.CreatedDate = DateTime.Now;
-            if (string.IsNullOrEmpty(document.FileUrl))
+            if (uploadFile != null && uploadFile.Length > 0)
             {
-                document.FileUrl = "#";
+                var savedPath = await SaveUploadedFileAsync(uploadFile);
+                if (savedPath == null)
+                {
+                    ModelState.AddModelError("", "Định dạng tệp không hợp lệ (chỉ hỗ trợ PDF, Office, ZIP, RAR).");
+                }
+                else
+                {
+                    document.FilePath = savedPath;
+                }
             }
 
             if (ModelState.IsValid)
             {
-                _context.Add(document);
+                document.DownloadCount = 0;
+                document.CreatedDate = DateTime.Now;
+                if (string.IsNullOrWhiteSpace(document.FileUrl))
+                {
+                    document.FileUrl = document.FilePath ?? "#";
+                }
+
+                _context.Documents.Add(document);
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
+
+            await LoadCategoriesAsync(document.CategoryId);
             return View(document);
         }
 
-        // 4. Chỉnh sửa (GET)
         [HttpGet]
         public async Task<IActionResult> Edit(int? id)
         {
-            var guard = EnsureLoggedIn();
-            if (guard != null) return guard;
-
             if (id == null) return NotFound();
-
             var document = await _context.Documents.FindAsync(id);
             if (document == null) return NotFound();
 
+            await LoadCategoriesAsync(document.CategoryId);
             return View(document);
         }
 
-        // 5. Chỉnh sửa (POST)
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, Document document)
+        public async Task<IActionResult> Edit(int id, Document document, IFormFile? uploadFile)
         {
-            var guard = EnsureLoggedIn();
-            if (guard != null) return guard;
+            if (id != document.Id) return NotFound();
 
-            if (id != document.Id)
+            if (uploadFile != null && uploadFile.Length > 0)
             {
-                return NotFound();
+                var savedPath = await SaveUploadedFileAsync(uploadFile);
+                if (savedPath == null)
+                {
+                    ModelState.AddModelError("", "Định dạng tệp không hợp lệ (chỉ hỗ trợ PDF, Office, ZIP, RAR).");
+                }
+                else
+                {
+                    document.FilePath = savedPath;
+                }
             }
 
             if (ModelState.IsValid)
             {
-                try
+                var existing = await _context.Documents.FindAsync(id);
+                if (existing == null) return NotFound();
+
+                existing.Title = document.Title;
+                existing.CategoryId = document.CategoryId;
+                existing.Description = document.Description;
+                existing.SharedBy = document.SharedBy;
+                if (!string.IsNullOrWhiteSpace(document.FilePath))
                 {
-                    _context.Update(document);
-                    await _context.SaveChangesAsync();
+                    existing.FilePath = document.FilePath;
                 }
-                catch (DbUpdateConcurrencyException)
+                if (!string.IsNullOrWhiteSpace(document.FileUrl))
                 {
-                    if (!_context.Documents.Any(e => e.Id == document.Id))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
+                    existing.FileUrl = document.FileUrl;
                 }
+
+                await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
+
+            await LoadCategoriesAsync(document.CategoryId);
             return View(document);
         }
 
-        // 6. Xóa tài liệu
-        [HttpGet]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id)
         {
-            var guard = EnsureLoggedIn();
-            if (guard != null) return guard;
-
             var document = await _context.Documents.FindAsync(id);
             if (document != null)
             {

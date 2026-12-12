@@ -1,0 +1,55 @@
+@model NewBiz.Utilities.IPaginatedInfo
+
+@if (Model != null && Model.TotalPages > 1)
+{
+    string BuildPageUrl(int targetPage)
+    {
+        var queryItems = new List<string>();
+        foreach (var kv in Context.Request.Query)
+        {
+            if (!string.Equals(kv.Key, "page", StringComparison.OrdinalIgnoreCase))
+            {
+                foreach (var val in kv.Value)
+                {
+                    queryItems.Add($"{Uri.EscapeDataString(kv.Key)}={Uri.EscapeDataString(val ?? string.Empty)}");
+                }
+            }
+        }
+        queryItems.Add($"page={targetPage}");
+        return $"{Context.Request.Path}?{string.Join("&", queryItems)}";
+    }
+
+    int startItem = ((Model.PageIndex - 1) * Model.PageSize) + 1;
+    int endItem = Math.Min(Model.PageIndex * Model.PageSize, Model.TotalCount);
+    int startPage = Math.Max(1, Model.PageIndex - 2);
+    int endPage = Math.Min(Model.TotalPages, Model.PageIndex + 2);
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center px-4 py-3 border-top bg-white" style="gap: 12px;">
+        <div class="small text-muted">
+            Hiển thị <strong>@startItem</strong> – <strong>@endItem</strong> trên tổng số <strong>@Model.TotalCount</strong> bản ghi
+        </div>
+
+        <nav aria-label="Điều hướng phân trang">
+            <ul class="pagination pagination-sm mb-0" style="gap: 4px;">
+                <li class="page-item @(!Model.HasPreviousPage ? "disabled" : "")">
+                    <a class="page-link" href="@(Model.HasPreviousPage ? BuildPageUrl(Model.PageIndex - 1) : "#")" style="border-radius: 8px;">
+                        &laquo; Trước
+                    </a>
+                </li>
+
+                @for (int i = startPage; i <= endPage; i++)
+                {
+                    <li class="page-item @(i == Model.PageIndex ? "active" : "")">
+                        <a class="page-link font-weight-bold" href="@BuildPageUrl(i)" style="border-radius: 8px;">@i</a>
+                    </li>
+                }
+
+                <li class="page-item @(!Model.HasNextPage ? "disabled" : "")">
+                    <a class="page-link" href="@(Model.HasNextPage ? BuildPageUrl(Model.PageIndex + 1) : "#")" style="border-radius: 8px;">
+                        Sau &raquo;
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+}

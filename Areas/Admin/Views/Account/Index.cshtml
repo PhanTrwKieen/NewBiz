@@ -1,67 +1,401 @@
 @model IEnumerable<NewBiz.Models.AdminUser>
 
 @{
-    ViewData["Title"] = "Quản lý tài khoản - VinhUni Docs";
+    ViewData["Title"] = "Quản lý tài khoản & phân quyền - VinhUni Docs";
     Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+
+    var accountList = Model?.OrderBy(u => u.UserID).ToList() ?? new List<NewBiz.Models.AdminUser>();
+    int totalAccounts = accountList.Count;
+    int activeAccounts = accountList.Count(u => u.IsActive == true);
+    int adminCount = accountList.Count(u => string.Equals(u.Role, "Admin", StringComparison.OrdinalIgnoreCase));
+    int lockedAccounts = totalAccounts - activeAccounts;
 }
 
-<div class="container-fluid">
+<style>
+    .vud-rbac-hero {
+        background: linear-gradient(135deg, #0f294a 0%, #1e3a8a 58%, #2563eb 100%);
+        color: #ffffff;
+        border-radius: 16px;
+        padding: 20px 24px;
+        margin-bottom: 22px;
+        box-shadow: 0 10px 24px rgba(15, 41, 74, 0.14);
+    }
 
-    <!-- Page Heading -->
-    <div class="d-sm-flex align-items-center justify-content-between mb-4">
-        <h1 class="h3 mb-0 text-gray-800"><i class="fas fa-users-cog mr-2 text-primary"></i>Quản Lý Tài Khoản Hệ Thống</h1>
-        <a href="/Admin/Account/Create" class="btn btn-primary btn-sm shadow-sm">
-            <i class="fas fa-user-plus fa-sm text-white-50 mr-1"></i> Thêm tài khoản mới
-        </a>
+    .vud-rbac-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        border-radius: 999px;
+        padding: 4px 12px;
+        font-size: 0.73rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        margin-bottom: 8px;
+    }
+
+    .vud-rbac-kpi {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 16px 18px;
+        height: 100%;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .vud-rbac-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 11px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.05rem;
+        flex-shrink: 0;
+    }
+
+    .vud-rbac-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+        overflow: hidden;
+    }
+
+    .vud-tab-btn {
+        border: none;
+        background: transparent;
+        padding: 10px 18px;
+        font-weight: 700;
+        font-size: 0.86rem;
+        color: #64748b;
+        border-bottom: 3px solid transparent;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+
+    .vud-tab-btn.active {
+        color: #1d4ed8;
+        border-bottom-color: #1d4ed8;
+        background: #eff6ff;
+    }
+
+    .vud-role-admin {
+        background: #ede9fe;
+        color: #6d28d9;
+        border: 1px solid #ddd6fe;
+        border-radius: 999px;
+        padding: 4px 11px;
+        font-size: 0.74rem;
+        font-weight: 700;
+    }
+
+    .vud-role-editor {
+        background: #dbeafe;
+        color: #1d4ed8;
+        border: 1px solid #bfdbfe;
+        border-radius: 999px;
+        padding: 4px 11px;
+        font-size: 0.74rem;
+        font-weight: 700;
+    }
+
+    .vud-role-student {
+        background: #f1f5f9;
+        color: #334155;
+        border: 1px solid #e2e8f0;
+        border-radius: 999px;
+        padding: 4px 11px;
+        font-size: 0.74rem;
+        font-weight: 700;
+    }
+
+    .vud-status-ok {
+        background: #dcfce7;
+        color: #15803d;
+        border-radius: 999px;
+        padding: 4px 10px;
+        font-size: 0.74rem;
+        font-weight: 700;
+    }
+
+    .vud-status-lock {
+        background: #fee2e2;
+        color: #b91c1c;
+        border-radius: 999px;
+        padding: 4px 10px;
+        font-size: 0.74rem;
+        font-weight: 700;
+    }
+
+    .vud-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        font-size: 0.85rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+</style>
+
+<div class="container-fluid">
+    <!-- Banner đầu trang -->
+    <div class="vud-rbac-hero">
+        <div class="row align-items-center">
+            <div class="col-lg-8 mb-3 mb-lg-0">
+                <div class="vud-rbac-pill">
+                    <i class="fas fa-user-shield"></i>
+                    <span>BẢO MẬT &amp; PHÂN QUYỀN RBAC &bull; VINHUNI DOCS</span>
+                </div>
+                <h1 class="h4 font-weight-bold text-white mb-1">Quản Lý Đăng Nhập &amp; Phân Quyền Hệ Thống</h1>
+                <p class="mb-0 small" style="color: rgba(255,255,255,0.85);">
+                    Quản lý tài khoản, phân vai trò truy cập (Admin, Biên tập viên, Sinh viên), khóa/mở khóa phiên đăng nhập và kiểm soát ma trận quyền hạn.
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-right">
+                <a asp-area="Admin" asp-controller="Account" asp-action="Create"
+                   class="btn btn-light text-primary font-weight-bold px-3 py-2 shadow-sm"
+                   style="border-radius: 999px;">
+                    <i class="fas fa-user-plus mr-1"></i> Cấp tài khoản mới
+                </a>
+            </div>
+        </div>
     </div>
 
-    <!-- DataTables Card -->
-    <div class="card shadow mb-4">
-        <div class="card-header py-3">
-            <h6 class="m-0 font-weight-bold text-primary">Danh Sách Tài Khoản Trong Cơ Sở Dữ Liệu (`tblAdminUser`)</h6>
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm" style="border-radius: 12px;">
+            <i class="fas fa-check-circle mr-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="close" data-dismiss="alert">&times;</button>
         </div>
-        <div class="card-body">
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm" style="border-radius: 12px;">
+            <i class="fas fa-exclamation-triangle mr-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="close" data-dismiss="alert">&times;</button>
+        </div>
+    }
+
+    <!-- 4 Thẻ thống kê KPI -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-3 mb-xl-0">
+            <div class="vud-rbac-kpi">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Tổng tài khoản</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-900">@totalAccounts tài khoản</div>
+                        <div class="text-muted mt-1" style="font-size: 0.74rem;">Toàn bộ định danh hệ thống</div>
+                    </div>
+                    <div class="vud-rbac-icon" style="background: #eff6ff; color: #1d4ed8;">
+                        <i class="fas fa-users"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-3 mb-xl-0">
+            <div class="vud-rbac-kpi">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Đang hoạt động</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-900">@activeAccounts tài khoản</div>
+                        <div class="text-success mt-1" style="font-size: 0.74rem; font-weight: 600;">Cho phép đăng nhập</div>
+                    </div>
+                    <div class="vud-rbac-icon" style="background: #ecfdf5; color: #059669;">
+                        <i class="fas fa-user-check"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-3 mb-md-0">
+            <div class="vud-rbac-kpi">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-xs font-weight-bold text-uppercase mb-1" style="color: #6d28d9;">Quản trị viên (Admin)</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-900">@adminCount tài khoản</div>
+                        <div class="text-muted mt-1" style="font-size: 0.74rem;">Toàn quyền cấu hình hệ thống</div>
+                    </div>
+                    <div class="vud-rbac-icon" style="background: #f5f3ff; color: #6d28d9;">
+                        <i class="fas fa-crown"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="vud-rbac-kpi">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">Đang bị khóa</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-900">@lockedAccounts tài khoản</div>
+                        <div class="text-muted mt-1" style="font-size: 0.74rem;">Chặn đăng nhập tạm thời</div>
+                    </div>
+                    <div class="vud-rbac-icon" style="background: #fef2f2; color: #dc2626;">
+                        <i class="fas fa-user-lock"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Khối nội dung chính có 2 Tab: Danh sách tài khoản & Ma trận phân quyền -->
+    <div class="vud-rbac-card mb-4">
+        <div class="border-bottom bg-white d-flex flex-wrap justify-content-between align-items-center px-3">
+            <div class="d-flex">
+                <button type="button" class="vud-tab-btn active" data-target="tabAccounts">
+                    <i class="fas fa-users-cog mr-1"></i> Danh Sách Tài Khoản 
+                </button>
+                <button type="button" class="vud-tab-btn" data-target="tabMatrix">
+                    <i class="fas fa-th-list mr-1"></i> Phân Quyền Tài Khoản
+                </button>
+            </div>
+            <small class="text-muted py-2 px-2" id="accountFilterSummary">Hiển thị @totalAccounts tài khoản</small>
+        </div>
+
+        <!-- TAB 1: DANH SÁCH TÀI KHOẢN -->
+        <div id="tabAccounts">
+            <div class="bg-light px-4 py-3 border-bottom d-flex flex-column flex-lg-row justify-content-between align-items-lg-center" style="gap: 10px;">
+                <div class="small text-secondary font-weight-bold">
+                    <i class="fas fa-filter text-primary mr-1"></i> Lọc nhanh định danh &amp; quyền hạn:
+                </div>
+
+                <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center" style="gap: 8px;">
+                    <select id="accountRoleFilter" class="form-control form-control-sm" style="min-width: 165px;">
+                        <option value="all">-- Tất cả vai trò --</option>
+                        <option value="admin">Quản trị viên (Admin)</option>
+                        <option value="editor">Biên tập học liệu</option>
+                        <option value="student">Sinh viên / Cộng tác</option>
+                    </select>
+
+                    <select id="accountStatusFilter" class="form-control form-control-sm" style="min-width: 155px;">
+                        <option value="all">-- Tất cả trạng thái --</option>
+                        <option value="active">Đang hoạt động</option>
+                        <option value="locked">Đang khóa</option>
+                    </select>
+
+                    <div class="input-group input-group-sm" style="min-width: 230px;">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text bg-white border-right-0">
+                                <i class="fas fa-search text-muted"></i>
+                            </span>
+                        </div>
+                        <input type="text" id="accountSearchInput" class="form-control border-left-0"
+                               placeholder="Tìm tài khoản, họ tên, email...">
+                    </div>
+
+                    <button type="button" id="resetAccountFilterBtn" class="btn btn-outline-secondary btn-sm px-2" title="Đặt lại bộ lọc">
+                        <i class="fas fa-redo"></i>
+                    </button>
+                </div>
+            </div>
+
             <div class="table-responsive">
-                <table class="table table-bordered" width="100%" cellspacing="0">
-                    <thead class="thead-light">
+                <table class="table table-hover mb-0" id="accountTable" width="100%" cellspacing="0">
+                    <thead class="bg-white text-secondary small text-uppercase">
                         <tr>
-                            <th>ID</th>
-                            <th>Tên đăng nhập (UserName)</th>
-                            <th>Email</th>
-                            <th>Trạng thái</th>
-                            <th>Ngày tạo</th>
-                            <th>Thao tác</th>
+                            <th style="width: 65px;" class="text-center border-top-0">ID</th>
+                            <th class="border-top-0">Tài khoản &amp; Họ tên</th>
+                            <th class="border-top-0">Email liên hệ</th>
+                            <th style="width: 175px;" class="text-center border-top-0">Vai trò (Role)</th>
+                            <th style="width: 135px;" class="text-center border-top-0">Trạng thái</th>
+                            <th style="width: 145px;" class="border-top-0">Đăng nhập cuối</th>
+                            <th style="width: 215px;" class="text-center border-top-0">Thao tác</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @if (Model != null && Model.Any())
+                        @if (accountList.Any())
                         {
-                            @foreach (var item in Model)
+                            foreach (var item in accountList)
                             {
-                                <tr>
-                                    <td>@item.UserID</td>
-                                    <td class="font-weight-bold text-primary">@item.UserName</td>
-                                    <td>@item.Email</td>
-                                    <td>
-                                        @if (item.IsActive == true)
+                                bool isActive = item.IsActive == true;
+                                string roleNorm = (item.Role ?? "Admin").Trim();
+                                string roleLower = roleNorm.ToLowerInvariant();
+                                string initial = string.IsNullOrWhiteSpace(item.UserName)
+                                    ? "U"
+                                    : item.UserName.Trim().Substring(0, 1).ToUpperInvariant();
+                                string safeUser = System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(item.UserName ?? "");
+
+                                <tr class="vud-acc-row @(isActive ? "" : "bg-light text-muted")"
+                                    data-role="@roleLower"
+                                    data-status="@(isActive ? "active" : "locked")">
+                                    <td class="text-center align-middle text-muted font-weight-bold">#@item.UserID</td>
+                                    <td class="align-middle">
+                                        <div class="d-flex align-items-center">
+                                            <span class="vud-avatar @(isActive ? "bg-primary text-white" : "bg-secondary text-white") mr-2">
+                                                @initial
+                                            </span>
+                                            <div>
+                                                <div class="font-weight-bold @(isActive ? "text-primary" : "text-secondary")">
+                                                    @item.UserName
+                                                </div>
+                                                <div class="small text-muted">
+                                                    @(string.IsNullOrWhiteSpace(item.FullName) ? "Thành viên hệ thống" : item.FullName)
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="align-middle small">
+                                        <a href="mailto:@item.Email" class="text-secondary">@item.Email</a>
+                                    </td>
+                                    <td class="text-center align-middle">
+                                        @if (roleLower == "admin")
                                         {
-                                            <span class="badge badge-success px-2 py-1">Hoạt động</span>
+                                            <span class="vud-role-admin"><i class="fas fa-crown mr-1"></i>Quản trị viên</span>
+                                        }
+                                        else if (roleLower == "editor")
+                                        {
+                                            <span class="vud-role-editor"><i class="fas fa-pen-nib mr-1"></i>Biên tập viên</span>
                                         }
                                         else
                                         {
-                                            <span class="badge badge-secondary px-2 py-1">Khóa</span>
+                                            <span class="vud-role-student"><i class="fas fa-user-graduate mr-1"></i>Sinh viên</span>
                                         }
                                     </td>
-                                    <td>@(item.CreatedDate.HasValue ? item.CreatedDate.Value.ToString("dd/MM/yyyy") : "Chưa cập nhật")</td>
-                                    <td>
-                                        <!-- Thêm nút Sửa -->
-                                        <a href="/Admin/Account/Edit/@item.UserID" class="btn btn-warning btn-sm me-1">
+                                    <td class="text-center align-middle">
+                                        @if (isActive)
+                                        {
+                                            <span class="vud-status-ok"><i class="fas fa-check-circle mr-1"></i>Hoạt động</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="vud-status-lock"><i class="fas fa-lock mr-1"></i>Đang khóa</span>
+                                        }
+                                    </td>
+                                    <td class="align-middle small text-muted">
+                                        @(item.LastLoginDate.HasValue
+                                            ? item.LastLoginDate.Value.ToString("dd/MM/yyyy HH:mm")
+                                            : (item.CreatedDate.HasValue ? "Tạo: " + item.CreatedDate.Value.ToString("dd/MM/yyyy") : "Chưa đăng nhập"))
+                                    </td>
+                                    <td class="text-center align-middle text-nowrap">
+                                        <a asp-area="Admin" asp-controller="Account" asp-action="Edit" asp-route-id="@item.UserID"
+                                           class="btn btn-warning btn-sm font-weight-bold px-2 mr-1" title="Sửa & Phân quyền">
                                             <i class="fas fa-edit"></i> Sửa
                                         </a>
-                                        <!-- Nút Xóa hiện tại -->
-                                        <a href="/Admin/Account/Delete/@item.UserID" class="btn btn-danger btn-sm" onclick="return confirm('Bạn có chắc chắn muốn xóa tài khoản này?');">
-                                            <i class="fas fa-trash"></i> Xóa
-                                        </a>
+
+                                        <form asp-area="Admin" asp-controller="Account" asp-action="ToggleStatus" asp-route-id="@item.UserID"
+                                              method="post" class="d-inline mr-1">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit"
+                                                    class="btn @(isActive ? "btn-outline-secondary" : "btn-outline-success") btn-sm font-weight-bold px-2"
+                                                    title="@(isActive ? "Khóa tài khoản" : "Mở khóa tài khoản")">
+                                                <i class="fas @(isActive ? "fa-lock" : "fa-unlock")"></i>
+                                            </button>
+                                        </form>
+
+                                        <form asp-area="Admin" asp-controller="Account" asp-action="Delete" asp-route-id="@item.UserID"
+                                              method="post" class="d-inline"
+                                              onsubmit="return confirm('Xác nhận xóa vĩnh viễn tài khoản [#@item.UserID - @safeUser]?');">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-danger btn-sm font-weight-bold px-2" title="Xóa tài khoản">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </form>
                                     </td>
                                 </tr>
                             }
@@ -69,13 +403,138 @@
                         else
                         {
                             <tr>
-                                <td colspan="6" class="text-center py-4 text-muted">Chưa có tài khoản nào trong hệ thống.</td>
+                                <td colspan="7" class="text-center py-5 text-muted">
+                                    Chưa có tài khoản nào trong hệ thống.
+                                </td>
                             </tr>
                         }
                     </tbody>
                 </table>
             </div>
         </div>
-    </div>
 
+        <!-- TAB 2: MA TRẬN PHÂN QUYỀN (RBAC MATRIX) -->
+        <div id="tabMatrix" style="display: none;">
+            <div class="p-4">
+                
+
+                <div class="table-responsive">
+                    <table class="table table-bordered mb-0">
+                        <thead class="bg-light text-gray-800 small text-uppercase">
+                            <tr>
+                                <th>Phân hệ chức năng trong VinhUni Docs</th>
+                                <th class="text-center" style="width: 190px;">
+                                    <span class="vud-role-admin">Quản trị viên (Admin)</span>
+                                </th>
+                                <th class="text-center" style="width: 190px;">
+                                    <span class="vud-role-editor">Biên tập viên (Editor)</span>
+                                </th>
+                                <th class="text-center" style="width: 190px;">
+                                    <span class="vud-role-student">Sinh viên (Student)</span>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody class="small">
+                            <tr>
+                                <td class="font-weight-bold text-gray-800">1. Tra cứu, xem &amp; tải học liệu công khai</td>
+                                <td class="text-center text-success font-weight-bold"><i class="fas fa-check-circle"></i> Toàn quyền</td>
+                                <td class="text-center text-success font-weight-bold"><i class="fas fa-check-circle"></i> Toàn quyền</td>
+                                <td class="text-center text-success font-weight-bold"><i class="fas fa-check-circle"></i> Toàn quyền</td>
+                            </tr>
+                            <tr>
+                                <td class="font-weight-bold text-gray-800">2. Đóng góp / Chia sẻ tài liệu mới</td>
+                                <td class="text-center text-success font-weight-bold"><i class="fas fa-check-circle"></i> Đăng trực tiếp</td>
+                                <td class="text-center text-success font-weight-bold"><i class="fas fa-check-circle"></i> Đăng trực tiếp</td>
+                                <td class="text-center text-primary font-weight-bold"><i class="fas fa-clock"></i> Gửi chờ duyệt</td>
+                            </tr>
+                            <tr>
+                                <td class="font-weight-bold text-gray-800">3. Quản lý Danh mục, Tài liệu &amp; Bài viết</td>
+                                <td class="text-center text-success font-weight-bold"><i class="fas fa-check-circle"></i> Thêm / Sửa / Xóa</td>
+                                <td class="text-center text-success font-weight-bold"><i class="fas fa-check-circle"></i> Thêm / Sửa / Duyệt</td>
+                                <td class="text-center text-danger"><i class="fas fa-times-circle"></i> Không có quyền</td>
+                            </tr>
+                            <tr>
+                                <td class="font-weight-bold text-gray-800">4. Xem thống kê &amp; báo cáo lượt tải</td>
+                                <td class="text-center text-success font-weight-bold"><i class="fas fa-check-circle"></i> Toàn hệ thống</td>
+                                <td class="text-center text-success font-weight-bold"><i class="fas fa-check-circle"></i> Học liệu phụ trách</td>
+                                <td class="text-center text-danger"><i class="fas fa-times-circle"></i> Không có quyền</td>
+                            </tr>
+                            <tr>
+                                <td class="font-weight-bold text-gray-800">5. Quản lý Tài khoản, Phân quyền &amp; Menu</td>
+                                <td class="text-center text-success font-weight-bold"><i class="fas fa-check-circle"></i> Toàn quyền</td>
+                                <td class="text-center text-danger"><i class="fas fa-times-circle"></i> Không có quyền</td>
+                                <td class="text-center text-danger"><i class="fas fa-times-circle"></i> Không có quyền</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            // Chuyển đổi Tab
+            const tabBtns = document.querySelectorAll('.vud-tab-btn');
+            tabBtns.forEach(btn => {
+                btn.addEventListener('click', function () {
+                    tabBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    const targetId = this.getAttribute('data-target');
+                    document.getElementById('tabAccounts').style.display = targetId === 'tabAccounts' ? 'block' : 'none';
+                    document.getElementById('tabMatrix').style.display = targetId === 'tabMatrix' ? 'block' : 'none';
+                });
+            });
+
+            // Bộ lọc danh sách tài khoản
+            const searchInput = document.getElementById('accountSearchInput');
+            const roleSelect = document.getElementById('accountRoleFilter');
+            const statusSelect = document.getElementById('accountStatusFilter');
+            const resetBtn = document.getElementById('resetAccountFilterBtn');
+            const summaryEl = document.getElementById('accountFilterSummary');
+            const rows = Array.from(document.querySelectorAll('#accountTable tbody tr.vud-acc-row'));
+
+            if (!rows.length) return;
+
+            function applyFilters() {
+                const keyword = (searchInput?.value || '').toLowerCase().trim();
+                const selectedRole = (roleSelect?.value || 'all').toLowerCase().trim();
+                const selectedStatus = (statusSelect?.value || 'all').toLowerCase().trim();
+                let visibleCount = 0;
+
+                rows.forEach(row => {
+                    const textMatch = !keyword || row.innerText.toLowerCase().includes(keyword);
+                    const rowRole = (row.getAttribute('data-role') || '').toLowerCase();
+                    const rowStatus = (row.getAttribute('data-status') || '').toLowerCase();
+
+                    const roleMatch = selectedRole === 'all' || rowRole === selectedRole;
+                    const statusMatch = selectedStatus === 'all' || rowStatus === selectedStatus;
+
+                    const isVisible = textMatch && roleMatch && statusMatch;
+                    row.style.display = isVisible ? '' : 'none';
+                    if (isVisible) visibleCount++;
+                });
+
+                if (summaryEl) {
+                    const hasFilter = Boolean(keyword) || selectedRole !== 'all' || selectedStatus !== 'all';
+                    summaryEl.textContent = hasFilter
+                        ? `Đang hiển thị ${visibleCount} / ${rows.length} tài khoản phù hợp`
+                        : `Hiển thị ${rows.length} tài khoản`;
+                }
+            }
+
+            searchInput?.addEventListener('keyup', applyFilters);
+            roleSelect?.addEventListener('change', applyFilters);
+            statusSelect?.addEventListener('change', applyFilters);
+
+            resetBtn?.addEventListener('click', function () {
+                if (searchInput) searchInput.value = '';
+                if (roleSelect) roleSelect.value = 'all';
+                if (statusSelect) statusSelect.value = 'all';
+                applyFilters();
+            });
+        })();
+    </script>
+}

@@ -1,85 +1,300 @@
 @model NewBiz.Areas.Admin.Models.AdminMenu
 
 @{
-    ViewData["Title"] = "Thêm mới Menu";
+    ViewData["Title"] = "Thêm mới Menu - VinhUni Docs";
     Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
 }
 
-<main id="main" class="main container-fluid">
-    <div class="pagetitle">
-        <h2>Thêm mới Menu hệ thống</h2>
+<style>
+    .vud-menuform-hero {
+        background: linear-gradient(135deg, #0f294a 0%, #1e3a8a 58%, #2563eb 100%);
+        color: #ffffff;
+        border-radius: 16px;
+        padding: 20px 24px;
+        margin-bottom: 22px;
+        box-shadow: 0 10px 24px rgba(15, 41, 74, 0.14);
+    }
+
+    .vud-menuform-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        border-radius: 999px;
+        padding: 4px 12px;
+        font-size: 0.73rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        margin-bottom: 8px;
+    }
+
+    .vud-menuform-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+        overflow: hidden;
+    }
+
+    .vud-menuform-header {
+        padding: 15px 22px;
+        border-bottom: 1px solid #eef2f6;
+        background: #ffffff;
+    }
+
+    .vud-menuform-control {
+        border-radius: 10px !important;
+        border-color: #cbd5e1;
+    }
+
+    .vud-menuform-control:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.14);
+    }
+
+    .vud-menu-guide {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 16px 18px;
+    }
+
+    .vud-icon-box {
+        width: 42px;
+        height: 38px;
+        border-radius: 10px;
+        background: #eff6ff;
+        color: #1d4ed8;
+        border: 1px solid #bfdbfe;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+    }
+</style>
+
+<div class="container-fluid">
+    <!-- Banner đầu trang -->
+    <div class="vud-menuform-hero">
+        <div class="row align-items-center">
+            <div class="col-lg-8 mb-3 mb-lg-0">
+                <div class="vud-menuform-pill">
+                    <i class="fas fa-plus-square"></i>
+                    <span>CẤU HÌNH ĐIỀU HƯỚNG &bull; VINHUNI DOCS</span>
+                </div>
+                <h1 class="h4 font-weight-bold text-white mb-1">Thêm Mới Menu Hệ Thống</h1>
+                <p class="mb-0 small" style="color: rgba(255,255,255,0.85);">
+                    Khai báo mục menu mới, cấp bậc hiển thị, route MVC hoặc đường dẫn đích cho khu vực quản trị.
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-right">
+                <a asp-area="Admin" asp-controller="Menu" asp-action="Index"
+                   class="btn btn-light text-primary font-weight-bold px-3 py-2 shadow-sm"
+                   style="border-radius: 999px;">
+                    <i class="fas fa-arrow-left mr-1"></i> Quay lại danh sách
+                </a>
+            </div>
+        </div>
     </div>
 
-    <div class="card shadow p-5">
-        <form asp-action="Create" method="post">
-            <div class="form-row">
-                <div class="form-group col-md-6 mb-3">
-                    <label>Tên Menu</label>
-                    <input asp-for="ItemName" class="form-control" placeholder="Nhập tên menu..." required />
-                    <span asp-validation-for="ItemName" class="text-danger"></span>
+    <div class="row">
+        <!-- Form chính -->
+        <div class="col-lg-8 mb-4">
+            <div class="vud-menuform-card">
+                <div class="vud-menuform-header">
+                    <h6 class="m-0 font-weight-bold text-gray-900">
+                        <i class="fas fa-sliders-h text-primary mr-2"></i>Thông Tin Cấu Hình Menu
+                    </h6>
                 </div>
 
-                <div class="form-group col-md-6 mb-3">
-                    <label>Cấp độ (Levels)</label>
-                    <select asp-for="ItemLevel" class="form-control">
-                        <option value="1">1</option>
-                        <option value="2">2</option>
-                    </select>
+                <div class="p-4">
+                    <form asp-area="Admin" asp-controller="Menu" asp-action="Create" method="post">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                        <!-- Nhóm 1: Tên & Phân cấp -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="ItemName" class="font-weight-bold text-gray-800 small">
+                                        Tên Menu <span class="text-danger">*</span>
+                                    </label>
+                                    <input asp-for="ItemName"
+                                           class="form-control vud-menuform-control"
+                                           placeholder="Ví dụ: Quản lý Tài liệu, Báo cáo thống kê..."
+                                           required />
+                                    <span asp-validation-for="ItemName" class="text-danger small"></span>
+                                </div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <div class="form-group mb-3">
+                                    <label asp-for="ItemLevel" class="font-weight-bold text-gray-800 small">
+                                        Cấp độ (Levels)
+                                    </label>
+                                    <select asp-for="ItemLevel" class="form-control vud-menuform-control">
+                                        <option value="1" selected>Level 1 (Menu chính)</option>
+                                        <option value="2">Level 2 (Menu con)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <div class="form-group mb-3">
+                                    <label asp-for="ItemOrder" class="font-weight-bold text-gray-800 small">
+                                        Thứ tự (Order)
+                                    </label>
+                                    <input asp-for="ItemOrder"
+                                           type="number"
+                                           min="0"
+                                           value="0"
+                                           class="form-control vud-menuform-control" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Nhóm 2: Menu cha & Link đích -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="ParentLevel" class="font-weight-bold text-gray-800 small">
+                                        Menu cha (ParentID)
+                                    </label>
+                                    <select asp-for="ParentLevel"
+                                            class="form-control vud-menuform-control"
+                                            asp-items="ViewBag.mnList"></select>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="ItemTarget" class="font-weight-bold text-gray-800 small">
+                                        Đường dẫn trực tiếp (Link / Target)
+                                    </label>
+                                    <input asp-for="ItemTarget"
+                                           class="form-control vud-menuform-control"
+                                           placeholder="Tùy chọn: /Admin/Document hoặc https://..." />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Nhóm 3: Định tuyến Area / Controller / Action -->
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group mb-3">
+                                    <label asp-for="AreaName" class="font-weight-bold text-gray-800 small">
+                                        Khu vực (AreaName)
+                                    </label>
+                                    <input asp-for="AreaName"
+                                           value="Admin"
+                                           class="form-control vud-menuform-control" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="form-group mb-3">
+                                    <label asp-for="ControllerName" class="font-weight-bold text-gray-800 small">
+                                        Controller Name
+                                    </label>
+                                    <input asp-for="ControllerName"
+                                           class="form-control vud-menuform-control"
+                                           placeholder="Ví dụ: Document, Category..." />
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="form-group mb-3">
+                                    <label asp-for="ActionName" class="font-weight-bold text-gray-800 small">
+                                        Action Name
+                                    </label>
+                                    <input asp-for="ActionName"
+                                           value="Index"
+                                           class="form-control vud-menuform-control" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Nhóm 4: Icon & Trạng thái -->
+                        <div class="row align-items-center">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="Icon" class="font-weight-bold text-gray-800 small">
+                                        Icon (FontAwesome)
+                                    </label>
+                                    <div class="d-flex align-items-center" style="gap: 10px;">
+                                        <span class="vud-icon-box flex-shrink-0">
+                                            <i id="createIconPreview" class="fas fa-folder"></i>
+                                        </span>
+                                        <input asp-for="Icon"
+                                               id="createIconInput"
+                                               class="form-control vud-menuform-control"
+                                               placeholder="Ví dụ: fas fa-fw fa-folder" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group mb-3 pt-md-3">
+                                    <div class="custom-control custom-checkbox">
+                                        <input asp-for="IsActive" class="custom-control-input" id="chkMenuCreateActive" type="checkbox" checked />
+                                        <label class="custom-control-label font-weight-bold small text-gray-800" for="chkMenuCreateActive">
+                                            Hiển thị menu trên hệ thống
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end align-items-center border-top pt-3 mt-2" style="gap: 10px;">
+                            <a asp-area="Admin" asp-controller="Menu" asp-action="Index"
+                               class="btn btn-light border font-weight-bold px-4 py-2 text-gray-700"
+                               style="border-radius: 999px;">
+                                <i class="fas fa-arrow-left mr-1"></i> Quay lại
+                            </a>
+                            <button type="submit"
+                                    class="btn btn-primary font-weight-bold px-4 py-2 shadow-sm"
+                                    style="border-radius: 999px;">
+                                <i class="fas fa-save mr-1"></i> Lưu thông tin
+                            </button>
+                        </div>
+                    </form>
                 </div>
             </div>
+        </div>
 
-            <div class="form-row">
-                <div class="form-group col-md-6 mb-3">
-                    <label>Menu cha (ParentID)</label>
-                    <select asp-for="ParentLevel" class="form-control" asp-items="ViewBag.mnList"></select>
-                </div>
-
-                <div class="form-group col-md-6 mb-3">
-                    <label>Đường dẫn (Link)</label>
-                    <input asp-for="ItemTarget" class="form-control" placeholder="Nhập đường dẫn..." />
-                </div>
+        <!-- Cột hướng dẫn -->
+        <div class="col-lg-4 mb-4">
+            <div class="vud-menu-guide">
+                <h6 class="font-weight-bold text-gray-900 mb-2">
+                    <i class="fas fa-info-circle text-primary mr-2"></i>Quy Tắc Cấu Hình Menu
+                </h6>
+                <ul class="pl-3 mb-0 small text-secondary" style="line-height: 1.7;">
+                    <li class="mb-2"><strong>Level 1</strong> dành cho các nhóm chức năng chính; <strong>Level 2</strong> dùng cho mục con trực thuộc một menu cha.</li>
+                    <li class="mb-2">Ưu tiên khai báo đúng <strong>AreaName</strong>, <strong>ControllerName</strong> và <strong>ActionName</strong> để điều hướng MVC ổn định khi đổi port hoặc môi trường.</li>
+                    <li>Số <strong>Thứ tự</strong> càng nhỏ càng được sắp xếp lên trên trong danh sách điều hướng.</li>
+                </ul>
             </div>
-
-            <div class="form-row">
-                <div class="form-group col-md-6 mb-3">
-                    <label>Thứ tự (Order)</label>
-                    <input asp-for="ItemOrder" class="form-control" value="0" />
-                </div>
-
-                <div class="form-group col-md-6 mb-3">
-                    <label>Khu vực (AreaName)</label>
-                    <input asp-for="AreaName" class="form-control" value="Admin" />
-                </div>
-            </div>
-
-            <div class="form-row">
-                <div class="form-group col-md-4 mb-3">
-                    <label>Controller Name</label>
-                    <input asp-for="ControllerName" class="form-control" />
-                </div>
-
-                <div class="form-group col-md-4 mb-3">
-                    <label>Action Name</label>
-                    <input asp-for="ActionName" class="form-control" value="Index" />
-                </div>
-
-                <div class="form-group col-md-4 mb-3">
-                    <label>Icon (FontAwesome)</label>
-                    <input asp-for="Icon" class="form-control" placeholder="fas fa-fw fa-folder" />
-                </div>
-            </div>
-
-            <div class="form-group form-check mb-3">
-                <input asp-for="IsActive" class="form-check-input" type="checkbox" checked />
-                <label class="form-check-label">Hiển thị</label>
-            </div>
-
-            <a asp-action="Index" class="btn btn-warning btn-lg mr-2">
-                <i class="fas fa-arrow-left"></i> Quay lại
-            </a>
-            <button type="submit" class="btn btn-primary btn-lg">
-                <i class="fas fa-save"></i> Lưu thông tin
-            </button>
-        </form>
+        </div>
     </div>
-</main>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        (function () {
+            const iconInput = document.getElementById('createIconInput');
+            const preview = document.getElementById('createIconPreview');
+            if (!iconInput || !preview) return;
+
+            function syncIcon() {
+                const cls = (iconInput.value || '').trim();
+                preview.className = cls || 'fas fa-folder';
+            }
+
+            iconInput.addEventListener('input', syncIcon);
+            iconInput.addEventListener('change', syncIcon);
+            syncIcon();
+        })();
+    </script>
+}

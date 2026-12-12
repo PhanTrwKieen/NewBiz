@@ -1,68 +1,387 @@
 @model IEnumerable<NewBiz.Areas.Admin.Models.AdminMenu>
 
 @{
-    ViewData["Title"] = "Quản lý Menu";
+    ViewData["Title"] = "Quản lý Menu - VinhUni Docs";
     Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+
+    var menuList = Model?.OrderBy(m => m.ItemOrder ?? 0).ThenBy(m => m.AdminMenuID).ToList()
+                   ?? new List<NewBiz.Areas.Admin.Models.AdminMenu>();
+    int totalMenus = menuList.Count;
+    int activeMenus = menuList.Count(m => m.IsActive);
+    int level1Menus = menuList.Count(m => m.ItemLevel == 1);
 }
 
-<div class="container-fluid">
-    <!-- Page Heading -->
-    <div class="d-sm-flex align-items-center justify-content-between mb-4">
-        <h1 class="h3 mb-0 text-gray-800">Danh sách chức năng hệ thống</h1>
-        <a asp-action="Create" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm">
-            <i class="fas fa-plus fa-sm text-white-50"></i> Thêm mới menu
-        </a>
-    </div>
+<style>
+    .vud-menu-hero {
+        background: linear-gradient(135deg, #0f294a 0%, #1e3a8a 58%, #2563eb 100%);
+        color: #ffffff;
+        border-radius: 16px;
+        padding: 20px 24px;
+        margin-bottom: 22px;
+        box-shadow: 0 10px 24px rgba(15, 41, 74, 0.14);
+    }
 
-    <!-- DataTales Table -->
-    <div class="card shadow mb-4">
-        <div class="card-header py-3">
-            <h6 class="m-0 font-weight-bold text-primary">Bảng dữ liệu Menu Admin</h6>
-        </div>
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
-                    <thead>
-                        <tr>
-                            <th class="text-center">#</th>
-                            <th>Tên Menu</th>
-                            <th class="text-center">Level</th>
-                            <th class="text-center">Parent ID</th>
-                            <th class="text-center">Thứ tự</th>
-                            <th class="text-center">Trạng thái</th>
-                            <th class="text-center">Chức năng</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @if (Model != null)
-                        {
-                            int i = 1;
-                            foreach (var item in Model)
-                            {
-                                <tr>
-                                    <td class="text-center">@i</td>
-                                    <td>@item.ItemName</td>
-                                    <td class="text-center">@item.ItemLevel</td>
-                                    <td class="text-center">@item.ParentLevel</td>
-                                    <td class="text-center">@item.ItemOrder</td>
-                                    <td class="text-center">
-                                        @(item.IsActive == true ? "Hiển thị" : "Ẩn")
-                                    </td>
-                                    <td class="text-center">
-                                        <a asp-action="Edit" asp-route-id="@item.AdminMenuID" class="btn btn-primary btn-sm" title="Sửa">
-                                            <i class="fas fa-edit"></i>
-                                        </a>
-                                        <a asp-action="Delete" asp-route-id="@item.AdminMenuID" class="btn btn-danger btn-sm" title="Xóa">
-                                            <i class="fas fa-trash"></i>
-                                        </a>
-                                    </td>
-                                </tr>
-                                i++;
-                            }
-                        }
-                    </tbody>
-                </table>
+    .vud-menu-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        border-radius: 999px;
+        padding: 4px 12px;
+        font-size: 0.73rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        margin-bottom: 8px;
+    }
+
+    .vud-menu-kpi {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 16px 18px;
+        height: 100%;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .vud-menu-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 11px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.05rem;
+        flex-shrink: 0;
+    }
+
+    .vud-menu-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+        overflow: hidden;
+    }
+
+    .vud-menu-active {
+        background: #dcfce7;
+        color: #15803d;
+        border-radius: 999px;
+        padding: 4px 11px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .vud-menu-hidden {
+        background: #f1f5f9;
+        color: #475569;
+        border-radius: 999px;
+        padding: 4px 11px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .vud-route-code {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+        padding: 2px 7px;
+        font-size: 0.75rem;
+        color: #1e3a8a;
+    }
+</style>
+
+<div class="container-fluid">
+    <!-- Banner đầu trang -->
+    <div class="vud-menu-hero">
+        <div class="row align-items-center">
+            <div class="col-lg-8 mb-3 mb-lg-0">
+                <div class="vud-menu-pill">
+                    <i class="fas fa-sitemap"></i>
+                    <span>ĐIỀU HƯỚNG HỆ THỐNG &bull; VINHUNI DOCS</span>
+                </div>
+                <h1 class="h4 font-weight-bold text-white mb-1">Quản Lý Menu Hệ Thống</h1>
+                <p class="mb-0 small" style="color: rgba(255,255,255,0.85);">
+                    Cấu hình cấu trúc điều hướng, cấp bậc menu, thứ tự hiển thị và trạng thái hoạt động của khu vực quản trị.
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-right">
+                <a asp-area="Admin" asp-controller="Menu" asp-action="Create"
+                   class="btn btn-light text-primary font-weight-bold px-3 py-2 shadow-sm"
+                   style="border-radius: 999px;">
+                    <i class="fas fa-plus-circle mr-1"></i> Thêm mới menu
+                </a>
             </div>
         </div>
     </div>
+
+    <!-- 3 Thẻ thống kê nhanh -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3 mb-md-0">
+            <div class="vud-menu-kpi">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Tổng số menu</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-900">@totalMenus mục</div>
+                        <div class="text-muted mt-1" style="font-size: 0.74rem;">Lưu trữ trong bảng điều hướng</div>
+                    </div>
+                    <div class="vud-menu-icon" style="background: #eff6ff; color: #1d4ed8;">
+                        <i class="fas fa-sitemap"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3 mb-md-0">
+            <div class="vud-menu-kpi">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Đang hiển thị</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-900">@activeMenus mục</div>
+                        <div class="text-success mt-1" style="font-size: 0.74rem; font-weight: 600;">Đang kích hoạt trên thanh menu</div>
+                    </div>
+                    <div class="vud-menu-icon" style="background: #ecfdf5; color: #059669;">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="vud-menu-kpi">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Menu cấp 1</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-900">@level1Menus mục</div>
+                        <div class="text-muted mt-1" style="font-size: 0.74rem;">Nhóm chức năng gốc trên hệ thống</div>
+                    </div>
+                    <div class="vud-menu-icon" style="background: #ecfeff; color: #0891b2;">
+                        <i class="fas fa-layer-group"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bảng dữ liệu Menu Admin -->
+    <div class="vud-menu-card mb-4">
+        <div class="bg-white px-4 py-3 border-bottom d-flex flex-column flex-lg-row justify-content-between align-items-lg-center">
+            <div class="mb-2 mb-lg-0">
+                <h6 class="m-0 font-weight-bold text-gray-900">
+                    <i class="fas fa-table text-primary mr-2"></i>Danh Sách Chức Năng Trong Hệ Thống
+                </h6>
+                <small class="text-muted" id="menuFilterSummary">Hiển thị @totalMenus mục điều hướng</small>
+            </div>
+
+            <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center" style="gap: 8px;">
+                <select id="menuLevelFilter" class="form-control form-control-sm" style="min-width: 135px;">
+                    <option value="all">-- Tất cả cấp --</option>
+                    <option value="1">Level 1</option>
+                    <option value="2">Level 2</option>
+                </select>
+
+                <select id="menuStatusFilter" class="form-control form-control-sm" style="min-width: 150px;">
+                    <option value="all">-- Tất cả trạng thái --</option>
+                    <option value="active">Hiển thị</option>
+                    <option value="hidden">Ẩn</option>
+                </select>
+
+                <div class="input-group input-group-sm" style="min-width: 230px;">
+                    <div class="input-group-prepend">
+                        <span class="input-group-text bg-light border-right-0">
+                            <i class="fas fa-search text-muted"></i>
+                        </span>
+                    </div>
+                    <input type="text" id="menuSearchInput" class="form-control border-left-0"
+                           placeholder="Tìm tên menu, controller...">
+                </div>
+
+                <button type="button" id="resetMenuFilterBtn" class="btn btn-outline-secondary btn-sm px-2" title="Đặt lại bộ lọc">
+                    <i class="fas fa-redo"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover mb-0" id="menuTable" width="100%" cellspacing="0">
+                <thead class="bg-light text-secondary small text-uppercase">
+                    <tr>
+                        <th style="width: 55px;" class="text-center border-top-0">#</th>
+                        <th class="border-top-0">Tên Menu</th>
+                        <th style="width: 200px;" class="border-top-0">Route / Đích</th>
+                        <th style="width: 95px;" class="text-center border-top-0">Cấp</th>
+                        <th style="width: 95px;" class="text-center border-top-0">Parent ID</th>
+                        <th style="width: 90px;" class="text-center border-top-0">Thứ tự</th>
+                        <th style="width: 120px;" class="text-center border-top-0">Trạng thái</th>
+                        <th style="width: 155px;" class="text-center border-top-0">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (menuList.Any())
+                    {
+                        int stt = 1;
+                        foreach (var item in menuList)
+                        {
+                            int levelVal = item.ItemLevel ?? 1;
+                            bool isLevel2 = levelVal == 2;
+
+                            <tr class="vud-menu-row @(item.IsActive ? "" : "text-muted bg-light")"
+                                data-level="@levelVal"
+                                data-status="@(item.IsActive ? "active" : "hidden")">
+                                <td class="text-center align-middle text-muted font-weight-bold">@stt</td>
+                                <td class="align-middle">
+                                    <div class="d-flex align-items-center @(isLevel2 ? "pl-4" : "")">
+                                        @if (isLevel2)
+                                        {
+                                            <i class="fas fa-level-up-alt fa-rotate-90 text-muted mr-2 small"></i>
+                                        }
+                                        @if (!string.IsNullOrWhiteSpace(item.Icon))
+                                        {
+                                            <i class="@item.Icon text-primary mr-2"></i>
+                                        }
+                                        <span class="@(isLevel2 ? "font-weight-normal text-gray-800" : "font-weight-bold text-gray-900")">
+                                            @item.ItemName
+                                        </span>
+                                    </div>
+                                </td>
+                                <td class="align-middle small">
+                                    @if (!string.IsNullOrWhiteSpace(item.ControllerName) || !string.IsNullOrWhiteSpace(item.ActionName))
+                                    {
+                                        <code class="vud-route-code">@(item.AreaName ?? "Admin")/@(item.ControllerName ?? "Home")/@(item.ActionName ?? "Index")</code>
+                                    }
+                                    else if (!string.IsNullOrWhiteSpace(item.ItemTarget))
+                                    {
+                                        <span class="text-truncate d-inline-block text-secondary" style="max-width: 185px;" title="@item.ItemTarget">
+                                            @item.ItemTarget
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td class="text-center align-middle">
+                                    <span class="badge @(isLevel2 ? "badge-light border text-secondary" : "badge-info") px-2 py-1">
+                                        Level @levelVal
+                                    </span>
+                                </td>
+                                <td class="text-center align-middle text-muted font-weight-bold">
+                                    @(item.ParentLevel ?? 0)
+                                </td>
+                                <td class="text-center align-middle font-weight-bold text-gray-900">
+                                    @(item.ItemOrder ?? 0)
+                                </td>
+                                <td class="text-center align-middle">
+                                    @if (item.IsActive)
+                                    {
+                                        <span class="vud-menu-active">
+                                            <i class="fas fa-check-circle"></i> Hiển thị
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="vud-menu-hidden">
+                                            <i class="fas fa-eye-slash"></i> Ẩn
+                                        </span>
+                                    }
+                                </td>
+                                <td class="text-center align-middle text-nowrap">
+                                    <a asp-area="Admin"
+                                       asp-controller="Menu"
+                                       asp-action="Edit"
+                                       asp-route-id="@item.AdminMenuID"
+                                       class="btn btn-warning btn-sm font-weight-bold px-2 mr-1"
+                                       title="Chỉnh sửa menu">
+                                        <i class="fas fa-edit"></i> Sửa
+                                    </a>
+                                    <a asp-area="Admin"
+                                       asp-controller="Menu"
+                                       asp-action="Delete"
+                                       asp-route-id="@item.AdminMenuID"
+                                       class="btn btn-danger btn-sm font-weight-bold px-2"
+                                       title="Xóa menu">
+                                        <i class="fas fa-trash-alt"></i> Xóa
+                                    </a>
+                                </td>
+                            </tr>
+                            stt++;
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center py-5 text-muted">
+                                <i class="fas fa-bars fa-2x mb-2 d-block text-gray-400"></i>
+                                <div class="font-weight-bold text-gray-700 mb-1">Chưa có menu nào trong bảng <code>tblAdminMenu</code></div>
+                                <div class="small mb-3">Nhấn <strong>Thêm mới menu</strong> để tạo mục điều hướng đầu tiên.</div>
+                                <a asp-area="Admin" asp-controller="Menu" asp-action="Create" class="btn btn-primary btn-sm px-3 font-weight-bold">
+                                    <i class="fas fa-plus mr-1"></i> Thêm mới menu
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const searchInput = document.getElementById('menuSearchInput');
+            const levelSelect = document.getElementById('menuLevelFilter');
+            const statusSelect = document.getElementById('menuStatusFilter');
+            const resetBtn = document.getElementById('resetMenuFilterBtn');
+            const summaryEl = document.getElementById('menuFilterSummary');
+            const rows = Array.from(document.querySelectorAll('#menuTable tbody tr.vud-menu-row'));
+
+            if (!rows.length) return;
+
+            function applyMenuFilters() {
+                const keyword = (searchInput?.value || '').toLowerCase().trim();
+                const selectedLevel = (levelSelect?.value || 'all').toLowerCase().trim();
+                const selectedStatus = (statusSelect?.value || 'all').toLowerCase().trim();
+                let visibleCount = 0;
+
+                rows.forEach(row => {
+                    const textMatch = !keyword || row.innerText.toLowerCase().includes(keyword);
+                    const rowLevel = (row.getAttribute('data-level') || '').toLowerCase();
+                    const rowStatus = (row.getAttribute('data-status') || '').toLowerCase();
+
+                    const levelMatch = selectedLevel === 'all' || rowLevel === selectedLevel;
+                    const statusMatch = selectedStatus === 'all' || rowStatus === selectedStatus;
+
+                    const isVisible = textMatch && levelMatch && statusMatch;
+                    row.style.display = isVisible ? '' : 'none';
+                    if (isVisible) visibleCount++;
+                });
+
+                if (summaryEl) {
+                    const hasFilter = Boolean(keyword) || selectedLevel !== 'all' || selectedStatus !== 'all';
+                    summaryEl.textContent = hasFilter
+                        ? `Đang hiển thị ${visibleCount} / ${rows.length} mục điều hướng phù hợp bộ lọc`
+                        : `Hiển thị ${rows.length} mục điều hướng`;
+                }
+            }
+
+            searchInput?.addEventListener('keyup', applyMenuFilters);
+            searchInput?.addEventListener('change', applyMenuFilters);
+            levelSelect?.addEventListener('change', applyMenuFilters);
+            statusSelect?.addEventListener('change', applyMenuFilters);
+
+            resetBtn?.addEventListener('click', function () {
+                if (searchInput) searchInput.value = '';
+                if (levelSelect) levelSelect.value = 'all';
+                if (statusSelect) statusSelect.value = 'all';
+                applyMenuFilters();
+            });
+        })();
+    </script>
+}

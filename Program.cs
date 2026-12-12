@@ -5,15 +5,14 @@ using NewBiz.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Cấu hình kết nối SQL Server
+// 1. Cấu hình kết nối SQL Server
 var connection = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<DataContext>(options => options.UseSqlServer(connection));
 
-// Add services to the container.
 builder.Services.AddControllersWithViews();
 
-// Cấu hình Authentication với Cookie Scheme mặc định + Google OAuth
-builder.Services.AddAuthentication(options =>
+// 2. Cấu hình Authentication (Cookie + Google OAuth nếu đã cấu hình khóa thật)
+var authBuilder = builder.Services.AddAuthentication(options =>
 {
     options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
     options.DefaultChallengeScheme = CookieAuthenticationDefaults.AuthenticationScheme;
@@ -22,16 +21,24 @@ builder.Services.AddAuthentication(options =>
 {
     options.LoginPath = "/Admin/Login";
     options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
-})
-.AddGoogle(options =>
-{
-    IConfigurationSection googleAuthNSection = builder.Configuration.GetSection("Authentication:Google");
-    options.ClientId = googleAuthNSection["ClientId"]!;
-    options.ClientSecret = googleAuthNSection["ClientSecret"]!;
-    options.CallbackPath = "/signin-google";
 });
 
-// Thêm dịch vụ phân phối Session
+var googleSection = builder.Configuration.GetSection("Authentication:Google");
+var googleClientId = googleSection["ClientId"];
+var googleClientSecret = googleSection["ClientSecret"];
+if (!string.IsNullOrWhiteSpace(googleClientId)
+    && !string.IsNullOrWhiteSpace(googleClientSecret)
+    && !googleClientId.StartsWith("YOUR_", StringComparison.OrdinalIgnoreCase))
+{
+    authBuilder.AddGoogle(options =>
+    {
+        options.ClientId = googleClientId;
+        options.ClientSecret = googleClientSecret;
+        options.CallbackPath = "/signin-google";
+    });
+}
+
+// 3. Cấu hình Session
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
 {
@@ -42,7 +49,6 @@ builder.Services.AddSession(options =>
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -51,30 +57,26 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-// KÍCH HOẠT SESSION MIDDLEWARE TẠI ĐÂY
-app.UseSession();
-
-app.UseRouting();
-
-// Bắt buộc kích hoạt Authentication trước Authorization
-app.UseAuthentication();
-app.UseAuthorization();
-
+// Phục vụ tệp tĩnh trước Session để tối ưu hiệu năng
 app.UseStaticFiles();
 app.MapStaticAssets();
 
-// Tự động kiểm tra và tạo thư mục uploads nếu chưa tồn tại trên ổ cứng
 string uploadsPath = Path.Combine(builder.Environment.WebRootPath, "uploads");
 if (!Directory.Exists(uploadsPath))
 {
     Directory.CreateDirectory(uploadsPath);
 }
 
-app.UseStaticFiles(new StaticFileOptions()
+app.UseStaticFiles(new StaticFileOptions
 {
     FileProvider = new PhysicalFileProvider(uploadsPath),
     RequestPath = "/files"
 });
+
+app.UseRouting();
+app.UseSession();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapControllerRoute(
     name: "areas",

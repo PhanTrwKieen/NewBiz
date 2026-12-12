@@ -3,82 +3,372 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<main class="main">
+<style>
+    .vud-contact-hero {
+        background: linear-gradient(135deg, #0f294a 0%, #1e3a8a 52%, #1d4ed8 100%) !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
 
-    <!-- Page Title / Banner Tiêu Đề -->
-    <div class="page-title dark-background py-5" style="background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%);">
-      <div class="container text-center py-4">
-        <h1 class="text-white fw-bold display-5 mb-2">Liên Hệ & Đóng Góp</h1>
-        <p class="text-white-50 mb-0">Gửi ý kiến đóng góp hoặc yêu cầu bổ sung tài liệu môn học về cho chúng tôi</p>
-      </div>
-    </div><!-- End Page Title -->
+    .vud-contact-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.26);
+        color: #ffffff;
+        padding: 6px 16px;
+        border-radius: 999px;
+        font-size: 0.82rem;
+        font-weight: 600;
+    }
 
-    <!-- Contact Section -->
-    <section class="contact section py-5">
-      <div class="container" data-aos="fade" data-aos-delay="100">
-        <div class="row gy-4">
-          <div class="col-lg-4">
-            <div class="info-item d-flex mb-3">
-              <i class="bi bi-geo-alt flex-shrink-0 fs-4 text-primary me-3"></i>
-              <div>
-                <h5 class="fw-bold mb-1">Địa chỉ</h5>
-                <p class="text-muted mb-0">Khoa CNTT, Đại học Vinh - 182 Lê Duẩn, TP. Vinh, Nghệ An</p>
-              </div>
+    .vud-channel-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        padding: 20px;
+        transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .vud-channel-card:hover {
+        transform: translateY(-2px);
+        border-color: #bfdbfe;
+        box-shadow: 0 12px 24px rgba(15, 41, 74, 0.06);
+    }
+
+    .vud-channel-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: #eff6ff;
+        color: #1d4ed8;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.15rem;
+        flex-shrink: 0;
+    }
+
+    .vud-form-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 20px;
+        box-shadow: 0 14px 34px rgba(15, 23, 42, 0.05);
+    }
+
+    .vud-preset-btn {
+        border: 1px solid #cbd5e1;
+        background: #f8fafc;
+        color: #334155;
+        font-size: 0.8rem;
+        font-weight: 600;
+        padding: 6px 13px;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: all 0.16s ease;
+    }
+
+    .vud-preset-btn:hover,
+    .vud-preset-btn.active {
+        background: #1d4ed8;
+        border-color: #1d4ed8;
+        color: #ffffff;
+    }
+
+    .vud-input {
+        border: 1.5px solid #cbd5e1;
+        border-radius: 12px;
+        padding: 11px 14px;
+        font-size: 0.94rem;
+        transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .vud-input:focus {
+        border-color: #1d4ed8;
+        box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.12);
+    }
+
+    .vud-submit-btn {
+        background: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%);
+        border: none;
+        border-radius: 999px;
+        padding: 11px 28px;
+        font-weight: 700;
+        box-shadow: 0 10px 20px rgba(29, 78, 216, 0.2);
+        transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .vud-submit-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 14px 24px rgba(29, 78, 216, 0.26);
+    }
+</style>
+
+<main class="main bg-light">
+
+    <!-- Banner tiêu đề -->
+    <div class="page-title dark-background vud-contact-hero py-5">
+        <div class="container text-center py-3">
+            <div class="mb-3">
+                <span class="vud-contact-badge">
+                    <i class="bi bi-headset"></i>
+                    <span>KÊNH HỖ TRỢ &amp; TIẾP NHẬN HỌC LIỆU &bull; VINHUNI DOCS</span>
+                </span>
             </div>
-            <div class="info-item d-flex mb-3">
-              <i class="bi bi-telephone flex-shrink-0 fs-4 text-primary me-3"></i>
-              <div>
-                <h5 class="fw-bold mb-1">Điện thoại</h5>
-                <p class="text-muted mb-0">+84 383 855 452</p>
-              </div>
-            </div>
-            <div class="info-item d-flex">
-              <i class="bi bi-envelope flex-shrink-0 fs-4 text-primary me-3"></i>
-              <div>
-                <h5 class="fw-bold mb-1">Email hỗ trợ</h5>
-                <p class="text-muted mb-0">vinhunidocs@gmail.com</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-lg-8">
-            @if (TempData["SuccessMsg"] != null)
-            {
-                <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
-                    <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMsg"]
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            }
-            @if (TempData["ErrorMsg"] != null)
-            {
-                <div class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
-                    <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["ErrorMsg"]
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            }
-
-            <form asp-controller="Home" asp-action="SendContact" method="post" class="p-4 rounded shadow-sm border bg-white">
-              <div class="row gy-3">
-                <div class="col-md-6">
-                  <input type="text" name="name" class="form-control" placeholder="Họ và tên sinh viên" required>
-                </div>
-                <div class="col-md-6">
-                  <input type="email" name="email" class="form-control" placeholder="Email sinh viên (vinhuni@vinhuni.edu.vn)" required>
-                </div>
-                <div class="col-md-12">
-                  <input type="text" name="subject" class="form-control" placeholder="Tên môn học / Tiêu đề yêu cầu">
-                </div>
-                <div class="col-md-12">
-                  <textarea name="message" class="form-control" rows="5" placeholder="Nội dung cần đóng góp hoặc phản hồi về tài liệu..." required></textarea>
-                </div>
-                <div class="col-md-12 text-center">
-                  <button type="submit" class="btn btn-primary px-4 py-2 rounded-pill shadow-sm">Gửi phản hồi</button>
-                </div>
-              </div>
-            </form>
-          </div>
+            <h1 class="text-white fw-bold display-5 mb-2">Liên Hệ &amp; Đóng Góp</h1>
+            <p class="mb-0 mx-auto" style="max-width: 680px; color: rgba(255, 255, 255, 0.85); font-size: 1rem;">
+                Gửi yêu cầu bổ sung tài liệu học phần, báo cáo lỗi tệp tin hoặc đóng góp ý kiến phát triển hệ thống.
+            </p>
         </div>
-      </div>
+    </div>
+
+    <!-- Nội dung chính -->
+    <section class="contact section py-5">
+        <div class="container" data-aos="fade" data-aos-delay="100">
+            <div class="row gy-4 align-items-stretch">
+
+                <!-- Cột trái: Thông tin kênh hỗ trợ & quy trình tiếp nhận -->
+                <div class="col-lg-4 d-flex flex-column gap-3">
+                    <div class="vud-channel-card shadow-sm">
+                        <div class="d-flex align-items-start gap-3">
+                            <div class="vud-channel-icon">
+                                <i class="bi bi-geo-alt-fill"></i>
+                            </div>
+                            <div>
+                                <div class="fw-bold text-dark mb-1">Địa chỉ đơn vị</div>
+                                <p class="text-muted small mb-0 lh-base">
+                                    Khoa CNTT, Trường Đại học Vinh<br />
+                                    182 Lê Duẩn, TP. Vinh, Nghệ An
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="vud-channel-card shadow-sm">
+                        <div class="d-flex align-items-start justify-content-between gap-2">
+                            <div class="d-flex align-items-start gap-3">
+                                <div class="vud-channel-icon">
+                                    <i class="bi bi-telephone-fill"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-bold text-dark mb-1">Điện thoại hỗ trợ</div>
+                                    <a href="tel:+84383855452" class="text-muted small text-decoration-none">+84 383 855 452</a>
+                                </div>
+                            </div>
+                            <button type="button"
+                                    class="btn btn-sm btn-light border rounded-pill px-2 py-1"
+                                    onclick="copyText('+84 383 855 452', this)"
+                                    title="Sao chép số điện thoại">
+                                <i class="bi bi-clipboard"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="vud-channel-card shadow-sm">
+                        <div class="d-flex align-items-start justify-content-between gap-2">
+                            <div class="d-flex align-items-start gap-3">
+                                <div class="vud-channel-icon">
+                                    <i class="bi bi-envelope-fill"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-bold text-dark mb-1">Email tiếp nhận</div>
+                                    <a href="mailto:vinhunidocs@gmail.com" class="text-muted small text-decoration-none">vinhunidocs@gmail.com</a>
+                                </div>
+                            </div>
+                            <button type="button"
+                                    class="btn btn-sm btn-light border rounded-pill px-2 py-1"
+                                    onclick="copyText('vinhunidocs@gmail.com', this)"
+                                    title="Sao chép email">
+                                <i class="bi bi-clipboard"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="vud-channel-card shadow-sm flex-grow-1 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <i class="bi bi-info-circle-fill text-primary"></i>
+                                <span class="fw-bold text-dark small text-uppercase">Cam kết xử lý phản hồi</span>
+                            </div>
+                            <p class="text-muted small mb-3 lh-base">
+                                Tất cả tin nhắn được lưu tập trung vào hệ thống quản trị để kiểm duyệt học liệu, cập nhật tài liệu thiếu và cải thiện chất lượng dịch vụ.
+                            </p>
+                        </div>
+                        <div class="pt-2 border-top d-flex align-items-center justify-content-between small">
+                            <span class="text-muted">Trạng thái tiếp nhận</span>
+                            <span class="badge bg-success-subtle text-success rounded-pill px-3 py-1 fw-semibold">
+                                Đang hoạt động
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cột phải: Biểu mẫu gửi phản hồi & đóng góp -->
+                <div class="col-lg-8">
+                    @if (TempData["SuccessMsg"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show shadow-sm rounded-3 mb-3" role="alert">
+                            <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMsg"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+                    @if (TempData["ErrorMsg"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show shadow-sm rounded-3 mb-3" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["ErrorMsg"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    <div class="vud-form-card p-4 p-md-5 h-100">
+                        <div class="mb-4">
+                            <div class="text-primary fw-bold small text-uppercase mb-1" style="letter-spacing: 0.04em;">
+                                Biểu mẫu liên hệ trực tuyến
+                            </div>
+                            <h2 class="h4 fw-bold text-dark mb-1">Gửi Ý Kiến Đóng Góp Hoặc Yêu Cầu Học Liệu</h2>
+                            <p class="text-muted small mb-0">
+                                Vui lòng cung cấp thông tin chính xác để đội ngũ quản trị hỗ trợ nhanh nhất.
+                            </p>
+                        </div>
+
+                        <!-- Chọn nhanh chủ đề -->
+                        <div class="mb-4">
+                            <div class="small fw-semibold text-secondary mb-2">Chọn nhanh chủ đề yêu cầu:</div>
+                            <div class="d-flex flex-wrap gap-2" id="contactPresets">
+                                <button type="button" class="vud-preset-btn" data-subject="Yêu cầu bổ sung tài liệu học phần">
+                                    Bổ sung tài liệu
+                                </button>
+                                <button type="button" class="vud-preset-btn" data-subject="Đóng góp đề thi & slide ôn tập">
+                                    Đóng góp đề thi / slide
+                                </button>
+                                <button type="button" class="vud-preset-btn" data-subject="Báo lỗi tệp tin hoặc đường dẫn tải">
+                                    Báo lỗi tệp tải
+                                </button>
+                                <button type="button" class="vud-preset-btn" data-subject="Góp ý cải thiện tính năng hệ thống">
+                                    Góp ý tính năng
+                                </button>
+                            </div>
+                        </div>
+
+                        <form asp-controller="Home" asp-action="SendContact" method="post" id="contactSubmitForm">
+                            <div class="row gy-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small text-secondary">
+                                        Họ và tên <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="text"
+                                           name="name"
+                                           class="form-control vud-input"
+                                           placeholder="Nhập họ và tên của bạn"
+                                           autocomplete="name"
+                                           required />
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small text-secondary">
+                                        Email liên hệ <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="email"
+                                           name="email"
+                                           class="form-control vud-input"
+                                           placeholder="Ví dụ: sinhvien@vinhuni.edu.vn"
+                                           autocomplete="email"
+                                           required />
+                                </div>
+
+                                <div class="col-md-12">
+                                    <label class="form-label fw-semibold small text-secondary">
+                                        Tên môn học / Tiêu đề yêu cầu
+                                    </label>
+                                    <input type="text"
+                                           name="subject"
+                                           id="contactSubjectInput"
+                                           class="form-control vud-input"
+                                           placeholder="Ví dụ: Yêu cầu bổ sung tài liệu Lập trình Web ASP.NET Core" />
+                                </div>
+
+                                <div class="col-md-12">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <label class="form-label fw-semibold small text-secondary mb-0">
+                                            Nội dung chi tiết <span class="text-danger">*</span>
+                                        </label>
+                                        <span class="text-muted small" id="messageCharCount">0 / 1000 ký tự</span>
+                                    </div>
+                                    <textarea name="message"
+                                              id="contactMessageInput"
+                                              class="form-control vud-input"
+                                              rows="5"
+                                              maxlength="1000"
+                                              placeholder="Mô tả rõ tên học phần, loại tài liệu cần tìm hoặc nội dung đóng góp của bạn..."
+                                              required></textarea>
+                                </div>
+
+                                <div class="col-md-12 pt-2 d-flex flex-wrap justify-content-between align-items-center gap-3">
+                                    <span class="text-muted small">
+                                        <i class="bi bi-shield-check text-primary me-1"></i>
+                                        Thông tin được bảo mật và chuyển trực tiếp đến bộ phận quản trị.
+                                    </span>
+                                    <button type="submit" class="btn btn-primary vud-submit-btn" id="contactSubmitBtn">
+                                        <i class="bi bi-send-fill me-1"></i> Gửi phản hồi
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </div>
     </section>
 
 </main>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const subjectInput = document.getElementById('contactSubjectInput');
+            const messageInput = document.getElementById('contactMessageInput');
+            const charCount = document.getElementById('messageCharCount');
+            const presetBtns = document.querySelectorAll('#contactPresets .vud-preset-btn');
+            const form = document.getElementById('contactSubmitForm');
+            const submitBtn = document.getElementById('contactSubmitBtn');
+
+            presetBtns.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    presetBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    if (subjectInput) {
+                        subjectInput.value = this.getAttribute('data-subject') || '';
+                        subjectInput.focus();
+                    }
+                });
+            });
+
+            if (messageInput && charCount) {
+                const updateCount = () => {
+                    charCount.textContent = `${messageInput.value.length} / 1000 ký tự`;
+                };
+                messageInput.addEventListener('input', updateCount);
+                updateCount();
+            }
+
+            form?.addEventListener('submit', function () {
+                if (form.checkValidity() && submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status"></span>Đang gửi...';
+                }
+            });
+        });
+
+        function copyText(value, btn) {
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(value);
+            }
+            const original = btn.innerHTML;
+            btn.innerHTML = '<i class="bi bi-check2 text-success"></i>';
+            setTimeout(() => {
+                btn.innerHTML = original;
+            }, 1500);
+        }
+    </script>
+}

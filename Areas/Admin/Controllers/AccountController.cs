@@ -1,7 +1,12 @@
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NewBiz.Models;
-using NewBiz.Utilities;
+using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace NewBiz.Areas.Admin.Controllers
 {
@@ -15,142 +20,288 @@ namespace NewBiz.Areas.Admin.Controllers
             _context = context;
         }
 
-        // 1. Hiển thị danh sách tài khoản
-        public async Task<IActionResult> Index()
-        {
-            if (!Functions.IsLogin())
-            {
-                return RedirectToAction("Index", "Login");
-            }
+        // ==================== TIỆN ÍCH MÃ HÓA & XÁC THỰC MẬT KHẨU ====================
 
-            var users = await _context.AdminUsers.ToListAsync();
-            return View(users);
+        // Băm mật khẩu chuẩn SHA-256 cho tài khoản tạo mới hoặc đổi mật khẩu
+        private static string HashPassword(string password)
+        {
+            using var sha256 = SHA256.Create();
+            var bytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(password));
+            return Convert.ToHexString(bytes);
         }
 
-        // 2. Giao diện thêm mới (GET)
-        [HttpGet]
-        public IActionResult Create()
+        // Băm MD5 để tương thích ngược với các tài khoản cũ trong bảng tblAdminUser
+        private static string HashMd5(string password)
         {
-            if (!Functions.IsLogin())
+            using var md5 = MD5.Create();
+            var bytes = md5.ComputeHash(Encoding.UTF8.GetBytes(password));
+            return Convert.ToHexString(bytes).ToLowerInvariant();
+        }
+
+        // Kiểm tra mật khẩu (hỗ trợ SHA-256, MD5 cũ và đánh dấu nâng cấp chuẩn băm)
+        private static bool VerifyPassword(string inputPassword, string storedPassword, out bool needsRehash)
+        {
+            needsRehash = false;
+            if (string.IsNullOrWhiteSpace(inputPassword) || string.IsNullOrWhiteSpace(storedPassword))
+                return false;
+
+            if (string.Equals(storedPassword, HashPassword(inputPassword), StringComparison.OrdinalIgnoreCase))
             {
-                return RedirectToAction("Index", "Login");
+                return true;
             }
+
+            if (string.Equals(storedPassword, HashMd5(inputPassword), StringComparison.OrdinalIgnoreCase) ||
+                storedPassword == inputPassword)
+            {
+                needsRehash = true;
+                return true;
+            }
+
+            return false;
+        }
+
+        // ==================== ĐĂNG NHẬP / ĐĂNG XUẤT ====================
+
+        [AllowAnonymous]
+        [HttpGet]
+        public IActionResult Login(string? returnUrl = null)
+        {
+            ViewBag.ReturnUrl = returnUrl;
             return View();
         }
 
-        // 3. Xử lý thêm mới tài khoản vào SQL Server (POST - Có mã hóa MD5)
+        [AllowAnonymous]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(AdminUser user)
+        public async Task<IActionResult> Login(string username, string password, bool rememberMe = false, string? returnUrl = null)
         {
-            if (!Functions.IsLogin())
+            var normalizedInput = (username ?? string.Empty).Trim();
+            if (string.IsNullOrEmpty(normalizedInput) || string.IsNullOrEmpty(password))
             {
-                return RedirectToAction("Index", "Login");
+                ViewBag.Error = "Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.";
+                ViewBag.ReturnUrl = returnUrl;
+                return View();
             }
 
-            if (ModelState.IsValid)
-            {
-                user.IsActive = true;
-                user.CreatedDate = DateTime.Now;
+            var user = await _context.AdminUsers
+                .FirstOrDefaultAsync(u => u.UserName == normalizedInput || u.Email == normalizedInput);
 
-                // Mã hóa mật khẩu trước khi lưu để khớp với hàm đăng nhập
-                if (!string.IsNullOrEmpty(user.Password))
+            if (user == null || !VerifyPassword(password, user.Password, out bool needsRehash))
+            {
+                ViewBag.Error = "Tên đăng nhập hoặc mật khẩu không chính xác.";
+                ViewBag.ReturnUrl = returnUrl;
+                return View();
+            }
+
+            if (user.IsActive != true)
+            {
+                ViewBag.Error = "Tài khoản của bạn đang bị khóa. Vui lòng liên hệ Quản trị viên.";
+                ViewBag.ReturnUrl = returnUrl;
+                return View();
+            }
+
+            // Tự động nâng cấp mật khẩu cũ (MD5/thô) lên SHA-256 và ghi nhận lần đăng nhập cuối
+            if (needsRehash)
+            {
+                user.Password = HashPassword(password);
+            }
+            user.LastLoginDate = DateTime.Now;
+            await _context.SaveChangesAsync();
+
+            var userRole = string.IsNullOrWhiteSpace(user.Role) ? "Admin" : user.Role.Trim();
+
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.NameIdentifier, user.UserID.ToString()),
+                new Claim(ClaimTypes.Name, user.UserName),
+                new Claim(ClaimTypes.Email, user.Email ?? string.Empty),
+                new Claim(ClaimTypes.Role, userRole)
+            };
+
+            var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+            var principal = new ClaimsPrincipal(identity);
+
+            await HttpContext.SignInAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme,
+                principal,
+                new AuthenticationProperties
                 {
-                    user.Password = Functions.MD5Hash(user.Password);
-                }
+                    IsPersistent = rememberMe,
+                    ExpiresUtc = rememberMe ? DateTimeOffset.UtcNow.AddDays(7) : DateTimeOffset.UtcNow.AddHours(8)
+                });
 
-                _context.AdminUsers.Add(user);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+            {
+                return Redirect(returnUrl);
             }
-            return View(user);
+
+            // Điều hướng đúng khu vực theo vai trò
+            if (string.Equals(userRole, "Student", StringComparison.OrdinalIgnoreCase))
+            {
+                return Redirect("/");
+            }
+
+            return RedirectToAction("Index", "Home", new { area = "Admin" });
         }
 
-        // 4. Giao diện Chỉnh sửa tài khoản (GET)
+        [AllowAnonymous]
+        [HttpGet]
+        public async Task<IActionResult> Logout()
+        {
+            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            TempData["SuccessMessage"] = "Bạn đã đăng xuất khỏi hệ thống an toàn.";
+            return RedirectToAction(nameof(Login));
+        }
+
+        // ==================== QUẢN LÝ TÀI KHOẢN & PHÂN QUYỀN (RBAC) ====================
+
+        [Authorize(Roles = "Admin")]
+        [HttpGet]
+        public async Task<IActionResult> Index()
+        {
+            var users = await _context.AdminUsers
+                .OrderBy(u => u.UserID)
+                .ToListAsync();
+            return View(users);
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpGet]
+        public IActionResult Create()
+        {
+            return View(new AdminUser { Role = "Editor", IsActive = true });
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(AdminUser model)
+        {
+            model.UserName = (model.UserName ?? string.Empty).Trim();
+            model.Email = (model.Email ?? string.Empty).Trim();
+            model.FullName = model.FullName?.Trim();
+            model.Role = string.IsNullOrWhiteSpace(model.Role) ? "Editor" : model.Role.Trim();
+
+            if (await _context.AdminUsers.AnyAsync(u => u.UserName == model.UserName))
+            {
+                ModelState.AddModelError("UserName", "Tên đăng nhập này đã tồn tại trong hệ thống.");
+            }
+
+            if (await _context.AdminUsers.AnyAsync(u => u.Email == model.Email))
+            {
+                ModelState.AddModelError("Email", "Email này đã được sử dụng cho tài khoản khác.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            model.Password = HashPassword(model.Password);
+            model.CreatedDate = DateTime.Now;
+            model.IsActive ??= true;
+
+            _context.AdminUsers.Add(model);
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = $"Đã cấp tài khoản '{model.UserName}' với vai trò {model.Role}.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        [Authorize(Roles = "Admin")]
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
-            if (!Functions.IsLogin())
-            {
-                return RedirectToAction("Index", "Login");
-            }
-
             var user = await _context.AdminUsers.FindAsync(id);
-            if (user == null)
-            {
-                return NotFound();
-            }
+            if (user == null) return NotFound();
             return View(user);
         }
 
-        // 5. Xử lý Chỉnh sửa tài khoản (POST)
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, AdminUser user, string? NewPassword)
+        public async Task<IActionResult> Edit(int id, AdminUser model, string? NewPassword)
         {
-            if (!Functions.IsLogin())
+            if (id != model.UserID) return BadRequest();
+
+            var existing = await _context.AdminUsers.FindAsync(id);
+            if (existing == null) return NotFound();
+
+            var trimmedUserName = (model.UserName ?? string.Empty).Trim();
+            var trimmedEmail = (model.Email ?? string.Empty).Trim();
+
+            if (await _context.AdminUsers.AnyAsync(u => u.UserID != id && u.UserName == trimmedUserName))
             {
-                return RedirectToAction("Index", "Login");
+                ModelState.AddModelError("UserName", "Tên đăng nhập này đã thuộc về tài khoản khác.");
             }
 
-            if (id != user.UserID)
+            if (await _context.AdminUsers.AnyAsync(u => u.UserID != id && u.Email == trimmedEmail))
             {
-                return NotFound();
+                ModelState.AddModelError("Email", "Email này đã được đăng ký cho tài khoản khác.");
             }
 
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
             {
-                try
-                {
-                    var existingUser = await _context.AdminUsers.FindAsync(id);
-                    if (existingUser == null)
-                    {
-                        return NotFound();
-                    }
-
-                    existingUser.UserName = user.UserName;
-                    existingUser.Email = user.Email;
-                    existingUser.IsActive = user.IsActive;
-
-                    // Nếu nhập mật khẩu mới thì tiến hành mã hóa và cập nhật
-                    if (!string.IsNullOrEmpty(NewPassword))
-                    {
-                        existingUser.Password = Functions.MD5Hash(NewPassword);
-                    }
-
-                    _context.Update(existingUser);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!_context.AdminUsers.Any(e => e.UserID == id))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
-                return RedirectToAction(nameof(Index));
+                return View(model);
             }
-            return View(user);
+
+            existing.UserName = trimmedUserName;
+            existing.FullName = model.FullName?.Trim();
+            existing.Email = trimmedEmail;
+            existing.Role = string.IsNullOrWhiteSpace(model.Role) ? existing.Role : model.Role.Trim();
+            existing.IsActive = model.IsActive ?? true;
+
+            if (!string.IsNullOrWhiteSpace(NewPassword))
+            {
+                existing.Password = HashPassword(NewPassword);
+            }
+
+            await _context.SaveChangesAsync();
+            TempData["SuccessMessage"] = $"Đã cập nhật thông tin và phân quyền cho '{existing.UserName}'.";
+            return RedirectToAction(nameof(Index));
         }
 
-        // 6. Xóa tài khoản
-        public async Task<IActionResult> Delete(int id)
+        [Authorize(Roles = "Admin")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ToggleStatus(int id)
         {
-            if (!Functions.IsLogin())
+            var user = await _context.AdminUsers.FindAsync(id);
+            if (user == null) return NotFound();
+
+            if (string.Equals(user.UserName, User.Identity?.Name, StringComparison.OrdinalIgnoreCase))
             {
-                return RedirectToAction("Index", "Login");
+                TempData["ErrorMessage"] = "Không thể tự khóa tài khoản đang đăng nhập.";
+                return RedirectToAction(nameof(Index));
             }
 
+            user.IsActive = !(user.IsActive == true);
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = user.IsActive == true
+                ? $"Đã mở khóa tài khoản '{user.UserName}'."
+                : $"Đã khóa tài khoản '{user.UserName}'.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Delete(int id)
+        {
             var user = await _context.AdminUsers.FindAsync(id);
-            if (user != null)
+            if (user == null) return NotFound();
+
+            if (string.Equals(user.UserName, User.Identity?.Name, StringComparison.OrdinalIgnoreCase))
             {
-                _context.AdminUsers.Remove(user);
-                await _context.SaveChangesAsync();
+                TempData["ErrorMessage"] = "Không thể tự xóa tài khoản đang đăng nhập.";
+                return RedirectToAction(nameof(Index));
             }
+
+            _context.AdminUsers.Remove(user);
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = $"Đã xóa tài khoản '{user.UserName}' khỏi hệ thống.";
             return RedirectToAction(nameof(Index));
         }
     }

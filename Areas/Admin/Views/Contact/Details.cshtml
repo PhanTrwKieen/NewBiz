@@ -1,38 +1,343 @@
 @model NewBiz.Models.tblContact
 
 @{
-    ViewData["Title"] = "Chi tiết phản hồi";
+    ViewData["Title"] = "Chi tiết phản hồi #" + Model.ContactID + " - VinhUni Docs";
     Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+
+    bool isBlocked = Model.IsBlocked == true;
+    bool isRead = Model.IsRead == true;
+    string senderName = string.IsNullOrWhiteSpace(Model.Name) ? "Sinh viên VinhUni" : Model.Name.Trim();
+    string subjectTitle = string.IsNullOrWhiteSpace(Model.Subject) ? "Phản hồi hệ thống VinhUni Docs" : Model.Subject.Trim();
+    string avatarInitial = senderName.Substring(0, 1).ToUpperInvariant();
+    string rawMailSubject = "Phản hồi từ VinhUni Docs: " + subjectTitle;
 }
 
+<style>
+    .vud-detail-hero {
+        background: linear-gradient(135deg, #0f294a 0%, #1e3a8a 58%, #2563eb 100%);
+        color: #ffffff;
+        border-radius: 16px;
+        padding: 20px 24px;
+        margin-bottom: 22px;
+        box-shadow: 0 10px 24px rgba(15, 41, 74, 0.14);
+    }
+
+    .vud-detail-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+        overflow: hidden;
+    }
+
+    .vud-sender-avatar {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 100%);
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 1.05rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .vud-message-box {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-left: 4px solid #2563eb;
+        border-radius: 12px;
+        padding: 18px 20px;
+        color: #1e293b;
+        font-size: 0.95rem;
+        line-height: 1.75;
+        white-space: pre-line;
+    }
+
+    .vud-template-chip {
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #334155;
+        border-radius: 999px;
+        padding: 5px 12px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+
+    .vud-template-chip:hover {
+        border-color: #2563eb;
+        background: #eff6ff;
+        color: #1d4ed8;
+    }
+</style>
+
 <div class="container-fluid">
-    <h1 class="h3 mb-2 text-gray-800">Chi Tiết Phản Hồi Từ Người Dùng</h1>
-    <p class="mb-4">Xem nội dung tin nhắn và thông tin liên lạc.</p>
-
-    <div class="card shadow mb-4">
-        <div class="card-header py-3">
-            <h6 class="m-0 font-weight-bold text-primary">Nội Dung Tin Nhắn</h6>
-        </div>
-        <div class="card-body">
-            <dl class="row">
-                <dt class="col-sm-3 font-weight-bold">Họ tên người gửi:</dt>
-                <dd class="col-sm-9">@Model.Name</dd>
-
-                <dt class="col-sm-3 font-weight-bold">Địa chỉ Email:</dt>
-                <dd class="col-sm-9">@Model.Email</dd>
-
-                <dt class="col-sm-3 font-weight-bold">Thời gian gửi:</dt>
-                <dd class="col-sm-9">@Model.CreatedDate</dd>
-
-                <dt class="col-sm-3 font-weight-bold">Nội dung chi tiết:</dt>
-                <dd class="col-sm-9 p-3 bg-light border rounded">@Model.Message</dd>
-            </dl>
-
-            <div class="mt-4">
-                <a href="/Admin/Contact" class="btn btn-secondary">
-                    <i class="fas fa-arrow-left mr-1"></i> Quay lại danh sách
+    <!-- Banner đầu trang -->
+    <div class="vud-detail-hero">
+        <div class="row align-items-center">
+            <div class="col-lg-8 mb-3 mb-lg-0">
+                <div class="small font-weight-bold text-uppercase mb-1" style="color: rgba(255,255,255,0.78);">
+                    Phiếu tiếp nhận phản hồi #@Model.ContactID
+                </div>
+                <h1 class="h4 font-weight-bold text-white mb-1">@subjectTitle</h1>
+                <p class="mb-0 small" style="color: rgba(255,255,255,0.85);">
+                    Gửi bởi <strong>@senderName</strong>
+                    @if (Model.CreatedDate.HasValue)
+                    {
+                        <span>vào lúc @Model.CreatedDate.Value.ToString("HH:mm - dd/MM/yyyy")</span>
+                    }
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-right">
+                <a href="/Admin/Contact"
+                   class="btn btn-light text-primary font-weight-bold px-3 py-2 shadow-sm"
+                   style="border-radius: 999px;">
+                    <i class="fas fa-arrow-left mr-1"></i> Quay lại hộp thư
                 </a>
             </div>
         </div>
     </div>
+
+    <div class="row">
+        <!-- Cột trái: Nội dung thư & Công cụ soạn phản hồi -->
+        <div class="col-lg-8 mb-4">
+            <div class="vud-detail-card mb-4">
+                <div class="px-4 py-3 border-bottom bg-white d-flex flex-wrap justify-content-between align-items-center" style="gap: 10px;">
+                    <div class="d-flex align-items-center">
+                        <span class="vud-sender-avatar mr-3">@avatarInitial</span>
+                        <div>
+                            <div class="font-weight-bold text-gray-900">@senderName</div>
+                            <div class="small text-muted">
+                                <a href="mailto:@Model.Email" class="text-primary font-weight-bold">@Model.Email</a>
+                                @if (!string.IsNullOrWhiteSpace(Model.Email))
+                                {
+                                    <button type="button" id="copyDetailEmailBtn" data-email="@Model.Email"
+                                            class="btn btn-link btn-sm text-secondary p-0 ml-2" title="Sao chép Email">
+                                        <i class="far fa-copy"></i> Sao chép
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        @if (isBlocked)
+                        {
+                            <span class="badge badge-dark px-3 py-2" style="border-radius: 999px;">
+                                <i class="fas fa-ban mr-1"></i>Đã chặn người gửi
+                            </span>
+                        }
+                        else if (isRead)
+                        {
+                            <span class="badge badge-success px-3 py-2" style="border-radius: 999px;">
+                                <i class="fas fa-check-circle mr-1"></i>Đã đọc / Đã tiếp nhận
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge badge-danger px-3 py-2" style="border-radius: 999px;">
+                                <i class="fas fa-envelope mr-1"></i>Chưa đọc
+                            </span>
+                        }
+                    </div>
+                </div>
+
+                <div class="p-4">
+                    <div class="small font-weight-bold text-uppercase text-muted mb-2">
+                        <i class="fas fa-align-left text-primary mr-1"></i> Nội dung chi tiết phản hồi
+                    </div>
+                    <div class="vud-message-box">@Model.Message</div>
+                </div>
+            </div>
+
+            <!-- Khối soạn phản hồi nhanh qua Email -->
+            @if (!string.IsNullOrWhiteSpace(Model.Email))
+            {
+                <div class="vud-detail-card">
+                    <div class="px-4 py-3 border-bottom bg-white">
+                        <h6 class="m-0 font-weight-bold text-gray-900">
+                            <i class="fas fa-reply text-primary mr-2"></i>Soạn Thư Phản Hồi Nhanh Tới Sinh Viên
+                        </h6>
+                    </div>
+
+                    <div class="p-4">
+                        <div class="mb-3">
+                            <div class="small font-weight-bold text-secondary mb-2">Chọn mẫu phản hồi nhanh:</div>
+                            <div class="d-flex flex-wrap" style="gap: 8px;">
+                                <button type="button" class="vud-template-chip" data-tpl="received">
+                                    <i class="fas fa-check mr-1 text-success"></i> Đã tiếp nhận đóng góp
+                                </button>
+                                <button type="button" class="vud-template-chip" data-tpl="updated">
+                                    <i class="fas fa-book mr-1 text-primary"></i> Đã cập nhật học liệu
+                                </button>
+                                <button type="button" class="vud-template-chip" data-tpl="support">
+                                    <i class="fas fa-life-ring mr-1 text-info"></i> Hướng dẫn tra cứu &amp; tải file
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="small font-weight-bold text-gray-800">Tiêu đề thư trả lời</label>
+                            <input type="text" id="replySubjectInput" class="form-control" value="@rawMailSubject" style="border-radius: 10px;" />
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="small font-weight-bold text-gray-800">Nội dung phản hồi</label>
+                            <textarea id="replyBodyInput" rows="5" class="form-control" style="border-radius: 10px;">Chào @senderName,
+
+Cảm ơn bạn đã gửi phản hồi về chủ đề "@subjectTitle" trên hệ thống học liệu VinhUni Docs. Ban quản trị đã tiếp nhận thông tin của bạn và sẽ xử lý trong thời gian sớm nhất.
+
+Trân trọng,
+Ban Quản Trị VinhUni Docs - Khoa CNTT</textarea>
+                        </div>
+
+                        <div class="d-flex flex-wrap justify-content-between align-items-center" style="gap: 10px;">
+                            <button type="button" id="copyReplyBtn" class="btn btn-outline-secondary btn-sm font-weight-bold px-3 py-2" style="border-radius: 999px;">
+                                <i class="far fa-copy mr-1"></i> Sao chép nội dung trả lời
+                            </button>
+
+                            <a id="sendMailtoBtn"
+                               href="mailto:@Model.Email?subject=@Uri.EscapeDataString(rawMailSubject)"
+                               class="btn btn-primary btn-sm font-weight-bold px-4 py-2 shadow-sm"
+                               style="border-radius: 999px;">
+                                <i class="fas fa-paper-plane mr-1"></i> Mở ứng dụng Email để gửi
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Cột phải: Thông tin phiếu & Thao tác quản trị -->
+        <div class="col-lg-4 mb-4">
+            <div class="vud-detail-card mb-4">
+                <div class="px-4 py-3 border-bottom bg-white">
+                    <h6 class="m-0 font-weight-bold text-gray-900">
+                        <i class="fas fa-info-circle text-primary mr-2"></i>Thông Tin Phiếu Liên Hệ
+                    </h6>
+                </div>
+                <div class="p-4 small">
+                    <div class="d-flex justify-content-between py-2 border-bottom">
+                        <span class="text-muted">Mã tiếp nhận:</span>
+                        <span class="font-weight-bold text-gray-900">#@Model.ContactID</span>
+                    </div>
+                    <div class="d-flex justify-content-between py-2 border-bottom">
+                        <span class="text-muted">Người gửi:</span>
+                        <span class="font-weight-bold text-gray-900">@senderName</span>
+                    </div>
+                    <div class="d-flex justify-content-between py-2 border-bottom">
+                        <span class="text-muted">Ngày gửi:</span>
+                        <span class="font-weight-bold text-gray-800">
+                            @(Model.CreatedDate.HasValue ? Model.CreatedDate.Value.ToString("dd/MM/yyyy HH:mm:ss") : "N/A")
+                        </span>
+                    </div>
+                    <div class="d-flex justify-content-between py-2">
+                        <span class="text-muted">Trạng thái xử lý:</span>
+                        <span class="font-weight-bold @(isBlocked ? "text-dark" : (isRead ? "text-success" : "text-danger"))">
+                            @(isBlocked ? "Đã chặn" : (isRead ? "Đã đọc" : "Chưa đọc"))
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="vud-detail-card">
+                <div class="px-4 py-3 border-bottom bg-white">
+                    <h6 class="m-0 font-weight-bold text-gray-900">
+                        <i class="fas fa-sliders-h text-primary mr-2"></i>Thao Tác Xử Lý
+                    </h6>
+                </div>
+                <div class="p-4">
+                    <form asp-area="Admin" asp-controller="Contact" asp-action="ToggleRead" asp-route-id="@Model.ContactID" method="post" class="mb-2">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-outline-primary btn-block font-weight-bold" style="border-radius: 10px;">
+                            <i class="fas @(isRead ? "fa-envelope" : "fa-envelope-open") mr-1"></i>
+                            @(isRead ? "Đánh dấu là Chưa đọc" : "Đánh dấu là Đã đọc")
+                        </button>
+                    </form>
+
+                    <form asp-area="Admin" asp-controller="Contact" asp-action="Block" asp-route-id="@Model.ContactID" method="post" class="mb-2"
+                          onsubmit="return confirm('@(isBlocked ? "Bỏ chặn phản hồi từ địa chỉ này?" : "Bạn có chắc chắn muốn chặn phản hồi từ người gửi này không?")');">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn @(isBlocked ? "btn-warning text-white" : "btn-outline-secondary") btn-block font-weight-bold" style="border-radius: 10px;">
+                            <i class="fas fa-ban mr-1"></i>
+                            @(isBlocked ? "Bỏ chặn người gửi này" : "Chặn người gửi (Spam)")
+                        </button>
+                    </form>
+
+                    <form asp-area="Admin" asp-controller="Contact" asp-action="Delete" asp-route-id="@Model.ContactID" method="post"
+                          onsubmit="return confirm('Bạn có chắc chắn muốn xóa vĩnh viễn phản hồi này không?');">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-danger btn-block font-weight-bold" style="border-radius: 10px;">
+                            <i class="fas fa-trash-alt mr-1"></i> Xóa vĩnh viễn phản hồi
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const copyEmailBtn = document.getElementById('copyDetailEmailBtn');
+            copyEmailBtn?.addEventListener('click', function () {
+                const email = this.getAttribute('data-email');
+                if (!email) return;
+                navigator.clipboard?.writeText(email);
+                this.innerHTML = '<i class="fas fa-check text-success"></i> Đã chép';
+                setTimeout(() => {
+                    this.innerHTML = '<i class="far fa-copy"></i> Sao chép';
+                }, 1500);
+            });
+
+            const subjectInput = document.getElementById('replySubjectInput');
+            const bodyInput = document.getElementById('replyBodyInput');
+            const mailtoBtn = document.getElementById('sendMailtoBtn');
+            const copyReplyBtn = document.getElementById('copyReplyBtn');
+            const recipientEmail = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Email ?? ""));
+            const senderName = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(senderName));
+            const topicName = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(subjectTitle));
+
+            const templates = {
+                received: `Chào ${senderName},\n\nCảm ơn bạn đã gửi phản hồi về chủ đề "${topicName}" trên hệ thống học liệu VinhUni Docs. Ban quản trị đã tiếp nhận thông tin của bạn và sẽ kiểm tra trong thời gian sớm nhất.\n\nTrân trọng,\nBan Quản Trị VinhUni Docs - Khoa CNTT`,
+                updated: `Chào ${senderName},\n\nLiên quan đến đóng góp của bạn về "${topicName}", Ban quản trị VinhUni Docs đã cập nhật và bổ sung tài liệu lên danh mục học phần tương ứng. Bạn có thể truy cập website để tra cứu và tải về ngay.\n\nChúc bạn học tập tốt!\nBan Quản Trị VinhUni Docs`,
+                support: `Chào ${senderName},\n\nĐể tra cứu và tải nhanh tài liệu cho học phần "${topicName}", bạn vui lòng truy cập mục Kho học liệu trên VinhUni Docs, lọc theo đúng tên môn học hoặc sử dụng thanh tìm kiếm từ khóa.\n\nNếu vẫn gặp khó khăn, bạn có thể phản hồi trực tiếp lại email này để được hỗ trợ.\n\nTrân trọng,\nBan Quản Trị VinhUni Docs`
+            };
+
+            function syncMailtoLink() {
+                if (!mailtoBtn || !recipientEmail) return;
+                const subj = encodeURIComponent(subjectInput?.value || '');
+                const body = encodeURIComponent(bodyInput?.value || '');
+                mailtoBtn.href = `mailto:${recipientEmail}?subject=${subj}&body=${body}`;
+            }
+
+            document.querySelectorAll('.vud-template-chip').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    const key = this.getAttribute('data-tpl');
+                    if (key && templates[key] && bodyInput) {
+                        bodyInput.value = templates[key];
+                        syncMailtoLink();
+                    }
+                });
+            });
+
+            subjectInput?.addEventListener('input', syncMailtoLink);
+            bodyInput?.addEventListener('input', syncMailtoLink);
+            syncMailtoLink();
+
+            copyReplyBtn?.addEventListener('click', function () {
+                if (!bodyInput) return;
+                navigator.clipboard?.writeText(bodyInput.value);
+                this.innerHTML = '<i class="fas fa-check text-success mr-1"></i> Đã sao chép nội dung';
+                setTimeout(() => {
+                    this.innerHTML = '<i class="far fa-copy mr-1"></i> Sao chép nội dung trả lời';
+                }, 1600);
+            });
+        })();
+    </script>
+}

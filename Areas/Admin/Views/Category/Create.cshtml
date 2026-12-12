@@ -1,46 +1,191 @@
 @model NewBiz.Models.Category
 
 @{
-    ViewData["Title"] = "Thêm danh mục mới";
+    ViewData["Title"] = "Thêm danh mục mới - VinhUni Docs";
     Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+
+    int defaultOrder = ViewBag.NextOrder is int nextOrd ? nextOrd : 1;
 }
 
+<style>
+    .vud-form-hero {
+        background: linear-gradient(135deg, #0f294a 0%, #1e3a8a 58%, #2563eb 100%);
+        color: #ffffff;
+        border-radius: 16px;
+        padding: 20px 24px;
+        margin-bottom: 22px;
+        box-shadow: 0 10px 24px rgba(15, 41, 74, 0.14);
+    }
+
+    .vud-form-hero-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        border-radius: 999px;
+        padding: 4px 12px;
+        font-size: 0.73rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        margin-bottom: 8px;
+    }
+
+    .vud-form-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+        overflow: hidden;
+    }
+
+    .vud-form-header {
+        padding: 15px 22px;
+        border-bottom: 1px solid #eef2f6;
+        background: #ffffff;
+    }
+
+    .vud-tip-box {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 16px 18px;
+    }
+
+    .vud-form-control {
+        border-radius: 10px !important;
+        border-color: #cbd5e1;
+    }
+
+    .vud-form-control:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.14);
+    }
+</style>
+
 <div class="container-fluid">
-
-    <div class="d-sm-flex align-items-center justify-content-between mb-4">
-        <h1 class="h3 mb-0 text-gray-800">Thêm Danh Mục Mới</h1>
-        <a href="/Admin/Category" class="btn btn-secondary btn-sm">
-            <i class="fas fa-arrow-left mr-1"></i> Quay lại danh sách
-        </a>
-    </div>
-
-    <div class="card shadow mb-4">
-        <div class="card-header py-3">
-            <h6 class="m-0 font-weight-bold text-primary">Thông Tin Danh Mục Học Liệu</h6>
-        </div>
-        <div class="card-body">
-            <form asp-area="Admin" asp-controller="Category" asp-action="Create" method="post">
-                @Html.AntiForgeryToken()
-
-                <div class="form-group mb-3">
-                    <label class="font-weight-bold">Tên danh mục / Môn học <span class="text-danger">*</span></label>
-                    <input asp-for="CategoryName" class="form-control" placeholder="Ví dụ: Lập trình Web, Giáo trình, Source Code..." required />
-                    <span asp-validation-for="CategoryName" class="text-danger"></span>
+    <!-- Banner đầu trang -->
+    <div class="vud-form-hero">
+        <div class="row align-items-center">
+            <div class="col-lg-8 mb-3 mb-lg-0">
+                <div class="vud-form-hero-pill">
+                    <i class="fas fa-folder-plus"></i>
+                    <span>DANH MỤC HỌC LIỆU &bull; VINHUNI DOCS</span>
                 </div>
-
-                <div class="form-group mb-3">
-                    <label class="font-weight-bold">Mô tả ngắn</label>
-                    <textarea asp-for="Description" class="form-control" rows="3" placeholder="Nhập mô tả cho danh mục..."></textarea>
-                </div>
-
-                <div class="form-group text-right mt-4">
-                    <button type="submit" class="btn btn-primary px-4">
-                        <i class="fas fa-save mr-1"></i> Lưu danh mục
-                    </button>
-                    <a href="/Admin/Category" class="btn btn-secondary px-3">Hủy</a>
-                </div>
-            </form>
+                <h1 class="h4 font-weight-bold text-white mb-1">Thêm Danh Mục Mới</h1>
+                <p class="mb-0 small" style="color: rgba(255,255,255,0.85);">
+                    Tạo danh mục môn học hoặc nhóm học liệu mới để phân loại giáo trình, slide, đề thi và mã nguồn cho sinh viên.
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-right">
+                <a asp-area="Admin" asp-controller="Category" asp-action="Index"
+                   class="btn btn-light text-primary font-weight-bold px-3 py-2 shadow-sm"
+                   style="border-radius: 999px;">
+                    <i class="fas fa-arrow-left mr-1"></i> Quay lại danh sách
+                </a>
+            </div>
         </div>
     </div>
 
+    <div class="row">
+        <!-- Cột biểu mẫu chính -->
+        <div class="col-lg-8 mb-4">
+            <div class="vud-form-card">
+                <div class="vud-form-header">
+                    <h6 class="m-0 font-weight-bold text-gray-900">
+                        <i class="fas fa-info-circle text-primary mr-2"></i>Thông Tin Danh Mục Học Liệu
+                    </h6>
+                </div>
+
+                <div class="p-4">
+                    <form asp-area="Admin" asp-controller="Category" asp-action="Create" method="post">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="CategoryName" class="font-weight-bold text-gray-800 small">
+                                Tên danh mục / Môn học <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="CategoryName"
+                                   class="form-control vud-form-control"
+                                   placeholder="Ví dụ: Lập trình Web & Thực hành, Cơ sở dữ liệu, Slide Bài Giảng..."
+                                   required />
+                            <span asp-validation-for="CategoryName" class="text-danger small"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="Description" class="font-weight-bold text-gray-800 small">
+                                Mô tả ngắn
+                            </label>
+                            <textarea asp-for="Description"
+                                      class="form-control vud-form-control"
+                                      rows="4"
+                                      placeholder="Nhập mô tả tóm tắt phạm vi kiến thức hoặc loại tài liệu thuộc danh mục này..."></textarea>
+                            <span asp-validation-for="Description" class="text-danger small"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="Order" class="font-weight-bold text-gray-800 small">
+                                        Thứ tự hiển thị
+                                    </label>
+                                    <input asp-for="Order"
+                                           type="number"
+                                           min="0"
+                                           value="@defaultOrder"
+                                           class="form-control vud-form-control" />
+                                    <small class="text-muted">Số nhỏ hơn sẽ được ưu tiên hiển thị trước.</small>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="IsActive" class="font-weight-bold text-gray-800 small">
+                                        Trạng thái hiển thị
+                                    </label>
+                                    <select asp-for="IsActive" class="form-control vud-form-control">
+                                        <option value="true" selected>Hiển thị trên hệ thống</option>
+                                        <option value="false">Tạm ẩn</option>
+                                    </select>
+                                    <small class="text-muted">Danh mục ẩn sẽ không lộ ở trang sinh viên.</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end align-items-center border-top pt-3 mt-3" style="gap: 10px;">
+                            <a asp-area="Admin" asp-controller="Category" asp-action="Index"
+                               class="btn btn-light border font-weight-bold px-4 py-2 text-gray-700"
+                               style="border-radius: 999px;">
+                                Hủy
+                            </a>
+                            <button type="submit"
+                                    class="btn btn-primary font-weight-bold px-4 py-2 shadow-sm"
+                                    style="border-radius: 999px;">
+                                <i class="fas fa-save mr-1"></i> Lưu danh mục
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cột hướng dẫn & chuẩn đặt tên -->
+        <div class="col-lg-4 mb-4">
+            <div class="vud-tip-box">
+                <h6 class="font-weight-bold text-gray-900 mb-2">
+                    <i class="fas fa-lightbulb text-warning mr-2"></i>Lưu Ý Khi Tạo Danh Mục
+                </h6>
+                <ul class="pl-3 mb-0 small text-secondary" style="line-height: 1.65;">
+                    <li class="mb-2">Đặt tên môn học hoặc nhóm học liệu ngắn gọn, rõ ràng để sinh viên dễ nhận diện.</li>
+                    <li class="mb-2">Ghi rõ loại tài liệu tiêu biểu (giáo trình, bài thực hành, đề thi, đồ án) trong phần mô tả.</li>
+                    <li>Dùng <strong>Thứ tự hiển thị</strong> để đưa các học phần trọng tâm lên đầu danh sách.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
 </div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

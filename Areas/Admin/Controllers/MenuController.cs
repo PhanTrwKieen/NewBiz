@@ -1,12 +1,14 @@
+// Areas/Admin/Controllers/MenuController.cs
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using NewBiz.Areas.Admin.Filters;
 using NewBiz.Areas.Admin.Models;
 using NewBiz.Models;
-using NewBiz.Utilities;
 
 namespace NewBiz.Areas.Admin.Controllers
 {
     [Area("Admin")]
+    [AdminAuthorize]
     public class MenuController : Controller
     {
         private readonly DataContext _context;
@@ -16,39 +18,31 @@ namespace NewBiz.Areas.Admin.Controllers
             _context = context;
         }
 
-        private IActionResult? EnsureLoggedIn()
+        private void LoadParentMenus(long? excludeId = null)
         {
-            if (!Functions.IsLogin())
-            {
-                return RedirectToAction("Index", "Login", new { area = "Admin" });
-            }
-            return null;
+            var mnList = _context.tblAdminMenu
+                .Where(m => excludeId == null || m.AdminMenuID != excludeId)
+                .OrderBy(m => m.ItemOrder ?? 0)
+                .Select(m => new SelectListItem
+                {
+                    Text = (m.ItemLevel == 1) ? m.ItemName : "-- " + m.ItemName,
+                    Value = m.AdminMenuID.ToString()
+                }).ToList();
+
+            mnList.Insert(0, new SelectListItem { Text = "--- Menu gốc (Không có cha) ---", Value = "0" });
+            ViewBag.mnList = mnList;
         }
 
         public IActionResult Index()
         {
-            var guard = EnsureLoggedIn();
-            if (guard != null) return guard;
-
-            var menuList = _context.tblAdminMenu.OrderBy(m => m.AdminMenuID).ToList();
+            var menuList = _context.tblAdminMenu.OrderBy(m => m.ItemOrder ?? 0).ThenBy(m => m.AdminMenuID).ToList();
             return View(menuList);
         }
 
         [HttpGet]
         public IActionResult Create()
         {
-            var guard = EnsureLoggedIn();
-            if (guard != null) return guard;
-
-            var mnList = (from m in _context.tblAdminMenu
-                          select new SelectListItem
-                          {
-                              Text = (m.ItemLevel == 1) ? m.ItemName : "-- " + m.ItemName,
-                              Value = m.AdminMenuID.ToString()
-                          }).ToList();
-
-            mnList.Insert(0, new SelectListItem { Text = "--- select ---", Value = "0" });
-            ViewBag.mnList = mnList;
+            LoadParentMenus();
             return View();
         }
 
@@ -56,45 +50,24 @@ namespace NewBiz.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult Create(AdminMenu mn)
         {
-            var guard = EnsureLoggedIn();
-            if (guard != null) return guard;
-
             if (ModelState.IsValid)
             {
                 _context.tblAdminMenu.Add(mn);
                 _context.SaveChanges();
                 return RedirectToAction(nameof(Index));
             }
+            LoadParentMenus();
             return View(mn);
         }
 
         [HttpGet]
         public IActionResult Edit(long? id)
         {
-            var guard = EnsureLoggedIn();
-            if (guard != null) return guard;
-
-            if (id == null || id == 0)
-            {
-                return NotFound();
-            }
-
+            if (id == null || id == 0) return NotFound();
             var mn = _context.tblAdminMenu.Find(id);
-            if (mn == null)
-            {
-                return NotFound();
-            }
+            if (mn == null) return NotFound();
 
-            var mnList = (from m in _context.tblAdminMenu
-                          select new SelectListItem
-                          {
-                              Text = (m.ItemLevel == 1) ? m.ItemName : "-- " + m.ItemName,
-                              Value = m.AdminMenuID.ToString()
-                          }).ToList();
-
-            mnList.Insert(0, new SelectListItem { Text = "--- select ---", Value = "0" });
-            ViewBag.mnList = mnList;
-
+            LoadParentMenus(id);
             return View(mn);
         }
 
@@ -102,53 +75,26 @@ namespace NewBiz.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult Edit(AdminMenu mn)
         {
-            var guard = EnsureLoggedIn();
-            if (guard != null) return guard;
-
             if (ModelState.IsValid)
             {
                 _context.tblAdminMenu.Update(mn);
                 _context.SaveChanges();
                 return RedirectToAction(nameof(Index));
             }
+            LoadParentMenus(mn.AdminMenuID);
             return View(mn);
         }
 
-        [HttpGet]
-        public IActionResult Delete(long? id)
-        {
-            var guard = EnsureLoggedIn();
-            if (guard != null) return guard;
-
-            if (id == null || id == 0)
-            {
-                return NotFound();
-            }
-
-            var mn = _context.tblAdminMenu.Find(id);
-            if (mn == null)
-            {
-                return NotFound();
-            }
-
-            return View(mn);
-        }
-
-        [HttpPost, ActionName("Delete")]
+        [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult DeleteConfirmed(long id)
+        public IActionResult Delete(long id)
         {
-            var guard = EnsureLoggedIn();
-            if (guard != null) return guard;
-
             var delMenu = _context.tblAdminMenu.Find(id);
-            if (delMenu == null)
+            if (delMenu != null)
             {
-                return NotFound();
+                _context.tblAdminMenu.Remove(delMenu);
+                _context.SaveChanges();
             }
-
-            _context.tblAdminMenu.Remove(delMenu);
-            _context.SaveChanges();
             return RedirectToAction(nameof(Index));
         }
     }
